@@ -8,7 +8,7 @@ const idleSource = await readFile(new URL('../src/BB8IdleBehaviors.ts', import.m
 const monitorSource = await readFile(new URL('../src/BB8Monitor.tsx', import.meta.url), 'utf8');
 const {
   OWNER_BIRTHDAY, IDLE_WEATHER_FALLBACK, IDLE_LOCATION_URL, IDLE_FORECAST_URL, idleActivityEntries, idleTiming,
-  classifyWeather, holidayForDate, idleDuration, isIdleBehavior, isNightHour, loadIdleWeather, pickIdleBehavior,
+  classifyWeather, holidayForDate, idleDuration, isIdleBehavior, isNightHour, loadIdleWeather, lookupApproximateLocation, pickIdleBehavior,
   previewIdleRequest, rollIdlePerformance, describeIdleMoment,
 } = await import(asModule(idleSource));
 
@@ -146,6 +146,9 @@ test('chase, daydream, and weather copy follow the rolled performance', () => {
 
 test('real weather is classified without a geolocation prompt and fails soft', async () => {
   assert.equal(classifyWeather({ temperature: 22, code: 0 }), 'sun');
+  assert.equal(classifyWeather({ temperature: 10, code: 0 }), 'sun');
+  assert.equal(classifyWeather({ temperature: 12, code: 1 }), 'sun');
+  assert.equal(classifyWeather({ temperature: 10, code: 2 }), null);
   assert.equal(classifyWeather({ temperature: 31, code: 2 }), 'sun');
   assert.equal(classifyWeather({ temperature: 14, code: 61, precipitation: 1.2 }), 'rain');
   assert.equal(classifyWeather({ temperature: 8, code: 51 }), 'rain');
@@ -181,6 +184,13 @@ test('real weather is classified without a geolocation prompt and fails soft', a
   assert.equal(located.mood, 'sun');
   assert.equal(located.label, 'London');
   assert.equal(await loadIdleWeather(async () => ({ ok: false, json: async () => ({}) })), null);
+  const nullPlace = await lookupApproximateLocation(async () => ({ ok: true, json: async () => ({ latitude: null, longitude: null, city: 'Nowhere' }) }));
+  assert.equal(nullPlace.label, 'Chicago, IL');
+  const nullForecast = await loadIdleWeather(async url => {
+    if (String(url).includes('geojs')) return { ok: true, json: async () => ({ latitude: '41.88', longitude: '-87.63', city: 'Chicago' }) };
+    return { ok: true, json: async () => ({ current: { temperature_2m: null, weather_code: null, precipitation: null, snowfall: null } }) };
+  });
+  assert.equal(nullForecast, null);
 });
 
 test('an optional preview query names a behavior without becoming required', () => {

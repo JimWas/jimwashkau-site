@@ -290,8 +290,16 @@ export function classifyWeather(input: { temperature: number; code: number; prec
   const rain = precipitation >= 0.2 || [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code);
   if (rain) return 'rain';
   if (temperature <= 5) return 'cold';
-  if ((code <= 1 && temperature >= 16) || (temperature >= 27 && code <= 3)) return 'sun';
+  // Clear and mainly clear skies are sunny even when the air is only mild.
+  if ((code <= 1 && temperature > 5) || (temperature >= 27 && code <= 3)) return 'sun';
   return null;
+}
+
+function finiteNumber(value: unknown): number | null {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  if (typeof value === 'string' && value.trim() === '') return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
 }
 
 export async function lookupApproximateLocation(fetchImpl: IdleFetch = fetch) {
@@ -299,9 +307,9 @@ export async function lookupApproximateLocation(fetchImpl: IdleFetch = fetch) {
     const response = await fetchImpl(IDLE_LOCATION_URL, { signal: AbortSignal.timeout(6000) });
     if (!response.ok) return IDLE_WEATHER_FALLBACK;
     const data = await response.json() as { latitude?: unknown; longitude?: unknown; city?: unknown };
-    const latitude = Number(data.latitude);
-    const longitude = Number(data.longitude);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return IDLE_WEATHER_FALLBACK;
+    const latitude = finiteNumber(data.latitude);
+    const longitude = finiteNumber(data.longitude);
+    if (latitude === null || longitude === null || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return IDLE_WEATHER_FALLBACK;
     const city = typeof data.city === 'string' ? data.city.trim() : '';
     return { latitude, longitude, label: city || 'nearby' };
   } catch {
@@ -318,11 +326,11 @@ export async function loadIdleWeather(fetchImpl: IdleFetch = fetch): Promise<Wea
     const data = await response.json() as { current?: { temperature_2m?: unknown; weather_code?: unknown; precipitation?: unknown; snowfall?: unknown } };
     const current = data.current;
     if (!current) return null;
-    const temperature = Number(current.temperature_2m);
-    const code = Number(current.weather_code);
-    const precipitation = Number(current.precipitation ?? 0);
-    const snowfall = Number(current.snowfall ?? 0);
-    if (!Number.isFinite(temperature) || !Number.isFinite(code)) return null;
+    const temperature = finiteNumber(current.temperature_2m);
+    const code = finiteNumber(current.weather_code);
+    if (temperature === null || code === null) return null;
+    const precipitation = finiteNumber(current.precipitation) ?? 0;
+    const snowfall = finiteNumber(current.snowfall) ?? 0;
     return {
       mood: classifyWeather({ temperature, code, precipitation: Number.isFinite(precipitation) ? precipitation : 0, snowfall: Number.isFinite(snowfall) ? snowfall : 0 }),
       temperature,
