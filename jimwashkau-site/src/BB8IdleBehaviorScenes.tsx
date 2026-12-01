@@ -1,5 +1,5 @@
 import type { DroidId } from './DroidProfiles';
-import { currentIdlePerformance, isIdleBehavior, type ChaseKind, type DreamKind } from './BB8IdleBehaviors';
+import { currentIdlePerformance, isIdleBehavior, type ChaseKind, type DreamKind, type SeasonView } from './BB8IdleBehaviors';
 import './BB8IdleBehaviorScenes.css';
 
 function lensOf(resident: DroidId) {
@@ -73,6 +73,15 @@ export function IdleHeadProps({ id, resident = 'bb8' }: { id?: string; resident?
     {id === 'idle-holiday' && holiday === 'santa' && <SantaHat x={lens.x} y={lens.y}/>}
     {id === 'idle-holiday' && holiday === 'pumpkin' && <PumpkinCap x={lens.x} y={lens.y}/>}
     {id === 'idle-holiday' && holiday === 'party' && <PartyHat x={lens.x} y={lens.y}/>}
+    {id === 'idle-nightglow' && <NightGlow x={lens.x} y={lens.y}/>}
+  </g>;
+}
+
+function NightGlow({ x, y }: { x: number; y: number }) {
+  return <g transform={`translate(${x} ${y})`} className="bb8-idle-nightglow" aria-label="A soft night-light glow">
+    <circle r="26" fill="#f4e2ae" opacity=".16"/>
+    <circle r="12" fill="#f8e7b4" opacity=".55"/>
+    <circle r="4" fill="#fff6dd"/>
   </g>;
 }
 
@@ -228,6 +237,90 @@ function SelfCare() {
   </g>;
 }
 
+function SeasonWindow({ season }: { season: SeasonView }) {
+  const marks = season === 'snow' ? ['❄', '✦', '❄', '✦', '❄'] : season === 'leaves' ? ['🍃', '🍂', '🍃', '🍂', '🍃'] : ['✿', '❀', '✿', '·', '❀'];
+  return <g clipPath="url(#bb8-rain-window)" className={`bb8-idle-season is-${season}`} aria-label="The season outside the porthole">
+    {season === 'fireflies' ? [0, 1, 2, 3, 4].map(index => <g key={index} className="bb8-idle-season-bit" style={{ animationDelay: `${index * 0.45}s` }}>
+      <circle cx={640 + (index * 41) % 180} cy={110 + (index * 27) % 120} r="7" fill="#efe08a" opacity=".25"/>
+      <circle cx={640 + (index * 41) % 180} cy={110 + (index * 27) % 120} r="3" fill="#fff6c8"/>
+    </g>) : marks.map((mark, index) => <text key={index} className="bb8-idle-season-bit" x={630 + (index * 37) % 190} y={100 + (index * 29) % 140} fill={season === 'snow' ? '#f7f8f4' : season === 'leaves' ? '#e09858' : '#f3c0cb'} fontSize="18" style={{ animationDelay: `${index * 0.45}s` }}>{mark}</text>)}
+    {season === 'blossoms' && [0, 1, 2].map(index => <path key={index} className="bb8-idle-season-drop" d={`M${650 + index * 48} 96 l-3 14`} stroke="#d5ebe8" strokeWidth="2" style={{ animationDelay: `${index * 0.3}s` }}/>)}
+  </g>;
+}
+
+function ShootingStar() {
+  return <g clipPath="url(#bb8-rain-window)" aria-hidden="true">
+    <path className="bb8-idle-shooting-star" d="M640 110 l28 10" stroke="#f8f1d8" strokeWidth="2" strokeLinecap="round"/>
+  </g>;
+}
+
+function HiccupBits() {
+  return <g aria-label="Little hiccups">
+    <text className="bb8-idle-hic" x="548" y="168" fill="#f8f3e4" stroke="#3d4c46" strokeWidth="0.7" paintOrder="stroke" fontFamily="system-ui" fontSize="20" fontWeight="700">hic!</text>
+  </g>;
+}
+
+function Broom() {
+  return <g className="bb8-idle-broom" aria-label="A tiny broom">
+    <path d="M348 392 l42 -28" stroke="#8d6b46" strokeWidth="5" strokeLinecap="round"/>
+    <path d="M386 368 l12 10 m-6-2 12 8 m-6-1 11 7" stroke="#f0d48a" strokeWidth="3.5" strokeLinecap="round"/>
+  </g>;
+}
+
+function SoapBubbles() {
+  return <g aria-label="Soap bubbles">
+    {[[430, 320, 0], [560, 300, 0.6], [400, 250, 1.2]].map(([x, y, delay], index) => <g key={index} className={index === 2 ? 'bb8-idle-soap bb8-idle-soap-pop' : 'bb8-idle-soap'} style={{ animationDelay: `${delay}s` }}>
+      <circle cx={x} cy={y} r={11 + index} fill="#d7ebe6" fillOpacity=".28" stroke="#f4fffb" strokeWidth="2.5"/>
+    </g>)}
+    <text className="bb8-idle-pop" x="500" y="150" fill="#f4ead0" fontFamily="system-ui" fontSize="16">pop!</text>
+  </g>;
+}
+
+function PlantBuddy({ stage }: { stage: number }) {
+  const grown = Math.max(0, Math.min(4, stage));
+  return <g className="bb8-idle-plant" transform="translate(610 400)" aria-label="A little potted plant">
+    <path d="M-16 8 h32 l-4 22 h-24 z" fill="#c48a62" stroke="#8d6244" strokeWidth="2"/>
+    <ellipse cx="0" cy="8" rx="16" ry="5" fill="#6d8f62"/>
+    <path d="M0 8 v-18" stroke="#6d8f62" strokeWidth="3"/>
+    {grown >= 1 && <path d="M0 -4 q-14 -8 -10 4" fill="#8faf78"/>}
+    {grown >= 2 && <path d="M0 -8 q14 -10 8 4" fill="#7ea56e"/>}
+    {grown >= 3 && <circle cy="-20" r="4" fill="#f0c3cf"/>}
+    {grown >= 4 && <circle cy="-24" r="6" fill="#f3b7c8" stroke="#f7e4ea" strokeWidth="1.5"/>}
+    <path className="bb8-idle-water" d="M-8 -2 l-2 8 m6-10 l-2 8" stroke="#c5e0ea" strokeWidth="2"/>
+  </g>;
+}
+
+function Doodle() {
+  return <g aria-label="A wobbly drawing">
+    <g className="bb8-idle-doodle">
+      <rect x="540" y="300" width="70" height="54" rx="4" fill="#f6efe0" stroke="#e0d0b4" strokeWidth="2"/>
+      <path className="bb8-idle-doodle-line" d="M552 332 q16 -16 28 2 t24 -6" fill="none" stroke="#d0896a" strokeWidth="2.5"/>
+      <circle cx="566" cy="318" r="3" fill="#7ea0b0"/>
+    </g>
+  </g>;
+}
+
+function EchoRings() {
+  return <g aria-label="A beep and its echo" fill="none" stroke="#f6edd2" strokeWidth="3" strokeLinecap="round">
+    <path className="bb8-idle-echo bb8-idle-echo-first" d="M530 210 q18 -16 36 0"/>
+    <path className="bb8-idle-echo bb8-idle-echo-back" d="M546 186 q24 -18 46 0"/>
+    <path className="bb8-idle-echo bb8-idle-echo-loud" d="M518 164 q32 -24 64 0"/>
+  </g>;
+}
+
+function OilSip() {
+  return <g aria-label="A tiny cup of oil">
+    <g className="bb8-idle-oil">
+      <path d="M530 330 h28 l-4 22 h-20 z" fill="#d6c07a" stroke="#b89a52" strokeWidth="2"/>
+      <ellipse cx="544" cy="330" rx="14" ry="4" fill="#f0de9a"/>
+    </g>
+    <g className="bb8-idle-morning-stretch" stroke="#e6d3ae" strokeWidth="3" fill="none" strokeLinecap="round">
+      <path d="M384 328 q-24 -6 -18 16"/>
+      <path d="M572 328 q24 -6 18 16"/>
+    </g>
+  </g>;
+}
+
 function SleepyBits() {
   return <g aria-label="A yawn, tiny z beeps, and a stretch">
     <g className="bb8-idle-yawn">
@@ -251,7 +344,8 @@ export function IdleBehaviorProps({ id }: { id: string }) {
   const show = currentIdlePerformance();
   const weather = show.weather ?? 'rain';
   const holiday = show.holiday ?? 'santa';
-  return <g className="bb8-idle-props" key={`${id}-${show.chase}-${show.trip}-${show.dream}-${weather}-${holiday}`}>
+  const season = show.season ?? 'blossoms';
+  return <g className="bb8-idle-props" key={`${id}-${show.chase}-${show.trip}-${show.dream}-${weather}-${holiday}-${season}-${show.plantStage}`}>
     {id === 'idle-sleepy' && <SleepyBits/>}
     {id === 'idle-weather' && weather === 'rain' && <Umbrella/>}
     {id === 'idle-weather' && weather === 'cold' && <Snowflakes/>}
@@ -264,5 +358,14 @@ export function IdleBehaviorProps({ id }: { id: string }) {
     {id === 'idle-holiday' && holiday === 'santa' && <TinyPresent/>}
     {id === 'idle-daydream' && <ThoughtBubble dream={show.dream}/>}
     {id === 'idle-self-care' && <SelfCare/>}
+    {id === 'idle-season' && <SeasonWindow season={season}/>}
+    {id === 'idle-nightglow' && <ShootingStar/>}
+    {id === 'idle-hiccups' && <HiccupBits/>}
+    {id === 'idle-broom' && <Broom/>}
+    {id === 'idle-bubbles' && <SoapBubbles/>}
+    {id === 'idle-plant' && <PlantBuddy stage={show.plantStage}/>}
+    {id === 'idle-doodle' && <Doodle/>}
+    {id === 'idle-echo' && <EchoRings/>}
+    {id === 'idle-morning' && <OilSip/>}
   </g>;
 }

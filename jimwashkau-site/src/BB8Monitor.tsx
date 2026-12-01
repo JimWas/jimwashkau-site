@@ -254,6 +254,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   const droidPresentRef = useRef(false);
   const weatherRef = useRef<WeatherSnapshot | null>(null);
   const nextIdleAt = useRef(Date.now() + idleInitialDelay());
+  const lastIdleMomentAt = useRef(Date.now());
   const idlePreviewId = useRef(previewIdleRequest(new URLSearchParams(window.location.search)));
   const lastIdleId = useRef<string | null>(null);
   const [handshakePartner, setHandshakePartner] = useState<HandshakePartner | null>(null);
@@ -445,11 +446,13 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
         danceMode: danceModeRef.current,
         lastIdleId: lastIdleId.current,
         lastPastimeId: lastPastime.current?.id ?? null,
+        msSinceIdle: Date.now() - lastIdleMomentAt.current,
       }, Math.random);
       const picked = idleId ? littleActivities.find(item => item.id === idleId) : undefined;
       if (idleId && picked) {
         rollIdlePerformance(idleId, Math.random, { weather: weatherRef.current?.mood ?? null, holiday: holidayForDate(now.getMonth() + 1, now.getDate()), place: weatherRef.current?.label });
         lastIdleId.current = idleId;
+        lastIdleMomentAt.current = Date.now();
         nextIdleAt.current = Date.now() + (idleDuration(idleId) ?? 0) + nextIdleGap(Math.random);
         run(picked);
         return;
@@ -487,6 +490,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
       });
       lastPastime.current = picked;
       lastIdleId.current = idleId;
+      lastIdleMomentAt.current = Date.now();
       nextIdleAt.current = Date.now() + (idleDuration(idleId) ?? 0) + nextIdleGap(Math.random);
       setPastime(picked);
       setLog(entries => [{ time: Date.now(), text: describeMoment(picked) }, ...entries].slice(0, 12));

@@ -20,6 +20,16 @@ export const idleActivityEntries = [
   { id: 'idle-holiday', label: 'Holiday outfit', title: 'Dressed for a special day', detail: 'A Santa hat in December, a jack-o’-lantern glow in October, and a party hat on a very special birthday.' },
   { id: 'idle-daydream', label: 'Daydreaming', title: 'A little thought wandered by', detail: 'A thought bubble pops up: stars, a friend named Rey, a shiny oil can, or a little heart.' },
   { id: 'idle-self-care', label: 'Self-care shine', title: 'Polished and proud', detail: 'He polishes his panels, then admires the result in a little puddle. Looking good, little droid.' },
+  { id: 'idle-season', label: 'Season at the window', title: 'The year goes by outside', detail: 'Leaves, snow, fireflies, or spring blossoms drift across the porthole, matching the real date.' },
+  { id: 'idle-nightglow', label: 'Night-light glow', title: 'A soft light for the stars', detail: 'After dark his eye dims to a gentle glow. He watches the stars, and sometimes one falls.' },
+  { id: 'idle-hiccups', label: 'Little hiccups', title: 'Hic! …hic! …there.', detail: 'A few tiny hiccups bounce him. He gives a small shake, and they wander off.' },
+  { id: 'idle-broom', label: 'Spring cleaning', title: 'A very small sweeping mission', detail: 'He nudges a tiny broom around his spot, tidying dust that only he can see.' },
+  { id: 'idle-bubbles', label: 'Soap bubbles', title: 'One more bubble, please', detail: 'Bubbles float up. He tries to catch one on his antenna. Pop!' },
+  { id: 'idle-plant', label: 'Plant buddy', title: 'A sip for a small friend', detail: 'His potted plant is growing on real days. Sometimes he gives it a careful little watering.' },
+  { id: 'idle-doodle', label: 'Doodling', title: 'A wobbly masterpiece', detail: 'He draws a wobbly picture, studies it, then holds it up like it belongs in a gallery.' },
+  { id: 'idle-echo', label: 'Echo game', title: 'Who beeped that?', detail: 'He beeps, hears his own echo, looks confused, and beeps a little louder to be sure.' },
+  { id: 'idle-morning', label: 'Morning routine', title: 'Good morning, little droid', detail: 'Around sunrise he wakes, stretches, and takes a sip from a tiny cup of oil.' },
+  { id: 'idle-bored', label: 'Bored spin', title: 'A slow twirl, just because', detail: 'Nothing much has happened. He twirls, slowly, until a new idea rolls in.' },
 ] as const;
 
 export type IdleId = typeof idleActivityEntries[number]['id'];
@@ -27,6 +37,7 @@ export type WeatherMood = 'rain' | 'sun' | 'cold';
 export type HolidayKind = 'santa' | 'pumpkin' | 'party';
 export type ChaseKind = 'butterfly' | 'ball';
 export type DreamKind = 'stars' | 'rey' | 'oil' | 'heart';
+export type SeasonView = 'blossoms' | 'fireflies' | 'leaves' | 'snow';
 
 export type IdlePerformance = {
   id: string;
@@ -35,6 +46,8 @@ export type IdlePerformance = {
   chase: ChaseKind;
   trip: boolean;
   dream: DreamKind;
+  season: SeasonView | null;
+  plantStage: number;
   place?: string;
 };
 
@@ -45,6 +58,8 @@ export type IdleRollHints = {
   chase?: ChaseKind;
   trip?: boolean;
   dream?: DreamKind;
+  season?: SeasonView | null;
+  plantStage?: number;
 };
 
 export type WeatherSnapshot = {
@@ -67,6 +82,8 @@ export type IdleContext = {
   danceMode: boolean;
   lastIdleId: string | null;
   lastPastimeId: string | null;
+  /** Milliseconds since the last idle behavior, or since the page opened. */
+  msSinceIdle?: number;
 };
 
 export type IdleNote = {
@@ -91,14 +108,15 @@ export const idleTiming = {
   initialDelayMs: 45_000,
   initialJitterMs: 40_000,
   /** Minimum pause after one idle behavior ends before another may start. */
-  minGapMs: 4 * 60_000,
+  minGapMs: 5 * 60_000,
   /** Random extra pause, from 0 up to this many milliseconds, added to minGapMs. */
   gapJitterMs: 3 * 60_000,
   /**
    * Once the gap has elapsed, the chance the next ordinary moment
    * is handed to an idle behavior. Lower it to make them rarer.
+   * With eighteen behaviors this stays at half so ordinary play leads.
    */
-  startChance: 0.65,
+  startChance: 0.5,
   /** How often the real-weather lookup refreshes. */
   weatherRefreshMs: 30 * 60_000,
   /** Local hour when the nighttime sleepy bias begins (inclusive). */
@@ -110,6 +128,24 @@ export const idleTiming = {
   defaultWeight: 2,
   weatherWeight: 3,
   holidayWeight: 4,
+  seasonWeight: 4,
+  nightGlowWeight: 4,
+  morningWeight: 5,
+  boredWeight: 6,
+  /** Local hour when the night-light may come on (inclusive). */
+  nightGlowStartHour: 19,
+  /** Local hour when the night-light gives way to morning (exclusive). */
+  nightGlowEndHour: 6,
+  /** Morning routine window, inclusive start and exclusive end. */
+  morningStartHour: 6,
+  morningEndHour: 10,
+  /** Summer fireflies begin at this hour (inclusive) and end at fireflyEndHour. */
+  fireflyStartHour: 20,
+  fireflyEndHour: 5,
+  /** How long the nursery can go without an idle moment before a bored spin is allowed. */
+  boredAfterMs: 12 * 60_000,
+  /** Real days between plant stages. The pot remembers its start in localStorage. */
+  plantDaysPerStage: 2,
   /** Chance a chase includes a little trip. */
   tripChance: 0.45,
   durations: {
@@ -121,8 +157,20 @@ export const idleTiming = {
     'idle-holiday': 16_000,
     'idle-daydream': 14_000,
     'idle-self-care': 18_000,
+    'idle-season': 16_000,
+    'idle-nightglow': 18_000,
+    'idle-hiccups': 9_000,
+    'idle-broom': 14_000,
+    'idle-bubbles': 12_000,
+    'idle-plant': 14_000,
+    'idle-doodle': 16_000,
+    'idle-echo': 10_000,
+    'idle-morning': 16_000,
+    'idle-bored': 16_000,
   },
 } as const;
+
+export const PLANT_STORAGE_KEY = 'bb8-idle-plant-v1';
 
 const conflicts: Record<IdleId, readonly string[]> = {
   'idle-sleepy': ['dozing', 'waking', 'dream-projecting', 'tiny-dreams', 'ambient-cozy', 'negotiating', 'surprise-sleepy-thanks', 'bedtime-ritual', 'playdate-nap'],
@@ -133,6 +181,16 @@ const conflicts: Record<IdleId, readonly string[]> = {
   'idle-holiday': ['costume', 'cowboy-dressup', 'cowboy-quickdraw', 'cowboy-trail', 'playdate-cowboy-duel', 'playdate-cowboy-trail'],
   'idle-daydream': ['stars', 'ambient-observatory', 'dream-projecting'],
   'idle-self-care': ['repairs', 'checkup'],
+  'idle-season': ['rain', 'fireflies', 'stars', 'ambient-cozy', 'with-you-rain'],
+  'idle-nightglow': ['stars', 'fireflies', 'dream-projecting', 'idle-sleepy'],
+  'idle-hiccups': ['hiccups'],
+  'idle-broom': ['rolling', 'repairs'],
+  'idle-bubbles': ['bubbles', 'shadow', 'ambient-balloon'],
+  'idle-plant': ['gardening', 'moon-garden'],
+  'idle-doodle': ['painting', 'crayons', 'gift-drawing'],
+  'idle-echo': ['singing', 'words', 'violin', 'music-lesson', 'with-you-tune'],
+  'idle-morning': ['waking', 'dozing', 'sippy', 'negotiating', 'idle-sleepy'],
+  'idle-bored': ['dancing', 'rolling'],
 };
 
 const dreams: readonly DreamKind[] = ['stars', 'rey', 'oil', 'heart'];
@@ -144,6 +202,8 @@ let performance: IdlePerformance = {
   chase: 'butterfly',
   trip: false,
   dream: 'stars',
+  season: null,
+  plantStage: 0,
 };
 
 export function isIdleBehavior(id?: string | null): id is IdleId {
@@ -166,6 +226,60 @@ export function isNightHour(hour: number) {
   return hour >= idleTiming.nightStartHour || hour < idleTiming.dayStartHour;
 }
 
+export function isAfterDark(hour: number) {
+  return hour >= idleTiming.nightGlowStartHour || hour < idleTiming.nightGlowEndHour;
+}
+
+export function isMorningHour(hour: number) {
+  return hour >= idleTiming.morningStartHour && hour < idleTiming.morningEndHour;
+}
+
+export function seasonForMonth(month: number): 'spring' | 'summer' | 'autumn' | 'winter' {
+  if (month >= 3 && month <= 5) return 'spring';
+  if (month >= 6 && month <= 8) return 'summer';
+  if (month >= 9 && month <= 11) return 'autumn';
+  return 'winter';
+}
+
+/** What the porthole shows for this calendar month and local hour. Summer days stay quiet. */
+export function seasonScene(month: number, hour: number): SeasonView | null {
+  const season = seasonForMonth(month);
+  if (season === 'spring') return 'blossoms';
+  if (season === 'autumn') return 'leaves';
+  if (season === 'winter') return 'snow';
+  const nightLights = hour >= idleTiming.fireflyStartHour || hour < idleTiming.fireflyEndHour;
+  return nightLights ? 'fireflies' : null;
+}
+
+export function plantProgress(now: number, startedAt: number | null, daysPerStage = idleTiming.plantDaysPerStage) {
+  const start = startedAt ?? now;
+  const days = Math.max(0, (now - start) / 86_400_000);
+  return { startedAt: start, stage: Math.min(4, Math.floor(days / Math.max(1, daysPerStage))) };
+}
+
+type PlantStore = { getItem(key: string): string | null; setItem(key: string, value: string): void };
+
+function browserStorage(): PlantStore | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function rememberPlant(now: number, storage: PlantStore | null = browserStorage()) {
+  let startedAt: number | null = null;
+  try {
+    const saved = storage?.getItem(PLANT_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) as { startedAt?: unknown } : null;
+    startedAt = finiteNumber(parsed?.startedAt);
+  } catch { startedAt = null; }
+  const progress = plantProgress(now, startedAt);
+  try { storage?.setItem(PLANT_STORAGE_KEY, JSON.stringify({ startedAt: progress.startedAt })); } catch { /* The sprout still shows this visit. */ }
+  return progress.stage;
+}
+
 export function holidayForDate(month: number, day: number, birthday: Birthday = OWNER_BIRTHDAY): HolidayKind | null {
   if (month === birthday.month && day === birthday.day) return 'party';
   if (month === 12) return 'santa';
@@ -178,7 +292,8 @@ export function currentIdlePerformance() {
 }
 
 export function rollIdlePerformance(id: string, random = Math.random, hints: IdleRollHints = {}): IdlePerformance {
-  const holidayToday = holidayForDate(new Date().getMonth() + 1, new Date().getDate());
+  const now = new Date();
+  const holidayToday = holidayForDate(now.getMonth() + 1, now.getDate());
   performance = {
     id,
     weather: 'weather' in hints ? hints.weather ?? null : (id === 'idle-weather' ? 'rain' : null),
@@ -186,6 +301,8 @@ export function rollIdlePerformance(id: string, random = Math.random, hints: Idl
     chase: hints.chase ?? (random() < 0.5 ? 'butterfly' : 'ball'),
     trip: hints.trip ?? random() < idleTiming.tripChance,
     dream: hints.dream ?? dreams[Math.min(dreams.length - 1, Math.floor(random() * dreams.length))],
+    season: 'season' in hints ? hints.season ?? null : seasonScene(now.getMonth() + 1, now.getHours()),
+    plantStage: hints.plantStage ?? (id === 'idle-plant' ? rememberPlant(now.getTime()) : 0),
     place: hints.place,
   };
   return performance;
@@ -198,7 +315,19 @@ export function idleSceneClass(id?: string | null) {
   if (id === 'idle-weather' && performance.weather) classes.push(`is-weather-${performance.weather}`);
   if (id === 'idle-holiday' && performance.holiday) classes.push(`is-holiday-${performance.holiday}`);
   if (id === 'idle-daydream') classes.push(`is-dream-${performance.dream}`);
+  if (id === 'idle-season' && performance.season) classes.push(`is-season-${performance.season}`);
   return classes.join(' ');
+}
+
+function weightFor(id: IdleId, ctx: IdleContext, holiday: HolidayKind | null) {
+  if (id === 'idle-sleepy') return isNightHour(ctx.hour) ? idleTiming.nightSleepyWeight : idleTiming.daySleepyWeight;
+  if (id === 'idle-weather') return ctx.weather ? idleTiming.weatherWeight : 0;
+  if (id === 'idle-holiday') return holiday ? idleTiming.holidayWeight : 0;
+  if (id === 'idle-season') return seasonScene(ctx.month, ctx.hour) ? idleTiming.seasonWeight : 0;
+  if (id === 'idle-nightglow') return isAfterDark(ctx.hour) ? idleTiming.nightGlowWeight : 0;
+  if (id === 'idle-morning') return isMorningHour(ctx.hour) ? idleTiming.morningWeight : 0;
+  if (id === 'idle-bored') return (ctx.msSinceIdle ?? 0) >= idleTiming.boredAfterMs ? idleTiming.boredWeight : 0;
+  return idleTiming.defaultWeight;
 }
 
 export function pickIdleBehavior(ctx: IdleContext, random = Math.random): IdleId | null {
@@ -207,11 +336,7 @@ export function pickIdleBehavior(ctx: IdleContext, random = Math.random): IdleId
   const weighted = idleActivityEntries.flatMap(entry => {
     const id = entry.id;
     if (ctx.lastPastimeId && conflicts[id].includes(ctx.lastPastimeId)) return [];
-    const weight = id === 'idle-sleepy'
-      ? (isNightHour(ctx.hour) ? idleTiming.nightSleepyWeight : idleTiming.daySleepyWeight)
-      : id === 'idle-weather' ? (ctx.weather ? idleTiming.weatherWeight : 0)
-      : id === 'idle-holiday' ? (holiday ? idleTiming.holidayWeight : 0)
-      : idleTiming.defaultWeight;
+    const weight = weightFor(id, ctx, holiday);
     return weight > 0 ? Array.from({ length: weight }, () => id) : [];
   });
   const fresh = weighted.filter(id => id !== ctx.lastIdleId);
@@ -236,6 +361,11 @@ export function describeIdleMoment(id: string, show = currentIdlePerformance()):
   if (id === 'idle-daydream' && show.dream === 'oil') return { title: 'Dreaming of an oil can', detail: 'A thought bubble appeared, and inside it a shiny oil can. Even a happy droid wonders about a little treat.' };
   if (id === 'idle-daydream' && show.dream === 'heart') return { title: 'A heart-shaped thought', detail: 'A thought bubble popped up with a little heart in it. He seems to be thinking of his favorite human.' };
   if (id === 'idle-daydream') return { title: 'Counting thoughts, not stars', detail: 'A thought bubble drifted up, full of stars. He is off on a very small voyage behind his lens.' };
+  if (id === 'idle-season' && show.season === 'leaves') return { title: 'Autumn at the window', detail: 'Leaves drift past the porthole. He follows each one, as if it had a tiny mission.' };
+  if (id === 'idle-season' && show.season === 'snow') return { title: 'Snow at the window', detail: 'Soft snow crosses the porthole. He watches it the way other people watch fireworks.' };
+  if (id === 'idle-season' && show.season === 'fireflies') return { title: 'Summer lights', detail: 'Fireflies blink beyond the glass. A small galaxy, close enough to count.' };
+  if (id === 'idle-season') return { title: 'Spring at the window', detail: 'Blossoms and a little rain. The porthole feels like a garden, at least to him.' };
+  if (id === 'idle-plant') return { title: entry.title, detail: `${entry.detail} Today the sprout is on stage ${show.plantStage + 1} of 5.` };
   return { title: entry.title, detail: entry.detail };
 }
 
@@ -275,6 +405,38 @@ export function idleSoundCues(id: string, show = currentIdlePerformance()): Idle
   if (id === 'idle-self-care') return [
     { frequency: 440, delay: 1.2, duration: 0.16, bend: 1.05, level: 0.012 },
     { frequency: 520, delay: 11.5, duration: 0.22, bend: 1.15, level: 0.013 },
+  ];
+  if (id === 'idle-hiccups') return [
+    { frequency: 420, delay: 0.8, duration: 0.08, bend: 1.5, level: 0.016 },
+    { frequency: 440, delay: 2.2, duration: 0.08, bend: 1.45, level: 0.016 },
+    { frequency: 400, delay: 3.6, duration: 0.08, bend: 1.4, level: 0.015 },
+    { frequency: 260, delay: 6.4, duration: 0.28, bend: 0.75, level: 0.012 },
+  ];
+  if (id === 'idle-echo') return [
+    { frequency: 520, delay: 0.4, duration: 0.16, bend: 1.2, level: 0.016 },
+    { frequency: 390, delay: 1.35, duration: 0.22, bend: 0.9, level: 0.008 },
+    { frequency: 620, delay: 3.4, duration: 0.18, bend: 1.25, level: 0.02 },
+    { frequency: 480, delay: 4.3, duration: 0.24, bend: 0.85, level: 0.01 },
+  ];
+  if (id === 'idle-bubbles') return [
+    { frequency: 700, delay: 2.2, duration: 0.08, bend: 1.4, level: 0.01 },
+    { frequency: 820, delay: 5.4, duration: 0.07, bend: 1.5, level: 0.012 },
+    { frequency: 640, delay: 8.6, duration: 0.1, bend: 0.7, level: 0.014 },
+  ];
+  if (id === 'idle-morning') return [
+    { frequency: 392, delay: 1.2, duration: 0.24, bend: 1.2, level: 0.014 },
+    { frequency: 523, delay: 2.0, duration: 0.28, bend: 1.1, level: 0.014 },
+    { frequency: 330, delay: 8.5, duration: 0.16, bend: 1.05, level: 0.01 },
+  ];
+  if (id === 'idle-nightglow') return [
+    { frequency: 660, delay: 7.5, duration: 0.35, bend: 1.15, level: 0.01 },
+  ];
+  if (id === 'idle-doodle') return [
+    { frequency: 494, delay: 11.5, duration: 0.2, bend: 1.2, level: 0.014 },
+    { frequency: 659, delay: 11.9, duration: 0.26, bend: 1.05, level: 0.014 },
+  ];
+  if (id === 'idle-bored') return [
+    { frequency: 220, delay: 1.5, duration: 0.4, bend: 1.02, level: 0.008 },
   ];
   return [];
 }
@@ -362,5 +524,7 @@ export function previewPerformanceOverrides(params: { get(name: string): string 
   if (chase === 'butterfly' || chase === 'ball') hints.chase = chase;
   if (dream === 'stars' || dream === 'rey' || dream === 'oil' || dream === 'heart') hints.dream = dream;
   if (trip === '1' || trip === '0') hints.trip = trip === '1';
+  const season = params.get('idleSeason');
+  if (season === 'blossoms' || season === 'fireflies' || season === 'leaves' || season === 'snow') hints.season = season;
   return hints;
 }

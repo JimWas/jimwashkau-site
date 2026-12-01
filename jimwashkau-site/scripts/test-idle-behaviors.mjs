@@ -8,7 +8,7 @@ const idleSource = await readFile(new URL('../src/BB8IdleBehaviors.ts', import.m
 const monitorSource = await readFile(new URL('../src/BB8Monitor.tsx', import.meta.url), 'utf8');
 const {
   OWNER_BIRTHDAY, IDLE_WEATHER_FALLBACK, IDLE_LOCATION_URL, IDLE_FORECAST_URL, idleActivityEntries, idleTiming,
-  classifyWeather, holidayForDate, idleDuration, isIdleBehavior, isNightHour, loadIdleWeather, lookupApproximateLocation, pickIdleBehavior,
+  classifyWeather, holidayForDate, idleDuration, isAfterDark, isIdleBehavior, isMorningHour, isNightHour, loadIdleWeather, lookupApproximateLocation, pickIdleBehavior, plantProgress, rememberPlant, seasonForMonth, seasonScene,
   previewIdleRequest, rollIdlePerformance, describeIdleMoment,
 } = await import(asModule(idleSource));
 
@@ -37,9 +37,9 @@ function context(overrides = {}) {
   };
 }
 
-test('eight idle behaviors stay out of the ordinary random pool', () => {
-  assert.equal(idleActivityEntries.length, 8);
-  assert.equal(new Set(idleActivityEntries.map(entry => entry.id)).size, 8);
+test('eighteen idle behaviors stay out of the ordinary random pool', () => {
+  assert.equal(idleActivityEntries.length, 18);
+  assert.equal(new Set(idleActivityEntries.map(entry => entry.id)).size, 18);
   for (const entry of idleActivityEntries) {
     assert.equal(entry.id.startsWith('idle-'), true);
     assert.equal(isIdleBehavior(entry.id), true);
@@ -52,9 +52,9 @@ test('eight idle behaviors stay out of the ordinary random pool', () => {
 });
 
 test('idle behaviors stay spaced, paused, and hands-off', () => {
-  assert.ok(idleTiming.minGapMs >= 3 * 60_000);
+  assert.ok(idleTiming.minGapMs >= 5 * 60_000);
   assert.ok(idleTiming.initialDelayMs >= 30_000);
-  assert.ok(idleTiming.startChance > 0 && idleTiming.startChance < 1);
+  assert.ok(idleTiming.startChance > 0 && idleTiming.startChance <= 0.5);
   const due = context();
   assert.equal(pickIdleBehavior(context({ now: 1_000, nextIdleAt: 5_000 }), () => 0), null);
   assert.equal(pickIdleBehavior(context({ sleeping: true }), () => 0), null);
@@ -193,10 +193,57 @@ test('real weather is classified without a geolocation prompt and fails soft', a
   assert.equal(nullForecast, null);
 });
 
+test('seasons, morning, night-light, and boredom follow the clock', () => {
+  assert.equal(seasonForMonth(4), 'spring');
+  assert.equal(seasonForMonth(7), 'summer');
+  assert.equal(seasonForMonth(10), 'autumn');
+  assert.equal(seasonForMonth(1), 'winter');
+  assert.equal(seasonScene(4, 12), 'blossoms');
+  assert.equal(seasonScene(10, 15), 'leaves');
+  assert.equal(seasonScene(12, 15), 'snow');
+  assert.equal(seasonScene(7, 12), null);
+  assert.equal(seasonScene(7, 21), 'fireflies');
+  assert.equal(isMorningHour(7), true);
+  assert.equal(isMorningHour(12), false);
+  assert.equal(isAfterDark(20), true);
+  assert.equal(isAfterDark(12), false);
+  const rng = random(3);
+  let morning = 0;
+  let noon = 0;
+  let glow = 0;
+  let dayGlow = 0;
+  let bored = 0;
+  let restless = 0;
+  for (let i = 0; i < 2000; i++) {
+    if (pickIdleBehavior(context({ hour: 8, month: 6, day: 2 }), rng) === 'idle-morning') morning++;
+    if (pickIdleBehavior(context({ hour: 15, month: 6, day: 2 }), rng) === 'idle-morning') noon++;
+    if (pickIdleBehavior(context({ hour: 21, month: 6, day: 2 }), rng) === 'idle-nightglow') glow++;
+    if (pickIdleBehavior(context({ hour: 15, month: 6, day: 2 }), rng) === 'idle-nightglow') dayGlow++;
+    if (pickIdleBehavior(context({ msSinceIdle: 60_000 }), rng) === 'idle-bored') restless++;
+    if (pickIdleBehavior(context({ msSinceIdle: idleTiming.boredAfterMs }), rng) === 'idle-bored') bored++;
+  }
+  assert.ok(morning > 40, `morning routines: ${morning}`);
+  assert.equal(noon, 0);
+  assert.ok(glow > 40, `night glows: ${glow}`);
+  assert.equal(dayGlow, 0);
+  assert.equal(restless, 0);
+  assert.ok(bored > 40, `bored spins: ${bored}`);
+  assert.equal(plantProgress(1_000, 1_000).stage, 0);
+  assert.equal(plantProgress(1_000 + 2 * 86_400_000, 1_000).stage, 1);
+  assert.equal(plantProgress(1_000 + 20 * 86_400_000, 1_000).stage, 4);
+  const memory = { value: null, getItem() { return this.value; }, setItem(_key, next) { this.value = next; } };
+  assert.equal(rememberPlant(5_000, memory), 0);
+  assert.equal(rememberPlant(5_000 + 4 * 86_400_000, memory), 2);
+});
+
 test('an optional preview query names a behavior without becoming required', () => {
   const params = new URLSearchParams('idle=sneeze&idleTrip=1&idleChase=ball&idleDream=oil&idleWeather=cold&idleHoliday=pumpkin');
   assert.equal(previewIdleRequest(params), 'idle-sneeze');
   assert.equal(previewIdleRequest(new URLSearchParams('idle=idle-dance')), 'idle-dance');
   assert.equal(previewIdleRequest(new URLSearchParams('')), null);
   assert.equal(previewIdleRequest(new URLSearchParams('idle=not-real')), null);
+  assert.equal(previewIdleRequest(new URLSearchParams('idle=broom')), 'idle-broom');
+  assert.equal(previewIdleRequest(new URLSearchParams('idle=nightglow')), 'idle-nightglow');
+  const season = new URLSearchParams('idle=season&idleSeason=leaves');
+  assert.equal(previewIdleRequest(season), 'idle-season');
 });
