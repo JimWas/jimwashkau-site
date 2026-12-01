@@ -1,4 +1,5 @@
 import { playdateActivities, surpriseUnavailableReason } from './BB8PlaydateRules';
+import { idleActivityEntries } from './BB8IdleBehaviors';
 export const littleActivities = [
   { id: 'cowboy-dressup', label: 'Little cowboy dress-up', title: 'Howdy, little partner', detail: 'Trying on a tiny cowboy hat, a soft bandana, and a shiny toy badge. A careful hat tip for his favorite human.' },
   { id: 'cowboy-quickdraw', label: 'Cowboy quick-draw practice', title: 'The gentlest draw in the galaxy', detail: 'Practicing a wobbly quick-draw with a brightly colored bubble toy. His opponent is a paper cactus. A few bubbles, a thoughtful nod, and another try.' },
@@ -160,12 +161,13 @@ export const littleActivities = [
   { id: 'surprise-precious-repair', label: 'A precious toy repair', title: 'One little wheel, two helping friends', detail: 'A favorite toy loses a wheel. Together they fit it back, test a gentle roll, and tuck the brave little patient in for recovery.' },
   { id: 'surprise-tiny-museum', label: 'Their tiny museum', title: 'Ordinary treasures, extraordinary pride', detail: 'Three ordinary discoveries become a miniature museum: a rock, a leaf, and a shiny bolt. A proud little tour for their favorite human.' },
   { id: 'surprise-night-garden', label: 'A secret nighttime garden', title: 'A meadow in their little galaxy', detail: 'The nursery softly dims. Handmade paper flowers glow like a tiny alien meadow. Nothing to finish, just a quiet moment of wonder.' },
+  ...idleActivityEntries,
 ] as const;
 export type LittleActivity = typeof littleActivities[number];
 
 export function pickLittleActivity(previous: LittleActivity | null, random = Math.random, context: { sleeping?: boolean; fullyCharged?: boolean; hasBuddies?: boolean; hasDroidFriend?: boolean; hasKeepsakes?: boolean; hasGarden?: boolean; projectFinished?: boolean } = {}): LittleActivity {
   const sleepy = ['dream-projecting', 'tiny-dreams', 'waking'];
-  const eligible = littleActivities.filter(item => !['goodbye', 'welcome', 'surprise-welcome-home'].includes(item.id) && !item.id.startsWith('with-you-')
+  const eligible = littleActivities.filter(item => !['goodbye', 'welcome', 'surprise-welcome-home'].includes(item.id) && !item.id.startsWith('with-you-') && !item.id.startsWith('idle-')
     && (context.sleeping === undefined || (context.sleeping ? sleepy.includes(item.id) : !sleepy.includes(item.id)))
     && (context.hasDroidFriend === true && context.sleeping !== true ? playdateActivities.includes(item.id) : !item.id.startsWith('playdate-'))
     && !surpriseUnavailableReason(item.id, context)

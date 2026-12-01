@@ -15,7 +15,8 @@
     "test:living-room": "node --test scripts/test-living-room.mjs",
     "test:buddies": "node --test scripts/test-space-buddies.mjs",
     "test:sounds": "node --test scripts/test-droid-sounds.mjs",
-    "test:sound-studio": "node --test scripts/test-sound-studio.mjs"
+    "test:sound-studio": "node --test scripts/test-sound-studio.mjs",
+    "test:idle": "node --test scripts/test-idle-behaviors.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",

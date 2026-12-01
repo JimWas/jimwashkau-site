@@ -5,7 +5,8 @@ import ts from 'typescript';
 const asModule = source => `data:text/javascript;base64,${Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64')}`;
 const catalog = asModule(await readFile(new URL('../src/BB8BuddyCatalog.ts',import.meta.url),'utf8'));
 const rules = asModule((await readFile(new URL('../src/BB8PlaydateRules.ts',import.meta.url),'utf8')).replace("'./BB8BuddyCatalog'",JSON.stringify(catalog)));
-const source = (await readFile(new URL('../src/BB8LittleActivities.ts',import.meta.url),'utf8')).replace("'./BB8PlaydateRules'",JSON.stringify(rules));
+const idle = asModule(await readFile(new URL('../src/BB8IdleBehaviors.ts',import.meta.url),'utf8'));
+const source = (await readFile(new URL('../src/BB8LittleActivities.ts',import.meta.url),'utf8')).replace("'./BB8PlaydateRules'",JSON.stringify(rules)).replace("'./BB8IdleBehaviors'",JSON.stringify(idle));
 const {littleActivities,pickLittleActivity} = await import(asModule(source));
 const awake = {sleeping:false,fullyCharged:false,hasBuddies:false,hasDroidFriend:false,hasKeepsakes:false};
 function random(seed=123) {return () => {seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};}
