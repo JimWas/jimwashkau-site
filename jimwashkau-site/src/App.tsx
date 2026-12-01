@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/react';
 import Support from './Support';
 import Privacy from './Privacy';
 import Terms from './Terms';
+import Bills from './Bills';
 import MarsRelay from './MarsRelay';
 import LoveSignal from './LoveSignal';
 import SpaceDrinks from './SpaceDrinks';
@@ -255,6 +256,10 @@ function App() {
 
   if (currentPath === '/terms') {
     return <Terms />;
+  }
+
+  if (currentPath === '/bills') {
+    return <Bills />;
   }
 
   if (currentPath === '/mars-relay') {
