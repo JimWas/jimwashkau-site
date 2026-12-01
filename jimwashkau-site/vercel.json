@@ -265,6 +265,14 @@
       "destination": "/terms/index.html"
     },
     {
+      "source": "/bills",
+      "destination": "/bills/index.html"
+    },
+    {
+      "source": "/bills/",
+      "destination": "/bills/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
