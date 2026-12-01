@@ -1,29 +1,29 @@
 # Bills screenshots
 
-Drop bill screenshots here. The unlisted `/bills` page loads them from this folder.
+Drop bill and credit-card balance screenshots here. The unlisted `/bills` page loads them from this folder.
 
 ## Convention
 
-1. Create a folder named after the bill `id` from `src/data/bills.ts`:
-   - `public/bills/<bill-id>/`
-2. Put image files in that folder (`.jpg`, `.jpeg`, `.png`, or `.webp`).
-3. List each file on the bill in `src/data/bills.ts` under `screenshots`:
+1. Create a folder named after the entry `id` in `src/data/bills.ts`:
+   - `public/bills/<id>/`
+2. Name the file by period: `YYYY-MM.png` (or `.jpg` / `.webp`).
+3. Set `screenshot` on the entry to the public URL:
 
 ```ts
-screenshots: [
-  {
-    src: '/bills/<bill-id>/your-file.jpg',
-    alt: 'Short description of the screenshot',
-  },
-],
+{
+  id: 'google-workspace',
+  label: 'Google Workspace',
+  month: 12,
+  year: 2026,
+  screenshot: '/bills/google-workspace/2026-12.png',
+}
 ```
 
-Public URL path mirrors this folder: `public/bills/rent/april.jpg` → `/bills/rent/april.jpg`.
+`public/bills/google-workspace/2026-12.png` → `/bills/google-workspace/2026-12.png`.
 
-Until a file exists, the page shows a “Screenshot pending” slot with the expected path.
+Put credit card balances in the `creditCardBalances` array in the same data file (separate page section).
 
-## Examples (placeholders already wired)
+## Current files (December 2026)
 
-- `public/bills/placeholder-rent/statement.jpg`
-- `public/bills/placeholder-utilities/bill.jpg`
-- `public/bills/placeholder-subscription/receipt.jpg`
+- `public/bills/google-workspace/2026-12.png`
+- `public/bills/pnc-rewards/2026-12.png`

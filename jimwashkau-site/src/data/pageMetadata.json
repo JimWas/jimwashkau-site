@@ -257,7 +257,7 @@
   {
     "path": "/bills",
     "title": "Bills | JimWashkau.com",
-    "description": "Personal bills ledger for Jim Washkau. Unlisted direct URL — edit src/data/bills.ts to update entries.",
+    "description": "Personal bills and credit card balance screenshots for Jim Washkau. Unlisted direct URL.",
     "headline": "ALL BILLS. ONE LEDGER.",
     "label": "Personal bills",
     "mark": "BILLS",

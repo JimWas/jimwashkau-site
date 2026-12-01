@@ -1,90 +1,47 @@
 /**
- * Personal bills ledger — edit this file to add/update real entries.
+ * Personal bills ledger — edit this file to add/update entries.
  * The /bills page reads only from this module (no API).
- * Screenshots: drop files under public/bills/<bill-id>/ then list their
- * public URLs here (e.g. '/bills/rent/statement-2026-04.jpg').
- * Placeholder rows below are labeled clearly; replace with Jim's data.
+ *
+ * Screenshots: drop files under public/bills/<id>/ then set screenshot
+ * to the public URL (e.g. '/bills/google-workspace/2026-12.png').
  */
 
-export type BillStatus = 'due' | 'paid' | 'scheduled' | 'placeholder';
-
-export interface BillScreenshot {
-  /** Public URL under /bills/... (files live in public/bills/). */
-  src: string;
-  alt: string;
-}
-
-export interface Bill {
+export interface BillEntry {
   id: string;
-  name: string;
-  category: string;
-  amount: number | null;
-  currency: 'USD';
-  dueDay: number | null;
-  status: BillStatus;
-  notes: string;
-  /** Screenshot paths Jim uploads into public/bills/<id>/. */
-  screenshots: BillScreenshot[];
-  /** When true, shown as scaffold/example — not a real bill. */
-  isPlaceholder: boolean;
+  label: string;
+  /** Calendar month 1–12 */
+  month: number;
+  year: number;
+  /** Public URL under /bills/... (file lives in public/bills/). */
+  screenshot: string;
 }
 
-/** Folder Jim should drop screenshots into (repo path). */
+/** Folder for bill screenshots (repo path). */
 export const billsScreenshotFolder = 'public/bills';
 
-export const billsLedgerNote =
-  'Scaffold only. Replace placeholder rows in src/data/bills.ts with real bill details, and drop screenshots into public/bills/<bill-id>/.';
+export function formatBillPeriod(entry: BillEntry): string {
+  const date = new Date(entry.year, entry.month - 1, 1);
+  return date.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+}
 
-export const bills: Bill[] = [
+/** Recurring / utility-style bills. */
+export const bills: BillEntry[] = [
   {
-    id: 'placeholder-rent',
-    name: 'PLACEHOLDER — Housing / rent',
-    category: 'Housing',
-    amount: null,
-    currency: 'USD',
-    dueDay: 1,
-    status: 'placeholder',
-    notes: 'Replace with real landlord/provider, amount, and due date.',
-    screenshots: [
-      {
-        src: '/bills/placeholder-rent/statement.jpg',
-        alt: 'Placeholder rent statement screenshot (file not uploaded yet)',
-      },
-    ],
-    isPlaceholder: true,
+    id: 'google-workspace',
+    label: 'Google Workspace',
+    month: 12,
+    year: 2026,
+    screenshot: '/bills/google-workspace/2026-12.png',
   },
+];
+
+/** Credit card balance screenshots (separate section on the page). */
+export const creditCardBalances: BillEntry[] = [
   {
-    id: 'placeholder-utilities',
-    name: 'PLACEHOLDER — Utilities',
-    category: 'Utilities',
-    amount: null,
-    currency: 'USD',
-    dueDay: 15,
-    status: 'placeholder',
-    notes: 'Electric, water, gas, or internet — fill in provider and amount.',
-    screenshots: [
-      {
-        src: '/bills/placeholder-utilities/bill.jpg',
-        alt: 'Placeholder utilities bill screenshot (file not uploaded yet)',
-      },
-    ],
-    isPlaceholder: true,
-  },
-  {
-    id: 'placeholder-subscription',
-    name: 'PLACEHOLDER — Subscription',
-    category: 'Subscriptions',
-    amount: null,
-    currency: 'USD',
-    dueDay: null,
-    status: 'placeholder',
-    notes: 'Example row for a recurring service. Delete if unused.',
-    screenshots: [
-      {
-        src: '/bills/placeholder-subscription/receipt.jpg',
-        alt: 'Placeholder subscription receipt screenshot (file not uploaded yet)',
-      },
-    ],
-    isPlaceholder: true,
+    id: 'pnc-rewards',
+    label: 'PNC Rewards Card Balance',
+    month: 12,
+    year: 2026,
+    screenshot: '/bills/pnc-rewards/2026-12.png',
   },
 ];
