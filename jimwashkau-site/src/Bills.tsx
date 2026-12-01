@@ -4,6 +4,7 @@ import {
   bills,
   creditCardBalances,
   billsScreenshotFolder,
+  formatBillAmount,
   formatBillPeriod,
   type BillEntry,
 } from './data/bills';
@@ -45,9 +46,15 @@ function Screenshot({ entry }: { entry: BillEntry }) {
 function EntryCard({ entry }: { entry: BillEntry }) {
   return (
     <li className="border border-white/10 bg-zinc-950/80 px-5 py-5 md:px-6 md:py-6">
-      <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-        <h3 className="text-lg font-black uppercase tracking-tight text-white md:text-xl">{entry.label}</h3>
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-brand">{formatBillPeriod(entry)}</p>
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h3 className="text-lg font-black uppercase tracking-tight text-white md:text-xl">{entry.label}</h3>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-brand">{formatBillPeriod(entry)}</p>
+        </div>
+        <div className="shrink-0 sm:text-right">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500">{entry.amountLabel}</p>
+          <p className="mt-1 text-2xl font-black tabular-nums text-white md:text-3xl">{formatBillAmount(entry)}</p>
+        </div>
       </div>
       <Screenshot entry={entry} />
     </li>
@@ -108,7 +115,7 @@ const Bills: React.FC = () => {
             All <span className="text-brand">Bills</span>
           </h1>
           <p className="mx-auto max-w-2xl font-mono text-xl italic text-zinc-400">
-            /// Label, period, and screenshot — not linked from the homepage.
+            /// Label, period, amount, and screenshot — not linked from the homepage.
           </p>
         </div>
       </section>

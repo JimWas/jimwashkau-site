@@ -14,6 +14,10 @@ export interface BillEntry {
   label: string;
   month: BillMonth;
   year: number;
+  /** USD total shown as text on the page (ending balance / card balance). */
+  amount: number;
+  /** Short label for the amount, e.g. "Ending balance" or "Balance". */
+  amountLabel: string;
   /** Public URL under /bills/... (file lives in public/bills/). */
   screenshot: string;
 }
@@ -29,6 +33,13 @@ export function formatBillPeriod(entry: BillEntry): string {
   return date.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 }
 
+export function formatBillAmount(entry: BillEntry): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  }).format(entry.amount);
+}
+
 /** Recurring / utility-style bills. */
 export const bills: BillEntry[] = [
   {
@@ -36,6 +47,9 @@ export const bills: BillEntry[] = [
     label: 'Google Workspace',
     month: 12,
     year: 2026,
+    // Ending balance from admin.google.com billing transactions Dec 1, 2026.
+    amount: 29.9,
+    amountLabel: 'Ending balance',
     screenshot: '/bills/google-workspace/2026-12.png',
   },
 ];
@@ -47,6 +61,9 @@ export const creditCardBalances: BillEntry[] = [
     label: 'PNC Rewards Card Balance',
     month: 12,
     year: 2026,
+    // Card balance from PNC Credit Card Accounts screenshot (past due).
+    amount: 10853.96,
+    amountLabel: 'Balance',
     screenshot: '/bills/pnc-rewards/2026-12.png',
   },
 ];
