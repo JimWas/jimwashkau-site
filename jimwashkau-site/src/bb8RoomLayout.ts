@@ -1,6 +1,6 @@
 // Committed nursery arrangement. The room renders this file.
-// Jim edits a draft at /bb8?edit=1, then Export writes this exact JSON
-// so it can replace src/bb8RoomLayout.json.
+// Edit room on the nursery page (or open /bb8?edit=1), then Export writes
+// this exact JSON so it can replace src/bb8RoomLayout.json.
 import rawLayout from './bb8RoomLayout.json' with { type: 'json' };
 
 export const ROOM_LAYOUT_PATH = 'src/bb8RoomLayout.json';

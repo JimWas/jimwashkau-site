@@ -148,8 +148,11 @@ test('window scenes follow the porthole and the droid follows the crib', () => {
   assert.match(nursery, /surpriseStaysWithCrib/);
   assert.doesNotMatch(nursery, /is-crib-shifted/);
   assert.match(monitorSource, /isRoomEditMode\(window\.location\.search\)/);
+  assert.match(monitorSource, /Edit room/);
+  assert.match(monitorSource, /Done editing the room/);
   assert.match(monitorSource, /roomEditor\.editing && !danceMode && !fullscreen && <RoomEditorBar/);
   assert.match(monitorSource, /roomEditor\.editing && !danceMode && fullscreen && <RoomEditorBar/);
+  assert.match(editorSource, />Done</);
   assert.doesNotMatch(monitorSource, new RegExp(ROOM_DRAFT_KEY));
   const propsStart = idleSceneSource.indexOf('export function IdleBehaviorProps');
   const windowStart = idleSceneSource.indexOf('export function WindowIdleScenery');

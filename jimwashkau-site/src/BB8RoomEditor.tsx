@@ -73,7 +73,7 @@ export function RoomEditorOverlay({ layout, selectedId, snap, onResizePointerDow
   );
 }
 
-export function RoomEditorBar({ selectedId, layout, snap, status, exportText, dirty, draftKept, onBringForward, onSendBackward, onFlip, onResetItem, onToggleSnap, onResetRoom, onExport }: {
+export function RoomEditorBar({ selectedId, layout, snap, status, exportText, dirty, draftKept, onBringForward, onSendBackward, onFlip, onResetItem, onToggleSnap, onResetRoom, onExport, onDone }: {
   selectedId: RoomItemId | null;
   layout: RoomLayout;
   snap: boolean;
@@ -88,6 +88,7 @@ export function RoomEditorBar({ selectedId, layout, snap, status, exportText, di
   onToggleSnap: () => void;
   onResetRoom: () => void;
   onExport: () => void;
+  onDone: () => void;
 }) {
   const selected = selectedId ? placementFor(layout, selectedId) : null;
   const meta = selectedId ? roomItemCatalog[selectedId] : null;
@@ -102,6 +103,7 @@ export function RoomEditorBar({ selectedId, layout, snap, status, exportText, di
       <button type="button" className={snap ? 'is-active' : ''} onClick={onToggleSnap} aria-pressed={snap} title="Snap moves to a 10-unit grid">Snap</button>
       <button type="button" onClick={onResetRoom} title="Restore every item to the saved layout">Reset room</button>
       <button type="button" className="bb8-room-export" onClick={onExport}>Export</button>
+      <button type="button" className="bb8-room-done" onClick={onDone}>Done</button>
       <p className="bb8-room-editor-note">{dirty && draftKept ? 'Draft kept in this browser. ' : ''}{dirty && !draftKept ? 'This browser could not store the draft. Export it before you leave. ' : ''}{status || `Drag to move. The corner handle resizes. Export replaces ${ROOM_LAYOUT_PATH}.`}</p>
       {exportText && <textarea readOnly value={exportText} aria-label="Exported room layout JSON" onFocus={event => event.currentTarget.select()}/>}
     </div>

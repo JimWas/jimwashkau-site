@@ -75,6 +75,7 @@ export function useRoomEditor(editing: boolean) {
   const revRef = useRef(seed.rev);
   const layoutRef = useRef(layout);
   const changeRef = useRef<(updater: (current: RoomLayout) => RoomLayout) => void>(() => {});
+  const draftLoaded = useRef(seed.rev > 0);
   const shown = editing ? layout : committedRoomLayout;
 
   useEffect(() => { snapRef.current = snap; }, [snap]);
@@ -181,6 +182,16 @@ export function useRoomEditor(editing: boolean) {
     return () => window.removeEventListener('keydown', onKey);
   }, [editing, selectedId, snap]);
 
+  function prepareDraft() {
+    if (draftLoaded.current) return;
+    draftLoaded.current = true;
+    const loaded = loadRoomDraft(browserStorage());
+    if (!loaded) return;
+    revRef.current = loaded.rev;
+    layoutRef.current = loaded.layout;
+    setLayout(loaded.layout);
+  }
+
   function registerItem(id: RoomItemId, node: SVGGElement | null) {
     if (node) nodes.current.set(id, node);
     else nodes.current.delete(id);
@@ -228,7 +239,8 @@ export function useRoomEditor(editing: boolean) {
     onFlip: () => { if (selectedId) changeRef.current(current => updateItem(current, selectedId, { flip: !placementFor(current, selectedId).flip })); },
     onResetItem: () => { if (selectedId) changeRef.current(current => resetItem(current, selectedId)); },
     onToggleSnap: () => setSnap(value => !value),
-    onResetRoom: () => { clearRoomDraft(); revRef.current = 0; layoutRef.current = committedRoomLayout; setDraftKept(true); setLayout(committedRoomLayout); setSelectedId(null); setStatus('Restored the saved layout.'); },
+    onResetRoom: () => { clearRoomDraft(); revRef.current = 0; draftLoaded.current = false; layoutRef.current = committedRoomLayout; setDraftKept(true); setLayout(committedRoomLayout); setSelectedId(null); setStatus('Restored the saved layout.'); },
     onExport,
+    prepareDraft,
   };
 }
