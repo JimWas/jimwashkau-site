@@ -358,8 +358,6 @@ export function IdleBehaviorProps({ id }: { id: string }) {
     {id === 'idle-holiday' && holiday === 'santa' && <TinyPresent/>}
     {id === 'idle-daydream' && <ThoughtBubble dream={show.dream}/>}
     {id === 'idle-self-care' && <SelfCare/>}
-    {id === 'idle-season' && <SeasonWindow season={season}/>}
-    {id === 'idle-nightglow' && <ShootingStar/>}
     {id === 'idle-hiccups' && <HiccupBits/>}
     {id === 'idle-broom' && <Broom/>}
     {id === 'idle-bubbles' && <SoapBubbles/>}
@@ -368,4 +366,13 @@ export function IdleBehaviorProps({ id }: { id: string }) {
     {id === 'idle-echo' && <EchoRings/>}
     {id === 'idle-morning' && <OilSip/>}
   </g>;
+}
+
+// Drawn inside the porthole so seasons and the falling star follow that window.
+export function WindowIdleScenery({ id }: { id?: string | null }) {
+  if (!isIdleBehavior(id)) return null;
+  const show = currentIdlePerformance();
+  if (id === 'idle-season') return <SeasonWindow season={show.season ?? 'blossoms'}/>;
+  if (id === 'idle-nightglow') return <ShootingStar/>;
+  return null;
 }

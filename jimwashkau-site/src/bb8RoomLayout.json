@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "porthole",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 10
+    },
+    {
+      "id": "picture",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 20
+    },
+    {
+      "id": "shelf",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 30
+    },
+    {
+      "id": "mobile",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 40
+    },
+    {
+      "id": "crib",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 50
+    },
+    {
+      "id": "plush-0",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 52
+    },
+    {
+      "id": "plush-1",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 53
+    },
+    {
+      "id": "plush-2",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 54
+    },
+    {
+      "id": "crib-portrait",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 58
+    },
+    {
+      "id": "lamp",
+      "x": 0,
+      "y": 0,
+      "scale": 1,
+      "flip": false,
+      "z": 70
+    }
+  ]
+}
