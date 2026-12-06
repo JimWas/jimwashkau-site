@@ -1,0 +1,66 @@
+.bb8-scene.is-editing{touch-action:none;cursor:default}
+.bb8-scene.is-editing [data-room-item]{cursor:grab}
+.bb8-scene.is-editing [data-room-item]:active{cursor:grabbing}
+.bb8-room-handle{cursor:nwse-resize}
+.bb8-room-editor-bar{
+  position:relative;
+  z-index:5;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin:0 0 10px;
+  padding:10px 12px;
+  border-radius:16px;
+  background:#1c2b27f2;
+  color:#f4f0e4;
+  border:1px solid #f4ead033;
+  font-size:13px;
+  line-height:1.3;
+  pointer-events:auto;
+}
+.bb8-feed:fullscreen .bb8-room-editor-bar,.bb8-feed.is-fullscreen .bb8-room-editor-bar{
+  position:absolute;
+  left:12px;
+  right:12px;
+  bottom:62px;
+  margin:0;
+  max-height:42%;
+  overflow:auto;
+}
+.bb8-room-editor-bar p{margin:0}
+.bb8-room-editor-bar button{
+  min-height:40px;
+  padding:0 12px;
+  border-radius:10px;
+  border:1px solid #ffffff30;
+  background:#31463e;
+  color:inherit;
+  font:inherit;
+}
+.bb8-room-editor-bar button:hover{background:#3d574c}
+.bb8-room-editor-bar button:disabled{opacity:.45;cursor:default}
+.bb8-room-editor-bar button.is-active{background:#b65b32;border-color:#f0c7a8}
+.bb8-room-editor-bar button.bb8-room-export{background:#e7c98a;color:#24352f;border-color:#e7c98a;font-weight:700}
+.bb8-room-editor-bar button.bb8-room-done{background:#f4f0e4;color:#24352f;border-color:#f4f0e4;font-weight:700}
+.bb8-room-editor-note{flex-basis:100%;font-size:12px;color:#d9d3c3}
+.bb8-room-editor-readout{font-variant-numeric:tabular-nums;color:#f6edd4}
+.bb8-room-editor-bar textarea{
+  flex-basis:100%;
+  min-height:88px;
+  resize:vertical;
+  border-radius:10px;
+  border:1px solid #ffffff30;
+  background:#12201c;
+  color:#f4f0e4;
+  font:12px/1.45 ui-monospace,monospace;
+  padding:8px;
+}
+@media(max-width:780px){
+  .bb8-room-editor-bar{padding:8px;gap:6px}
+  .bb8-room-editor-bar button{min-height:44px;padding:0 10px}
+  .bb8-feed:fullscreen .bb8-room-editor-bar,.bb8-feed.is-fullscreen .bb8-room-editor-bar{left:8px;right:8px;bottom:54px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bb8-room-editor-bar,.bb8-room-editor-bar *{transition:none!important;animation:none!important}
+}

@@ -10,12 +10,15 @@ function Drawing() { return <g><rect x="-27" y="-32" width="54" height="65" rx="
 function Star({x,y}: {x:number;y:number}) { return <path transform={`translate(${x} ${y})`} d="m0-8 3 5 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z" fill="#ead29d"/>; }
 
 // These are physical props and expressions; narration stays in the terminal.
-export function SurpriseScene({id,shared,nickname,visiting,layer,windowBody='moon'}: {windowBody?:SolarWindowId;id:string;shared:boolean;nickname:string;visiting:string[];layer:'back'|'front'}) {
+export function SurpriseScene({id,shared,nickname,visiting,layer,windowBody='moon'}: {windowBody?:SolarWindowId;id:string;shared:boolean;nickname:string;visiting:string[];layer:'back'|'front'|'window'}) {
   if (!id.startsWith('surprise-')) return null;
   const positions = shared ? [[355,295],[605,275]] : [[478,235]];
+  const inWindow = id === 'surprise-shooting-star' || id === 'surprise-constellation' || id === 'surprise-window-visitor';
+  if (layer === 'window' && !inWindow) return null;
   return <g className={`bb8-surprise bb8-${id}`} pointerEvents="none">
-    <WonderSurpriseScene id={id} shared={shared} visiting={visiting} layer={layer} windowBody={windowBody}/>
-    {layer==='back' && <>
+    {layer !== 'window' && <WonderSurpriseScene id={id} shared={shared} visiting={visiting} layer={layer} windowBody={windowBody}/>}
+    {layer==='window' && <>
+      <WonderSurpriseScene id={id} shared={shared} visiting={visiting} layer="window" windowBody={windowBody}/>
       {id==='surprise-shooting-star' && <svg x="622" y="99" width="201" height="164" viewBox="0 0 201 164" overflow="hidden" aria-label="A shooting star crossing the porthole"><g className="bb8-shooting-star"><path d="m0 0-65-24" stroke="#ead8b2" strokeWidth="3" opacity=".6"/><Star x={0} y={0}/></g></svg>}
       {id==='surprise-constellation' && <g aria-label={nickname ? `A heart constellation for ${nickname}` : 'A heart constellation for you'}><path d="M510 382 620 152 790 152Z" fill="#d4dfc6" opacity=".06"/><path d="M710 211 655 163 663 135 689 127 710 149 731 127 757 135 765 163Z" fill="none" stroke="#bacdb6" strokeWidth="2" strokeDasharray="3 6"/>{[[710,211],[655,163],[663,135],[689,127],[710,149],[731,127],[757,135],[765,163]].map(([x,y])=><Star key={`${x}:${y}`} x={x} y={y}/>)}{nickname && <text x="710" y="243" textAnchor="middle" fontSize="13" fill="#f4e3bf">{nickname}</text>}</g>}
     </>}
