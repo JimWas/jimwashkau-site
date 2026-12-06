@@ -13,18 +13,16 @@ const monitorSource = await readFile(new URL('../src/BB8Monitor.tsx', import.met
 const idleSceneSource = await readFile(new URL('../src/BB8IdleBehaviorScenes.tsx', import.meta.url), 'utf8');
 const editorSource = await readFile(new URL('../src/BB8RoomEditor.tsx', import.meta.url), 'utf8');
 
-test('the committed layout is the drawn nursery and exports byte for byte', () => {
-  assert.equal(exportRoomLayout(homeRoomLayout), layoutFile);
+test('the committed layout matches the exported file and Jim’s lamp placement', () => {
   assert.equal(exportRoomLayout(committedRoomLayout), layoutFile);
   assert.equal(exportRoomLayout(parseRoomLayout(layoutFile)), layoutFile);
-  for (const item of committedRoomLayout.items) {
-    assert.equal(item.x, 0);
-    assert.equal(item.y, 0);
-    assert.equal(item.scale, 1);
-    assert.equal(item.flip, false);
-    assert.equal(roomItemTransform(item, roomItemCatalog[item.id].anchor), undefined);
-  }
-  assert.equal(cribNeedsFollowMode(committedRoomLayout), false);
+  assert.equal(placementFor(committedRoomLayout, 'lamp').x, 830);
+  assert.equal(placementFor(committedRoomLayout, 'lamp').y, 190);
+  assert.equal(placementFor(committedRoomLayout, 'lamp').scale, 1);
+  assert.equal(placementFor(committedRoomLayout, 'porthole').x, 60);
+  assert.equal(placementFor(committedRoomLayout, 'picture').x, -70);
+  assert.equal(cribNeedsFollowMode(committedRoomLayout), true);
+  assert.equal(roomItemTransform(placementFor(homeRoomLayout, 'mobile'), roomItemCatalog.mobile.anchor), undefined);
   assert.deepEqual(committedRoomLayout.items.map(item => item.id), [...roomItemIds]);
 });
 
@@ -38,7 +36,7 @@ test('export round-trips moves, scale, flip, and stacking', () => {
   assert.deepEqual(placementFor(again, 'lamp'), placementFor(layout, 'lamp'));
   assert.equal(placementFor(again, 'lamp').flip, true);
   assert.equal(placementFor(again, 'plush-0').x, -30);
-  assert.equal(placementFor(again, 'picture').x, 0);
+  assert.equal(placementFor(again, 'picture').x, placementFor(committedRoomLayout, 'picture').x);
   const lamp = placementFor(layout, 'lamp');
   assert.match(roomItemTransform(lamp, roomItemCatalog.lamp.anchor), /scale\(-1\.25 1\.25\)/);
   const moved = updateItem(committedRoomLayout, 'porthole', { x: 15, y: 0 });
@@ -90,7 +88,7 @@ test('stacking walks furniture and hops crib layers', () => {
   const again = bringForward(frontLamp, 'lamp');
   assert.ok(placementFor(again, 'lamp').z > roomPaint.camera);
   const reset = resetItem(updateItem(committedRoomLayout, 'picture', { x: 80, flip: true }), 'picture');
-  assert.equal(placementFor(reset, 'picture').x, 0);
+  assert.equal(placementFor(reset, 'picture').x, placementFor(committedRoomLayout, 'picture').x);
   assert.equal(placementFor(reset, 'picture').flip, false);
 });
 
@@ -114,7 +112,7 @@ test('window scenes follow the porthole and the droid follows the crib', () => {
   const shifted = updateItem(updateItem(committedRoomLayout, 'crib', { x: 20, y: 5 }), 'plush-1', { x: 3, y: 0 });
   assert.equal(cribNeedsFollowMode(shifted), true);
   assert.equal(roomItemWorldTransform(shifted, 'plush-1'), 'translate(20 5) translate(3 0)');
-  assert.deepEqual(followCribOrigin(478, 420, placementFor(committedRoomLayout, 'crib')), { x: 478, y: 420 });
+  assert.deepEqual(followCribOrigin(478, 420, placementFor(homeRoomLayout, 'crib')), { x: 478, y: 420 });
   assert.deepEqual(followCribOrigin(478, 420, placementFor(shifted, 'crib')), { x: 498, y: 425 });
   assert.equal(layoutMatchesCommitted(committedRoomLayout), true);
   assert.equal(layoutMatchesCommitted(shifted), false);
@@ -150,8 +148,10 @@ test('window scenes follow the porthole and the droid follows the crib', () => {
   assert.match(monitorSource, /isRoomEditMode\(window\.location\.search\)/);
   assert.match(monitorSource, /Edit room/);
   assert.match(monitorSource, /Done editing the room/);
-  assert.match(monitorSource, /roomEditor\.editing && !danceMode && !fullscreen && <RoomEditorBar/);
-  assert.match(monitorSource, /roomEditor\.editing && !danceMode && fullscreen && <RoomEditorBar/);
+  assert.match(monitorSource, /roomEditor\.editing && !fullscreen && <RoomEditorBar/);
+  assert.match(monitorSource, /roomEditor\.editing && fullscreen && <RoomEditorBar/);
+  assert.doesNotMatch(monitorSource, /Living Room Sessions|LivingRoomControls|Dad & Droids/);
+  assert.match(monitorSource, /bb8-after-nursery/);
   assert.match(editorSource, />Done</);
   assert.doesNotMatch(monitorSource, new RegExp(ROOM_DRAFT_KEY));
   const propsStart = idleSceneSource.indexOf('export function IdleBehaviorProps');

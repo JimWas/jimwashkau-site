@@ -1,8 +1,6 @@
 import { chooseCustomSound, generateStudioSound, readSavedSounds, type StudioNote } from './DroidSoundStudio';
 import { pickDroidSound, makeDroidSound, chatterGap, activitySound, type DroidSoundKind } from './DroidSoundLibrary';
 import CheerMode from './BB8CheerMode';
-import { LivingRoomScene, LivingRoomControls } from './LivingRoomScene';
-import { useLivingRoomMusic } from './useLivingRoomMusic';
 import { SolarWindowBody } from './BB8SolarWindow';
 import { solarWindowBodies, type SolarWindowId } from './BB8SolarSystem';
 import { SurpriseScene } from './BB8Surprises';
@@ -244,8 +242,6 @@ export function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, 
 export default function BB8Monitor() {
   const [resident, setResident] = useState<DroidId>(() => readResident(window.location.search, window.location.pathname));
   const [theatre, setTheatre] = useState(false);
-  const [danceMode, setDanceMode] = useState(false);
-  const [danceVolume, setDanceVolume] = useState(55);
   useEffect(() => { try { localStorage.setItem('little-droid-resident', resident); } catch { /* Both nurseries still work without storage. */ } }, [resident]);
   function selectResident(next: DroidId) {
     const url = new URL(window.location.href); url.pathname = next === 'bb9e' ? '/bb9' : '/bb8'; url.searchParams.delete('droid'); url.searchParams.delete('preview');
@@ -254,10 +250,10 @@ export default function BB8Monitor() {
   }
   if (new URLSearchParams(window.location.search).has('sound-workshop')) return <Suspense fallback={<p>Opening your little sound workshop…</p>}><SoundWorkshop resident={resident}/></Suspense>;
   // Remounting closes the previous nursery's audio and timers before opening the other.
-  return <DroidMonitor danceVolume={danceVolume} onDanceVolume={setDanceVolume} danceMode={danceMode} onDanceChange={setDanceMode} key={resident} resident={resident} onResidentChange={selectResident} theatre={theatre} onTheatreChange={setTheatre}/>;
+  return <DroidMonitor key={resident} resident={resident} onResidentChange={selectResident} theatre={theatre} onTheatreChange={setTheatre}/>;
 }
 
-function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, onDanceChange, resident, onResidentChange, theatre, onTheatreChange: setTheatre }: { danceVolume:number; onDanceVolume:(volume:number)=>void; danceMode:boolean; onDanceChange:(enabled:boolean)=>void; resident: DroidId; onResidentChange: (id: DroidId) => void; theatre: boolean; onTheatreChange: (enabled: boolean) => void }) {
+function DroidMonitor({ resident, onResidentChange, theatre, onTheatreChange: setTheatre }: { resident: DroidId; onResidentChange: (id: DroidId) => void; theatre: boolean; onTheatreChange: (enabled: boolean) => void }) {
   const profile = droidProfiles[resident];
   const droidName = profile.name;
   const nurseryPortraits = profile.portraits;
@@ -311,9 +307,6 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   const [plushShelf, setPlushShelf] = useState(() => readPlushShelf(`${resident}-plush-shelf`));
   const [sound, setSound] = useState(false);
   const [lullaby, setLullaby] = useState(false);
-  const [doubleNod, setDoubleNod] = useState(false);
-  const danceModeRef = useRef(danceMode);
-  useEffect(() => { danceModeRef.current = danceMode; }, [danceMode]);
   const [audioStarted, setAudioStarted] = useState(false);
   const audioStartedRef = useRef(false);
   const [volume, setVolume] = useState(100);
@@ -344,7 +337,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   const lastVoice = useRef<DroidSoundKind | null>(null);
   const lastCustomVoice = useRef<string | null>(null);
   const [log, setLog] = useState<CareEvent[]>(() => readLog(`${resident}-care-log`));
-  const playdate = useDroidPlaydates(activity === 'sleeping', resident, text => setLog(entries => [{time: Date.now(), text}, ...entries].slice(0,12)), pastime?.id === 'playdate-nap', danceMode);
+  const playdate = useDroidPlaydates(activity === 'sleeping', resident, text => setLog(entries => [{time: Date.now(), text}, ...entries].slice(0,12)), pastime?.id === 'playdate-nap', false);
   useEffect(() => { droidPresentRef.current = playdate.present; }, [playdate.present]);
   const [milestones, setMilestones] = useState<CareEvent[]>(() => readMilestones(`${resident}-milestones`));
   const milestonesRef = useRef(milestones);
@@ -358,19 +351,18 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   const masterRef = useRef<GainNode | null>(null);
   const musicVoices = useRef(new Set<{ oscillator: OscillatorNode; gain: GainNode }>());
   const babyVoices = useRef(new Set<{ oscillator: OscillatorNode; gain: GainNode }>());
-  const dancePlaying = useLivingRoomMusic(danceMode, audioStarted, danceVolume, audioRef);
   const previousMood = useRef<Mood | null>(null);
   const [statusIndex, setStatusIndex] = useState(0);
-  const mood: Mood = danceMode ? 'idle' : now < helloUntil ? 'hello' : babyMood || activity;
+  const mood: Mood = now < helloUntil ? 'hello' : babyMood || activity;
   const pose: Activity = mood === 'hello' ? 'up' : activity;
-  const visiblePastime = !danceMode && (activity !== 'sleeping' || (pastime && sleepyMoments.includes(pastime.id))) && mood !== 'hello' ? pastime : null;
+  const visiblePastime = (activity !== 'sleeping' || (pastime && sleepyMoments.includes(pastime.id))) && mood !== 'hello' ? pastime : null;
   const socialStatus = visiblePastime?.id === 'secret-handshake' && handshakePartner ? {title: handshakeFor(resident, handshakePartner).name, detail: handshakeFor(resident, handshakePartner).detail} : visiblePastime?.id === 'buddy-greeting' && handshakePartner ? greetingFor(resident, handshakePartner) : visiblePastime?.id === 'buddy-ritual' && handshakePartner ? ritualFor(handshakePartner) : null;
   const idleCopy = visiblePastime && isIdleBehavior(visiblePastime.id) ? describeIdleMoment(visiblePastime.id) : null;
-  const status = danceMode ? {title:'A little groove together', detail:'A soft house track sets a gentle rhythm. BB-8 eagerly wobbles along; BB-9E listens, then makes the groove his own. Both little droids are loved.'} : visiblePastime ? { ...visiblePastime, ...socialStatus, ...idleCopy } : mood === 'hello' ? { ...moodText.hello, detail: helloPhrase } : {
+  const status = visiblePastime ? { ...visiblePastime, ...socialStatus, ...idleCopy } : mood === 'hello' ? { ...moodText.hello, detail: helloPhrase } : {
     ...moodText[mood], ...(statusIndex > 0 ? statusMoments[mood][statusIndex - 1] : {}),
   };
   useEffect(() => {
-    if (danceMode || mood === 'hello' || visiblePastime) return;
+    if (mood === 'hello' || visiblePastime) return;
     let timer: number;
     const rotate = () => {
       // Every mood has eight extra moments; choose a different one each time.
@@ -379,7 +371,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     };
     rotate();
     return () => clearTimeout(timer);
-  }, [mood, visiblePastime, danceMode]);
+  }, [mood, visiblePastime]);
 
   useEffect(() => { try { localStorage.setItem(`${resident}-plush-shelf`, JSON.stringify(plushShelf)); } catch { /* The cuddle crew still works without storage. */ } }, [plushShelf]);
   function toggleFriend(friend: PlushFriend) {
@@ -396,11 +388,11 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   }
 
   useEffect(() => {
-    const next = { ...advanceBattery(batteryRef.current, now), activity: danceMode ? 'idle' as const : activity };
+    const next = { ...advanceBattery(batteryRef.current, now), activity };
     batteryRef.current = next;
     setBattery(next);
     saveBattery(next, `${resident}-battery`);
-    if (!danceMode && next.level >= 100 && !wasFullyCharged.current && activity === 'sleeping') {
+    if (next.level >= 100 && !wasFullyCharged.current && activity === 'sleeping') {
       const celebration = littleActivities.find(item => item.id === 'charged')!;
       lastPastime.current = celebration;
       setBabyMood(null); setHelloUntil(0); setActivity('up'); setPastime(celebration);
@@ -408,19 +400,17 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
       setLog(entries => [{ time: Date.now(), text: celebration.detail }, ...entries].slice(0, 12));
     }
     wasFullyCharged.current = next.level >= 100;
-    if (next.level <= 15 && (danceMode || activity !== 'sleeping')) {
+    if (next.level <= 15 && activity !== 'sleeping') {
       setBabyMood(null);
       setHelloUntil(0);
       setPastime(null);
       setActivity('sleeping');
-      if (danceMode) onDanceChange(false);
       setMessage(`Low battery. ${droidName} is settling down for a recharge nap.`);
     }
-  }, [now, activity, danceMode]);
+  }, [now, activity]);
 
   useEffect(() => {
     activityRef.current = activity;
-    if (danceMode) return;
     const [minimum, maximum] = activityDurations[activity];
     let timer = 0;
     const changeRoutine = () => {
@@ -447,7 +437,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     };
     timer = window.setTimeout(changeRoutine, (minimum + Math.random() * (maximum - minimum)) * 1000);
     return () => clearTimeout(timer);
-  }, [activity, routineReset, danceMode]);
+  }, [activity, routineReset]);
   function describeMoment(next: LittleActivity, requestedPartner?: HandshakePartner) {
     if (isIdleBehavior(next.id)) return describeIdleMoment(next.id)?.detail ?? next.detail;
     if (next.id === 'surprise-planet-postcard') { const destination = solarWindowBodies.find(body => body.id === windowBodyRef.current)!; return `A crayon postcard of ${destination.name}, just for you. ${destination.fact} Every wobbly line is drawn with love.`; }
@@ -462,7 +452,6 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   }
   // Completed moments can earn milestones; sleep and visitors constrain the choices.
   useEffect(() => {
-    if (danceMode) return;
     let timer = 0;
     let cancelled = false;
     const duration = (next: LittleActivity) => idleDuration(next.id) ?? (next.id === 'ambient-cozy' ? 45000 : ['ambient-observatory','playdate-watch-swap'].includes(next.id) ? 36000 : next.id.startsWith('ambient-') ? 32000 : next.id.startsWith('with-you-') ? 18000 : ['bedtime-ritual','playdate-talent','surprise-parade','surprise-window-visitor','surprise-bubble-heart','surprise-ship-launch','surprise-moon-bloom','surprise-precious-repair','surprise-night-garden'].includes(next.id) ? 30000 : ['playdate-nap','playdate-quiet'].includes(next.id) ? 60000 : ['goodbye','welcome'].includes(next.id) ? 9000 : next.id === 'waking' ? 14000 : next.id === 'camera' ? 18000 : ['dozing','negotiating','surprise-sleepy-thanks'].includes(next.id) ? 30000 : activity === 'sleeping' ? 14000 : 25000 + Math.random() * 10000);
@@ -522,7 +511,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
         weather: weatherRef.current?.mood ?? null,
         sleeping: activity === 'sleeping',
         playdate: droidPresentRef.current,
-        danceMode: danceModeRef.current,
+        danceMode: false,
         lastIdleId: lastIdleId.current,
         lastPastimeId: lastPastime.current?.id ?? null,
         msSinceIdle: Date.now() - lastIdleMomentAt.current,
@@ -586,10 +575,9 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     };
     void boot();
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [activity, routineReset, danceMode]);
+  }, [activity, routineReset]);
 
   function choosePastime(next: LittleActivity, partner?: HandshakePartner) {
-    if (danceModeRef.current) return;
     if (droidPresentRef.current && !playdateActivities.includes(next.id)) return;
     if (next.id.startsWith('playdate-') && !droidPresentRef.current) return;
     if (next.id === 'secret-handshake' && !droidPresentRef.current && !marsVisitors.current.length) return;
@@ -605,7 +593,6 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   }
 
   function chooseActivity(next: Activity) {
-    if (danceModeRef.current) return;
     manualPastime.current = false;
     setPastime(null);
     setBabyMood(null);
@@ -622,7 +609,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   }, [windowBody]);
 
   const addLog = (text: string) => setLog(entries => [{ time: Date.now(), text }, ...entries].slice(0, 12));
-  const buddyVisits = useBuddyVisits(activity === 'sleeping', addLog, `${resident}-buddy-preferences`, danceMode);
+  const buddyVisits = useBuddyVisits(activity === 'sleeping', addLog, `${resident}-buddy-preferences`, false);
   const { visiting } = buddyVisits;
   useEffect(() => {
     buddiesPresent.current = visiting.length > 0;
@@ -631,7 +618,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     const departed = previousVisitors.current.filter(id => !visiting.includes(id as typeof visiting[number]));
     previousVisitors.current = [...visiting];
     setLeaving(departed);
-    if (danceModeRef.current || activityRef.current === 'sleeping' || batteryRef.current.level <= 15) return;
+    if (activityRef.current === 'sleeping' || batteryRef.current.level <= 15) return;
     if (arrived.length && !droidPresentRef.current) {
       const greetingId = Math.random() < .5 ? 'buddy-greeting' : 'secret-handshake';
       choosePastime(littleActivities.find(item => item.id === greetingId)!, arrived[0]);
@@ -656,7 +643,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
       if (document.hidden) { awayAt = Date.now(); return; }
       const missedYou = awayAt !== null && Date.now() - awayAt >= 60000;
       awayAt = null;
-      if (!danceModeRef.current && missedYou && activityRef.current !== 'sleeping' && batteryRef.current.level > 15) {
+      if (missedYou && activityRef.current !== 'sleeping' && batteryRef.current.level > 15) {
         const welcomeId = droidPresentRef.current || Math.random() < .5 ? 'surprise-welcome-home' : 'welcome';
         choosePastime(littleActivities.find(item => item.id === welcomeId)!);
       }
@@ -674,12 +661,11 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     return () => { document.title = title; clearInterval(timer); document.removeEventListener('fullscreenchange', onFullscreen); };
   }, []);
   useEffect(() => {
-    if (danceMode) return;
     if (mood !== previousMood.current) {
       previousMood.current = mood;
       if (mood !== 'hello') setLog(entries => [{ time: Date.now(), text: moodText[mood].log.replaceAll('BB-8', droidName) }, ...entries].slice(0, 12));
     }
-  }, [mood, danceMode]);
+  }, [mood]);
   useEffect(() => { try { localStorage.setItem(`${resident}-care-log`, JSON.stringify(log)); } catch { /* Monitoring still works with storage disabled. */ } }, [log]);
   useEffect(() => { if (!message) return; const timer = setTimeout(() => setMessage(''), 5000); return () => clearTimeout(timer); }, [message]);
   useEffect(() => () => { void audioRef.current?.close(); }, []);
@@ -758,7 +744,7 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   }
 
   useEffect(() => {
-    if (danceMode || !lullaby || !audioStarted) return;
+    if (!lullaby || !audioStarted) return;
     // Pentatonic notes stay harmonious; a slow random walk avoids a fixed loop.
     const scale = [196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25];
     let position = 2 + Math.floor(Math.random() * 3);
@@ -781,10 +767,10 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     play();
     const voices = musicVoices.current;
     return () => { cancelled = true; clearTimeout(timer); hush(voices); };
-  }, [lullaby, audioStarted, danceMode]);
+  }, [lullaby, audioStarted]);
 
   useEffect(() => {
-    if (danceMode || !sound || !audioStarted) return;
+    if (!sound || !audioStarted) return;
     let timer: number;
     let settleTimer: number;
     let chatterLeft = 0;
@@ -811,10 +797,10 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     timer = window.setTimeout(murmur, 5000 + Math.random() * 7000);
     const voices = babyVoices.current;
     return () => { cancelled = true; clearTimeout(timer); clearTimeout(settleTimer); hush(voices); };
-  }, [sound, audioStarted, danceMode]);
+  }, [sound, audioStarted]);
 
   useEffect(() => {
-    if (danceMode || !sound || !audioStarted || activity === 'sleeping' || (pastime?.id !== 'singing' && pastime?.id !== 'violin' && pastime?.id !== 'dancing' && pastime?.id !== 'conducting' && pastime?.id !== 'words' && pastime?.id !== 'music-lesson' && pastime?.id !== 'with-you-tune' && pastime?.id !== 'playdate-talent' && pastime?.id !== 'surprise-duet' && pastime?.id !== 'surprise-backwards-concert')) return;
+    if (!sound || !audioStarted || activity === 'sleeping' || (pastime?.id !== 'singing' && pastime?.id !== 'violin' && pastime?.id !== 'dancing' && pastime?.id !== 'conducting' && pastime?.id !== 'words' && pastime?.id !== 'music-lesson' && pastime?.id !== 'with-you-tune' && pastime?.id !== 'playdate-talent' && pastime?.id !== 'surprise-duet' && pastime?.id !== 'surprise-backwards-concert')) return;
     // Model C–E–G, leave a listening pause, then let the little droid copy it.
     const isLesson = ['music-lesson','with-you-tune'].includes(pastime.id);
     const cues: number[] = [];
@@ -830,10 +816,10 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     play();
     const timer = window.setInterval(play, isLesson ? 15000 : 11000);
     return () => { clearInterval(timer); cues.forEach(clearTimeout); };
-  }, [pastime, activity, sound, audioStarted, danceMode]);
+  }, [pastime, activity, sound, audioStarted]);
 
   useEffect(() => {
-    if (danceMode || !sound || !audioStarted || activity === 'sleeping' || pastime?.id !== 'sound-detective') return;
+    if (!sound || !audioStarted || activity === 'sleeping' || pastime?.id !== 'sound-detective') return;
     const cues: number[] = [];
     const demonstrate = () => {
       [660, 1320, 1980].forEach((note, index) => tone(note, 0, .6, false, 1, 'sine', .012 / (index + 1), 'baby'));
@@ -843,33 +829,33 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
     demonstrate();
     const timer = window.setInterval(demonstrate, 15000);
     return () => { clearInterval(timer); cues.forEach(clearTimeout); };
-  }, [pastime, activity, sound, audioStarted, danceMode]);
+  }, [pastime, activity, sound, audioStarted]);
 
   useEffect(() => {
-    if (danceMode || !sound || !audioStarted || activity === 'sleeping' || pastime?.id !== 'secret-handshake' || !handshakePartner) return;
+    if (!sound || !audioStarted || activity === 'sleeping' || pastime?.id !== 'secret-handshake' || !handshakePartner) return;
     const profile = handshakeFor(resident, handshakePartner);
     const play = () => profile.notes.forEach((note, index) => tone(note, [0, .25, 1.25, 1.6][index], .2, true, index < 2 ? 1.2 : .9, 'sine', .023, 'baby'));
     play(); const timer = window.setInterval(play, 8000);
     return () => clearInterval(timer);
-  }, [pastime, activity, sound, audioStarted, handshakePartner, resident, danceMode]);
+  }, [pastime, activity, sound, audioStarted, handshakePartner, resident]);
 
   useEffect(() => {
-    if (danceMode || !sound || !audioStarted || activity === 'sleeping' || pastime?.id !== 'buddy-greeting' || !handshakePartner) return;
+    if (!sound || !audioStarted || activity === 'sleeping' || pastime?.id !== 'buddy-greeting' || !handshakePartner) return;
     greetingFor(resident, handshakePartner).notes.forEach((note, index) => tone(note, index * .4, .22, true, 1.1, 'sine', .02, 'baby'));
-  }, [pastime, activity, sound, audioStarted, handshakePartner, resident, danceMode]);
+  }, [pastime, activity, sound, audioStarted, handshakePartner, resident]);
 
   useEffect(() => {
-    if (danceMode || !sound || !audioStarted || pastime?.id !== 'bedtime-ritual') return;
+    if (!sound || !audioStarted || pastime?.id !== 'bedtime-ritual') return;
     const timer = window.setTimeout(()=> { tone(440,0,.35,true,.8,'sine',.015,'baby');tone(330,.5,.4,true,.8,'sine',.012,'baby'); },20000);
     return ()=>clearTimeout(timer);
-  },[pastime,sound,audioStarted,danceMode]);
+  },[pastime,sound,audioStarted]);
 
   useEffect(() => {
-    if (danceMode || !sound || !audioStarted || !pastime || !isIdleBehavior(pastime.id)) return;
+    if (!sound || !audioStarted || !pastime || !isIdleBehavior(pastime.id)) return;
     if (pastime.id === 'idle-dance') hush(babyVoices.current);
     const timers = idleSoundCues(pastime.id).map(note => window.setTimeout(() => tone(note.frequency, 0, note.duration, false, note.bend ?? 1.15, note.waveform ?? 'sine', note.level ?? 0.015, 'baby'), note.delay * 1000));
     return () => timers.forEach(timer => clearTimeout(timer));
-  }, [pastime, sound, audioStarted, danceMode]);
+  }, [pastime, sound, audioStarted]);
 
   useEffect(() => {
     let cancelled = false;
@@ -887,38 +873,13 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
   }, []);
 
   useEffect(() => {
-    if (danceMode || !sound || !audioStarted || !pastime) return;
+    if (!sound || !audioStarted || !pastime) return;
     const kind = activitySound(pastime.id);
     if (!kind || (activity === 'sleeping' && !['tiny-dreams','surprise-sleepy-thanks'].includes(pastime.id))) return;
     const delay = pastime.id === 'ambient-marble-run' ? 28000 : pastime.id === 'ambient-baking' ? 26000 : pastime.id === 'ambient-domino-chain' ? 15000 : 0;
     const timer = window.setTimeout(() => { playDroidVoice(kind); }, delay);
     return () => clearTimeout(timer);
-  }, [pastime, activity, sound, audioStarted, danceMode]);
-
-  const previousDanceMode = useRef(false);
-  useEffect(() => {
-    if (danceMode === previousDanceMode.current) return;
-    previousDanceMode.current = danceMode;
-    setPastime(null); manualPastime.current = false; setBabyMood(null); setHelloUntil(0);
-    setLog(entries => [{time:Date.now(),text:danceMode ? 'You put on a soft house track. BB-8 wobbles eagerly; BB-9E finds his own rhythm. A little time together, safe and loved.' : 'One last little nod. Living Room Sessions faded out; back to the cozy nursery routine.'},...entries].slice(0,12));
-  }, [danceMode]);
-  useEffect(() => {
-    if (!danceMode) { setDoubleNod(false); return; }
-    let end: number;
-    const timer=window.setInterval(() => {
-      if (document.hidden) return;
-      setDoubleNod(true);
-      setLog(entries => [{time:Date.now(),text:'BB-9E invented a tiny double nod. BB-8 copied it, with a happy wobble toward his soft pillow.'},...entries].slice(0,12));
-      end=window.setTimeout(()=>setDoubleNod(false),9000);
-    },120000);
-    return()=>{clearInterval(timer);clearTimeout(end);};
-  },[danceMode]);
-  async function toggleDanceMode() {
-    if (danceMode) { onDanceChange(false); return; }
-    if (batteryRef.current.level <= 15) { setMessage('A little recharge first. Dance time will be here when he wakes.'); return; }
-    onDanceChange(true);
-    await enableAudio();
-  }
+  }, [pastime, activity, sound, audioStarted]);
 
   function cheerForYou(phrase: string) {
     setHelloPhrase(phrase);
@@ -1020,39 +981,40 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
       <div className={`bb8-layout ${theatre ? 'is-theatre' : ''}`}>
         <section className="bb8-monitor" aria-label={`${droidName} nursery monitor`}>
           <div className="bb8-monitor-heading"><div><span className="bb8-status-dot"/><h2>{droidName}’s nursery</h2></div><span>CAM 01 <span className="bb8-heading-divider">/</span> SIMULATED FEED</span></div>
-          {roomEditor.editing && !danceMode && !fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} draftKept={roomEditor.draftKept} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()} onDone={toggleRoomEditor}/>}
+          {roomEditor.editing && !fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} draftKept={roomEditor.draftKept} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()} onDone={toggleRoomEditor}/>}
           <div ref={feedRef} className={`bb8-feed ${fullscreen ? 'is-fullscreen' : ''}`}>
-            {danceMode ? <LivingRoomScene sceneRef={sceneRef} windowBody={windowBody} night={night} doubleNod={doubleNod}/> : <Nursery windowBody={windowBody} world={world} playmate={playdate.present} handshakePartner={handshakePartner} resident={resident} visiting={visiting} leaving={leaving} pastime={visiblePastime} mood={mood} activity={pose} night={night} sceneRef={sceneRef} friends={plushShelf.selected} wallPhoto={customAlbum.photo || nurseryPortraits[portraitIndex]} cribPhoto={customAlbum.cribPhoto || nurseryPortraits[(portraitIndex + 1) % nurseryPortraits.length]} layout={roomEditor.layout} editing={roomEditor.editing} selectedId={roomEditor.selectedId} snap={roomEditor.snap} onItemPointerDown={roomEditor.beginMove} onResizePointerDown={roomEditor.beginResize} registerItem={roomEditor.registerItem}/>}
-            {roomEditor.editing && !danceMode && fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} draftKept={roomEditor.draftKept} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()} onDone={toggleRoomEditor}/>}
-            <div className="bb8-feed-top"><span className="bb8-feed-badge"><span className="bb8-status-dot"/> {night ? 'NIGHT VISION' : danceMode ? 'LIVING ROOM SESSIONS' : playdate.present ? 'DROID PLAYDATE' : visiting.length ? 'BUDDY VISIT' : 'NURSERY VIEW'}</span><time dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString([], { hour12: false })} <small>LOCAL</small></time></div>
+            <Nursery windowBody={windowBody} world={world} playmate={playdate.present} handshakePartner={handshakePartner} resident={resident} visiting={visiting} leaving={leaving} pastime={visiblePastime} mood={mood} activity={pose} night={night} sceneRef={sceneRef} friends={plushShelf.selected} wallPhoto={customAlbum.photo || nurseryPortraits[portraitIndex]} cribPhoto={customAlbum.cribPhoto || nurseryPortraits[(portraitIndex + 1) % nurseryPortraits.length]} layout={roomEditor.layout} editing={roomEditor.editing} selectedId={roomEditor.selectedId} snap={roomEditor.snap} onItemPointerDown={roomEditor.beginMove} onResizePointerDown={roomEditor.beginResize} registerItem={roomEditor.registerItem}/>
+            {roomEditor.editing && fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} draftKept={roomEditor.draftKept} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()} onDone={toggleRoomEditor}/>}
+            <div className="bb8-feed-top"><span className="bb8-feed-badge"><span className="bb8-status-dot"/> {night ? 'NIGHT VISION' : playdate.present ? 'DROID PLAYDATE' : visiting.length ? 'BUDDY VISIT' : 'NURSERY VIEW'}</span><time dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString([], { hour12: false })} <small>LOCAL</small></time></div>
             <div className="bb8-feed-bottom"><span><Moon size={15}/> {status.title}</span><div className="bb8-view-buttons">{theatre && !fullscreen && <button onClick={() => setTheatre(false)} aria-label="Exit theatre mode" title="Exit theatre mode"><Minimize2 size={18}/></button>}<button onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : theatre ? 'Open fullscreen' : 'Open theatre mode'} title={fullscreen ? 'Exit fullscreen' : theatre ? 'Fullscreen' : 'Theatre mode'}>{fullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button></div></div>
             <span className="bb8-camera-corner bb8-corner-left"/><span className="bb8-camera-corner bb8-corner-right"/>
           </div>
-          <div className="bb8-controls"><button className={sound ? 'is-active' : ''} onClick={toggleSound} disabled={danceMode} aria-pressed={sound && !danceMode}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>}<span>Sound <small>{danceMode ? 'resting' : sound ? 'on' : 'off'}</small></span></button><button className={night ? 'is-active' : ''} onClick={() => setNight(!night)} aria-pressed={night}>{night ? <Sun size={19}/> : <Moon size={19}/>}<span>Night vision</span></button><button onClick={saveSnapshot}><Camera size={19}/><span>Snapshot</span></button><button className={roomEditing ? 'is-active' : ''} onClick={toggleRoomEditor} disabled={danceMode} aria-pressed={roomEditing && !danceMode} aria-label={roomEditing ? 'Done editing the room' : 'Edit room'} title={roomEditing ? 'Close the room editor' : 'Arrange the nursery. A draft stays in this browser until you export it.'}>{roomEditing ? <Check size={19}/> : <Pencil size={19}/>}<span>{roomEditing ? 'Done' : 'Edit room'}</span></button><div className="bb8-controls-note"><span className="bb8-status-dot"/> {danceMode ? dancePlaying ? 'Mellow house playing' : 'A quiet sway together' : lullaby ? 'Lullaby playing' : 'All cozy here'}</div></div>
-          <label className="bb8-volume">Nursery volume <input disabled={danceMode} type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><span>{volume}%</span></label>
+          <div className="bb8-controls"><button className={sound ? 'is-active' : ''} onClick={toggleSound} aria-pressed={sound}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>}<span>Sound <small>{sound ? 'on' : 'off'}</small></span></button><button className={night ? 'is-active' : ''} onClick={() => setNight(!night)} aria-pressed={night}>{night ? <Sun size={19}/> : <Moon size={19}/>}<span>Night vision</span></button><button onClick={saveSnapshot}><Camera size={19}/><span>Snapshot</span></button><button className={roomEditing ? 'is-active' : ''} onClick={toggleRoomEditor} aria-pressed={roomEditing} aria-label={roomEditing ? 'Done editing the room' : 'Edit room'} title={roomEditing ? 'Close the room editor' : 'Arrange the nursery. A draft stays in this browser until you export it.'}>{roomEditing ? <Check size={19}/> : <Pencil size={19}/>}<span>{roomEditing ? 'Done' : 'Edit room'}</span></button><div className="bb8-controls-note"><span className="bb8-status-dot"/> {lullaby ? 'Lullaby playing' : 'All cozy here'}</div></div>
+          <label className="bb8-volume">Nursery volume <input type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><span>{volume}%</span></label>
           <a className="bb8-sound-workshop-link" href={`${resident === 'bb9e' ? '/bb9' : '/bb8'}?sound-workshop=1`}>✦ Make your own droid sounds</a>
-          <CheerMode name={droidName} paused={danceMode || activity === 'sleeping'} volume={volume} onStart={() => { if (!danceMode && batteryRef.current.level > 15) chooseActivity('up'); }} onEncourage={cheerForYou}/>
-          <LivingRoomControls enabled={danceMode} playing={dancePlaying} volume={danceVolume} onVolume={setDanceVolume} onToggle={()=>void toggleDanceMode()} onResume={()=>void enableAudio()}/>
-          <div className="bb8-play-controls"><label htmlFor="bb8-play-choice">Little adventures</label><select disabled={danceMode} id="bb8-play-choice" value={visiblePastime?.id || ''} onChange={event => { const next = littleActivities.find(item => item.id === event.target.value); if (next) choosePastime(next); else chooseActivity(activity); }}><option value="">Let him surprise you</option>{littleActivities.filter(item => !item.id.startsWith('idle-') && (!playdate.present || playdateActivities.includes(item.id))).map(item => <option key={item.id} value={item.id} disabled={Boolean(surpriseUnavailableReason(item.id,{hasDroidFriend:playdate.present,hasBuddies:visiting.length>0,hasGarden:world.gardenTended === true,projectFinished:world.projectStage === 3})) || (item.id === 'memory-shelf' && !world.keepsakes.length) || (item.id.startsWith('playdate-') && !playdate.present) || (item.id === 'secret-handshake' && !playdate.present && !visiting.length) || eventMoments.includes(item.id) || (item.id === 'charged' && battery.level < 100) || ((item.id === 'sharing' || item.id === 'buddy-greeting' || item.id === 'buddy-ritual') && visiting.length === 0)}>{item.label}{surpriseUnavailableReason(item.id,{hasDroidFriend:playdate.present,hasBuddies:visiting.length>0,hasGarden:world.gardenTended === true,projectFinished:world.projectStage === 3}) ? ` (${surpriseUnavailableReason(item.id,{hasDroidFriend:playdate.present,hasBuddies:visiting.length>0,hasGarden:world.gardenTended === true,projectFinished:world.projectStage === 3})})` : ''}{item.id.startsWith('playdate-') && !playdate.present ? ' (invite the other droid)' : ''}{eventMoments.includes(item.id) ? ' (automatic)' : ''}{(item.id === 'sharing' || item.id === 'buddy-greeting' || item.id === 'buddy-ritual') && !visiting.length ? ' (invite a buddy)' : ''}{item.id === 'charged' && battery.level < 100 ? ' (at 100%)' : ''}</option>)}</select><small>{danceMode ? 'A little bonding time. Adventures will be here afterward.' : 'He picks his own adventures between naps.'}</small></div>
-          <div className="bb8-play-controls"><label htmlFor="bb8-window-choice">Window view</label><select id="bb8-window-choice" value={windowChoice} onChange={event => setWindowChoice(event.target.value as SolarWindowId | 'auto')}><option value="auto">Explore the solar system</option>{solarWindowBodies.map(body => <option key={body.id} value={body.id}>{body.name}</option>)}</select><small>{solarWindowBodies.find(body => body.id === windowBody)!.name} outside · {windowChoice === 'auto' ? 'a new view every 90 seconds' : 'your chosen little view'}</small></div>
-          <div className="bb8-routine-controls" role="group" aria-label={`${droidName} activity`}><span>Little droid routine</span><div>{activityChoices.map(choice => <button key={choice.value} aria-pressed={!danceMode && activity === choice.value} disabled={danceMode} onClick={() => chooseActivity(choice.value)}>{choice.label}</button>)}</div><small>{danceMode ? 'His usual routine will return after dance time.' : 'Changes on his own, too.'}</small></div>
-          <p className="bb8-feed-caption"><Sparkles size={14}/> A fan-made animated nursery. Activity and readings are pretend. Weather outfits use a rough network location, or Chicago when that lookup cannot run.</p>
         </section>
         <aside className="bb8-sidebar">
-          <section className="bb8-status-card"><div className="bb8-card-label"><span>LITTLE ONE’S STATUS</span><Heart size={16}/></div><div className="bb8-sleep-icon"><Moon size={29}/><span>✦</span></div><h2>{status.title}</h2><p>{status.detail}</p><div className="bb8-status-pills"><span><Check size={13}/> Safe & snug</span>{resident === 'bb9e' && <span><Heart size={13}/> Means well · Very loved</span>}<span><BatteryFull size={15}/> {danceMode ? 'A little dance together' : activity === 'sleeping' && playdate.present ? 'Recharging together' : visiblePastime ? 'Learning & playing' : activity === 'sleeping' ? 'Recharging' : activity === 'idle' ? 'Daydreaming' : activity === 'busy' ? 'Exploring' : 'Ready to play'}</span></div><div className="bb8-reading-row"><div><span>Room temperature</span><strong>22<small>°C</small></strong></div><div><span>Battery</span><strong>{Math.round(battery.level)}<small>%</small>{!danceMode && activity === 'sleeping' && <BatteryCharging className="bb8-charging-icon" size={20} role="img" aria-label="Battery charging"/>}</strong></div></div><small className="bb8-pretend-label">Simulated battery · charges asleep, drains awake</small></section>
-          <section className="bb8-care-card"><p className="bb8-eyebrow">A LITTLE LOVE GOES A LONG WAY</p><h2>Be there, from anywhere.</h2><button className="bb8-hello-button" onClick={sayHello}><Heart size={18}/> Say hello to {droidName} <span>↗</span></button><button className={`bb8-lullaby-button ${lullaby ? 'is-active' : ''}`} onClick={toggleLullaby} disabled={danceMode} aria-pressed={lullaby && !danceMode}><Music2 size={18}/><span>{danceMode ? 'Lullaby resting during dance time' : lullaby ? 'Pause the lullaby' : audioStarted ? 'Resume the lullaby' : 'Start nursery audio'}</span><span className="bb8-music-bars" aria-hidden="true"><i/><i/><i/></span></button><p>{danceMode ? 'Your living room track is playing for them. The nursery sounds will return after your session.' : audioStarted ? 'An evolving lullaby, with little noises in his own time.' : 'Audio starts automatically. If your browser pauses it, tap anywhere to begin.'}</p></section>
+          <section className="bb8-status-card"><div className="bb8-card-label"><span>LITTLE ONE’S STATUS</span><Heart size={16}/></div><div className="bb8-sleep-icon"><Moon size={29}/><span>✦</span></div><h2>{status.title}</h2><p>{status.detail}</p><div className="bb8-status-pills"><span><Check size={13}/> Safe & snug</span>{resident === 'bb9e' && <span><Heart size={13}/> Means well · Very loved</span>}<span><BatteryFull size={15}/> {activity === 'sleeping' && playdate.present ? 'Recharging together' : visiblePastime ? 'Learning & playing' : activity === 'sleeping' ? 'Recharging' : activity === 'idle' ? 'Daydreaming' : activity === 'busy' ? 'Exploring' : 'Ready to play'}</span></div><div className="bb8-reading-row"><div><span>Room temperature</span><strong>22<small>°C</small></strong></div><div><span>Battery</span><strong>{Math.round(battery.level)}<small>%</small>{activity === 'sleeping' && <BatteryCharging className="bb8-charging-icon" size={20} role="img" aria-label="Battery charging"/>}</strong></div></div><small className="bb8-pretend-label">Simulated battery · charges asleep, drains awake</small></section>
+          <section className="bb8-care-card"><p className="bb8-eyebrow">A LITTLE LOVE GOES A LONG WAY</p><h2>Be there, from anywhere.</h2><button className="bb8-hello-button" onClick={sayHello}><Heart size={18}/> Say hello to {droidName} <span>↗</span></button><button className={`bb8-lullaby-button ${lullaby ? 'is-active' : ''}`} onClick={toggleLullaby} aria-pressed={lullaby}><Music2 size={18}/><span>{lullaby ? 'Pause the lullaby' : audioStarted ? 'Resume the lullaby' : 'Start nursery audio'}</span><span className="bb8-music-bars" aria-hidden="true"><i/><i/><i/></span></button><p>{audioStarted ? 'An evolving lullaby, with little noises in his own time.' : 'Audio starts automatically. If your browser pauses it, tap anywhere to begin.'}</p></section>
         </aside>
+      <div className="bb8-after-nursery">
+      <section className="bb8-journal"><div className="bb8-journal-heading"><div><p className="bb8-eyebrow">THE LITTLE MOMENTS</p><h2>Nursery notes</h2></div><span>Saved on this device</span></div><div className="bb8-log" aria-label="Recent nursery activity">{log.slice(0, 4).map((entry, i) => <article key={`${entry.time}-${i}`}><span className="bb8-log-icon">{entry.text.includes('lullaby') ? <Music2 size={16}/> : entry.text.includes('snapshot') ? <Camera size={16}/> : <Moon size={16}/>}</span><div><p>{entry.text}</p><time dateTime={new Date(entry.time).toISOString()}>{new Date(entry.time).toLocaleDateString([], { month: 'short', day: 'numeric' })} · {clock(entry.time)}</time></div></article>)}</div>{milestones.length > 0 && <div className="bb8-milestones"><h3>Little firsts ✦</h3><p>His little achievements, remembered on this device.</p>{milestones.map(entry => <p key={entry.text}><span>★</span> {entry.text} <time dateTime={new Date(entry.time).toISOString()}>{new Date(entry.time).toLocaleDateString([], {month:'short', day:'numeric'})}</time></p>)}</div>}</section>
+      <BB8Terminal droidName={droidName} event={log[0]} status={status.title} lullaby={lullaby} night={night} onHello={sayHello} onLullaby={toggleLullaby} onNight={() => setNight(!night)}/>
       </div>
+      </div>
+          <CheerMode name={droidName} paused={activity === 'sleeping'} volume={volume} onStart={() => { if (batteryRef.current.level > 15) chooseActivity('up'); }} onEncourage={cheerForYou}/>
+          <div className="bb8-play-controls"><label htmlFor="bb8-play-choice">Little adventures</label><select id="bb8-play-choice" value={visiblePastime?.id || ''} onChange={event => { const next = littleActivities.find(item => item.id === event.target.value); if (next) choosePastime(next); else chooseActivity(activity); }}><option value="">Let him surprise you</option>{littleActivities.filter(item => !item.id.startsWith('idle-') && (!playdate.present || playdateActivities.includes(item.id))).map(item => <option key={item.id} value={item.id} disabled={Boolean(surpriseUnavailableReason(item.id,{hasDroidFriend:playdate.present,hasBuddies:visiting.length>0,hasGarden:world.gardenTended === true,projectFinished:world.projectStage === 3})) || (item.id === 'memory-shelf' && !world.keepsakes.length) || (item.id.startsWith('playdate-') && !playdate.present) || (item.id === 'secret-handshake' && !playdate.present && !visiting.length) || eventMoments.includes(item.id) || (item.id === 'charged' && battery.level < 100) || ((item.id === 'sharing' || item.id === 'buddy-greeting' || item.id === 'buddy-ritual') && visiting.length === 0)}>{item.label}{surpriseUnavailableReason(item.id,{hasDroidFriend:playdate.present,hasBuddies:visiting.length>0,hasGarden:world.gardenTended === true,projectFinished:world.projectStage === 3}) ? ` (${surpriseUnavailableReason(item.id,{hasDroidFriend:playdate.present,hasBuddies:visiting.length>0,hasGarden:world.gardenTended === true,projectFinished:world.projectStage === 3})})` : ''}{item.id.startsWith('playdate-') && !playdate.present ? ' (invite the other droid)' : ''}{eventMoments.includes(item.id) ? ' (automatic)' : ''}{(item.id === 'sharing' || item.id === 'buddy-greeting' || item.id === 'buddy-ritual') && !visiting.length ? ' (invite a buddy)' : ''}{item.id === 'charged' && battery.level < 100 ? ' (at 100%)' : ''}</option>)}</select><small>{'He picks his own adventures between naps.'}</small></div>
+          <div className="bb8-play-controls"><label htmlFor="bb8-window-choice">Window view</label><select id="bb8-window-choice" value={windowChoice} onChange={event => setWindowChoice(event.target.value as SolarWindowId | 'auto')}><option value="auto">Explore the solar system</option>{solarWindowBodies.map(body => <option key={body.id} value={body.id}>{body.name}</option>)}</select><small>{solarWindowBodies.find(body => body.id === windowBody)!.name} outside · {windowChoice === 'auto' ? 'a new view every 90 seconds' : 'your chosen little view'}</small></div>
+          <div className="bb8-routine-controls" role="group" aria-label={`${droidName} activity`}><span>Little droid routine</span><div>{activityChoices.map(choice => <button key={choice.value} aria-pressed={activity === choice.value} onClick={() => chooseActivity(choice.value)}>{choice.label}</button>)}</div><small>{'Changes on his own, too.'}</small></div>
+          <p className="bb8-feed-caption"><Sparkles size={14}/> A fan-made animated nursery. Activity and readings are pretend. Weather outfits use a rough network location, or Chicago when that lookup cannot run.</p>
       {/* Google Photos stays hidden; this album uses only locally chosen images. */}
       <CustomAlbum album={customAlbum} droidName={droidName}/>
-      <fieldset hidden={danceMode} className="dad-paused-nursery-controls" disabled={danceMode} aria-label="Nursery adventures">
+      <fieldset className="dad-paused-nursery-controls" aria-label="Nursery adventures">
       <WorldPanel world={world} sleeping={activity === 'sleeping'} hasFriend={playdate.present} onNickname={saveNickname} onMoment={id => { const next = littleActivities.find(item=>item.id===id); if(next) choosePastime(next); }}/>
       <DroidPlaydateControls resident={resident} present={playdate.present} automatic={playdate.automatic} surprise={playdate.surprise} sleeping={activity === 'sleeping'} onInvite={playdate.toggleInvitation} onAutomatic={playdate.toggleAutomatic} onMoment={id => { const next = littleActivities.find(item => item.id === id); if (next) choosePastime(next); }}/>
       <BuddyVisits onRitual={partner=>choosePastime(littleActivities.find(item=>item.id==='buddy-ritual')!,partner)} onGreet={playdate.present ? undefined : partner => choosePastime(littleActivities.find(item => item.id === 'buddy-greeting')!, partner)} onHandshake={playdate.present ? undefined : partner => choosePastime(littleActivities.find(item => item.id === 'secret-handshake')!, partner)} droidName={droidName} visiting={visiting} sleeping={activity === 'sleeping'} automatic={buddyVisits.automatic} surprise={!!buddyVisits.automaticVisitor} onAutomatic={buddyVisits.toggleAutomatic} onChange={buddyVisits.changeVisitors}/>
       <StuffedAnimals shelf={plushShelf} now={now} onToggle={toggleFriend} onRefresh={refreshFriends}/>
       </fieldset>
-      <section className="bb8-journal"><div className="bb8-journal-heading"><div><p className="bb8-eyebrow">THE LITTLE MOMENTS</p><h2>Nursery notes</h2></div><span>Saved on this device</span></div><div className="bb8-log" aria-label="Recent nursery activity">{log.slice(0, 4).map((entry, i) => <article key={`${entry.time}-${i}`}><span className="bb8-log-icon">{entry.text.includes('lullaby') ? <Music2 size={16}/> : entry.text.includes('snapshot') ? <Camera size={16}/> : <Moon size={16}/>}</span><div><p>{entry.text}</p><time dateTime={new Date(entry.time).toISOString()}>{new Date(entry.time).toLocaleDateString([], { month: 'short', day: 'numeric' })} · {clock(entry.time)}</time></div></article>)}</div>{milestones.length > 0 && <div className="bb8-milestones"><h3>Little firsts ✦</h3><p>His little achievements, remembered on this device.</p>{milestones.map(entry => <p key={entry.text}><span>★</span> {entry.text} <time dateTime={new Date(entry.time).toISOString()}>{new Date(entry.time).toLocaleDateString([], {month:'short', day:'numeric'})}</time></p>)}</div>}</section>
-      <BB8Terminal droidName={droidName} event={log[0]} status={status.title} lullaby={lullaby} night={night} onHello={sayHello} onLullaby={toggleLullaby} onNight={() => setNight(!night)}/>
       <div className="bb8-bottom-note"><span>Made for the love of a little droid.</span><a href={profile.link} target="_blank" rel="noreferrer">Meet {droidName} <ArrowUpRight size={14}/></a></div>
     </main>
     <footer className="bb8-footer"><span>Independent fan experience · BB-8, BB-9E and Star Wars belong to Lucasfilm.</span><span>Available whenever you visit. Animation and audio run while this page is open.</span></footer>

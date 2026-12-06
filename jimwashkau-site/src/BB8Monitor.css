@@ -255,3 +255,15 @@
 @media(prefers-reduced-motion:reduce){.bb8-solar-object{animation:none}}
 
 .bb8-sound-workshop-link{display:inline-block;margin:0 0 12px;padding:9px 13px;border:1px solid var(--bb8-line);border-radius:9px;color:var(--bb8-orange);text-decoration:none;font-size:11px}.bb8-sound-workshop-link:hover{text-decoration:underline}
+
+.bb8-after-nursery{grid-column:1 / -1;margin-top:8px}
+@media(max-width:780px){
+  .bb8-layout>.bb8-monitor{order:1}
+  .bb8-layout>.bb8-after-nursery{order:2}
+  .bb8-layout>.bb8-sidebar{order:3}
+}
+.bb8-after-nursery .bb8-journal{margin-top:8px}
+@media(max-width:520px){
+  .bb8-controls{flex-wrap:wrap;row-gap:0}
+  .bb8-controls button{padding:8px 8px}
+}
