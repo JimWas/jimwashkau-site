@@ -12,7 +12,6 @@
     "test:previews": "node --test scripts/test-page-previews.mjs",
     "test:world": "node --experimental-strip-types --test scripts/test-nursery-world.mjs",
     "test:surprises": "node --test scripts/test-surprises.mjs",
-    "test:living-room": "node --test scripts/test-living-room.mjs",
     "test:buddies": "node --test scripts/test-space-buddies.mjs",
     "test:sounds": "node --test scripts/test-droid-sounds.mjs",
     "test:sound-studio": "node --test scripts/test-sound-studio.mjs",

@@ -3,24 +3,24 @@
   "items": [
     {
       "id": "porthole",
-      "x": 0,
-      "y": 0,
+      "x": 60,
+      "y": -40,
       "scale": 1,
       "flip": false,
       "z": 10
     },
     {
       "id": "picture",
-      "x": 0,
-      "y": 0,
+      "x": -70,
+      "y": -30,
       "scale": 1,
       "flip": false,
       "z": 20
     },
     {
       "id": "shelf",
-      "x": 0,
-      "y": 0,
+      "x": -80,
+      "y": -20,
       "scale": 1,
       "flip": false,
       "z": 30
@@ -35,8 +35,8 @@
     },
     {
       "id": "crib",
-      "x": 0,
-      "y": 0,
+      "x": -20,
+      "y": -30,
       "scale": 1,
       "flip": false,
       "z": 50
@@ -75,8 +75,8 @@
     },
     {
       "id": "lamp",
-      "x": 0,
-      "y": 0,
+      "x": 830,
+      "y": 190,
       "scale": 1,
       "flip": false,
       "z": 70
