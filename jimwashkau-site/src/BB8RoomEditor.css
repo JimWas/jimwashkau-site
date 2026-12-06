@@ -2,15 +2,6 @@
 .bb8-scene.is-editing [data-room-item]{cursor:grab}
 .bb8-scene.is-editing [data-room-item]:active{cursor:grabbing}
 .bb8-room-handle{cursor:nwse-resize}
-.bb8-scene.is-crib-shifted .bb8-droid,
-.bb8-scene.is-crib-shifted .bb8-droid .bb8-head,
-.bb8-scene.is-crib-shifted .bb8-droid .bb8-body,
-.bb8-scene.is-crib-shifted .bb8-playmate,
-.bb8-scene.is-crib-shifted .bb8-playmate .bb8-head,
-.bb8-scene.is-crib-shifted .bb8-playmate .bb8-body{
-  transform-box:fill-box!important;
-  transform-origin:center bottom!important;
-}
 .bb8-room-editor-bar{
   position:relative;
   z-index:5;

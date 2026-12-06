@@ -3,10 +3,13 @@ import {
   ROOM_LAYOUT_FILE,
   ROOM_LAYOUT_PATH,
   bringForward,
+  ROOM_DRAFT_KEY,
+  ROOM_DRAFT_REV_KEY,
   clearRoomDraft,
   committedRoomLayout,
   exportRoomLayout,
-  layoutForEdit,
+  layoutMatchesCommitted,
+  loadRoomDraft,
   placementFor,
   resetItem,
   roomItemCatalog,
@@ -55,22 +58,71 @@ type Drag = {
 };
 
 export function useRoomEditor(editing: boolean) {
-  const [layout, setLayout] = useState<RoomLayout>(() => editing ? layoutForEdit(browserStorage()) : committedRoomLayout);
+  const [seed] = useState(() => {
+    if (!editing) return { layout: committedRoomLayout, rev: 0 };
+    const loaded = loadRoomDraft(browserStorage());
+    return { layout: loaded?.layout ?? committedRoomLayout, rev: loaded?.rev ?? 0 };
+  });
+  const [layout, setLayout] = useState<RoomLayout>(seed.layout);
   const [selectedId, setSelectedId] = useState<RoomItemId | null>(null);
   const [snap, setSnap] = useState(true);
   const [status, setStatus] = useState('');
   const [exportText, setExportText] = useState('');
+  const [draftKept, setDraftKept] = useState(true);
   const nodes = useRef(new Map<RoomItemId, SVGGElement>());
   const drag = useRef<Drag | null>(null);
   const snapRef = useRef(snap);
+  const revRef = useRef(seed.rev);
+  const layoutRef = useRef(layout);
+  const changeRef = useRef<(updater: (current: RoomLayout) => RoomLayout) => void>(() => {});
   const shown = editing ? layout : committedRoomLayout;
 
   useEffect(() => { snapRef.current = snap; }, [snap]);
 
   useEffect(() => {
-    if (!editing) return;
-    saveRoomDraft(layout);
+    layoutRef.current = layout;
+    changeRef.current = updater => {
+      const next = updater(layoutRef.current);
+      layoutRef.current = next;
+      setLayout(next);
+      if (!editing || layoutMatchesCommitted(next)) {
+        setDraftKept(true);
+        return;
+      }
+      const result = saveRoomDraft(next, revRef.current);
+      if (result.ok) {
+        revRef.current = result.rev;
+        setDraftKept(true);
+        return;
+      }
+      if (result.reason === 'stale') {
+        revRef.current = result.rev;
+        layoutRef.current = result.layout;
+        setLayout(result.layout);
+        setDraftKept(true);
+        setStatus('Another tab updated this draft. Showing that version.');
+        return;
+      }
+      setDraftKept(false);
+      setStatus('This browser could not store the draft. Export it before you leave.');
+    };
   }, [editing, layout]);
+
+  useEffect(() => {
+    if (!editing) return;
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== ROOM_DRAFT_KEY && event.key !== ROOM_DRAFT_REV_KEY) return;
+      const next = loadRoomDraft();
+      if (!next || next.rev === revRef.current) return;
+      revRef.current = next.rev;
+      layoutRef.current = next.layout;
+      setLayout(next.layout);
+      setDraftKept(true);
+      setStatus('Updated from another editor tab.');
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [editing]);
 
   useEffect(() => {
     if (!editing) return;
@@ -83,7 +135,7 @@ export function useRoomEditor(editing: boolean) {
       if (active.mode === 'move') {
         const x = snapRoomUnit(active.origin.x + point.x - active.startX, snapRef.current);
         const y = snapRoomUnit(active.origin.y + point.y - active.startY, snapRef.current);
-        setLayout(current => updateItem(current, active.id, { x, y }));
+        changeRef.current(current => updateItem(current, active.id, { x, y }));
         return;
       }
       const meta = roomItemCatalog[active.id];
@@ -92,7 +144,7 @@ export function useRoomEditor(editing: boolean) {
       const startDist = Math.hypot(active.startX - anchorX, active.startY - anchorY);
       const nextDist = Math.hypot(point.x - anchorX, point.y - anchorY);
       if (startDist < 8) return;
-      setLayout(current => updateItem(current, active.id, { scale: active.origin.scale * (nextDist / startDist) }));
+      changeRef.current(current => updateItem(current, active.id, { scale: active.origin.scale * (nextDist / startDist) }));
     };
     const end = (event: PointerEvent) => {
       if (drag.current?.pointerId === event.pointerId) drag.current = null;
@@ -112,17 +164,17 @@ export function useRoomEditor(editing: boolean) {
     const onKey = (event: KeyboardEvent) => {
       if (!selectedId || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest('input, textarea, select, button')) return;
+      if (target instanceof HTMLElement && target.closest('a, input, textarea, select, button, [contenteditable="true"]')) return;
       const step = event.shiftKey || snap ? 10 : 1;
-      if (event.key === 'ArrowLeft') { setLayout(current => updateItem(current, selectedId, { x: placementFor(current, selectedId).x - step })); event.preventDefault(); }
-      else if (event.key === 'ArrowRight') { setLayout(current => updateItem(current, selectedId, { x: placementFor(current, selectedId).x + step })); event.preventDefault(); }
-      else if (event.key === 'ArrowUp') { setLayout(current => updateItem(current, selectedId, { y: placementFor(current, selectedId).y - step })); event.preventDefault(); }
-      else if (event.key === 'ArrowDown') { setLayout(current => updateItem(current, selectedId, { y: placementFor(current, selectedId).y + step })); event.preventDefault(); }
-      else if (event.key === '=' || event.key === '+') { setLayout(current => updateItem(current, selectedId, { scale: placementFor(current, selectedId).scale + 0.05 })); event.preventDefault(); }
-      else if (event.key === '-' || event.key === '_') { setLayout(current => updateItem(current, selectedId, { scale: placementFor(current, selectedId).scale - 0.05 })); event.preventDefault(); }
-      else if (event.key === 'f' || event.key === 'F') setLayout(current => updateItem(current, selectedId, { flip: !placementFor(current, selectedId).flip }));
-      else if (event.key === ']') setLayout(current => bringForward(current, selectedId));
-      else if (event.key === '[') setLayout(current => sendBackward(current, selectedId));
+      if (event.key === 'ArrowLeft') { changeRef.current(current => updateItem(current, selectedId, { x: placementFor(current, selectedId).x - step })); event.preventDefault(); }
+      else if (event.key === 'ArrowRight') { changeRef.current(current => updateItem(current, selectedId, { x: placementFor(current, selectedId).x + step })); event.preventDefault(); }
+      else if (event.key === 'ArrowUp') { changeRef.current(current => updateItem(current, selectedId, { y: placementFor(current, selectedId).y - step })); event.preventDefault(); }
+      else if (event.key === 'ArrowDown') { changeRef.current(current => updateItem(current, selectedId, { y: placementFor(current, selectedId).y + step })); event.preventDefault(); }
+      else if (event.key === '=' || event.key === '+') { changeRef.current(current => updateItem(current, selectedId, { scale: placementFor(current, selectedId).scale + 0.05 })); event.preventDefault(); }
+      else if (event.key === '-' || event.key === '_') { changeRef.current(current => updateItem(current, selectedId, { scale: placementFor(current, selectedId).scale - 0.05 })); event.preventDefault(); }
+      else if (event.key === 'f' || event.key === 'F') changeRef.current(current => updateItem(current, selectedId, { flip: !placementFor(current, selectedId).flip }));
+      else if (event.key === ']') changeRef.current(current => bringForward(current, selectedId));
+      else if (event.key === '[') changeRef.current(current => sendBackward(current, selectedId));
       else if (event.key === 'Escape') setSelectedId(null);
     };
     window.addEventListener('keydown', onKey);
@@ -166,16 +218,17 @@ export function useRoomEditor(editing: boolean) {
     snap,
     status,
     exportText: editing ? exportText : '',
-    dirty: editing && exportRoomLayout(layout) !== exportRoomLayout(committedRoomLayout),
+    dirty: editing && !layoutMatchesCommitted(layout),
+    draftKept,
     registerItem,
     beginMove: (id: RoomItemId, event: ReactPointerEvent<SVGGElement>) => begin(id, 'move', event),
     beginResize: (id: RoomItemId, event: ReactPointerEvent<SVGRectElement>) => begin(id, 'resize', event),
-    onBringForward: () => { if (selectedId) setLayout(current => bringForward(current, selectedId)); },
-    onSendBackward: () => { if (selectedId) setLayout(current => sendBackward(current, selectedId)); },
-    onFlip: () => { if (selectedId) setLayout(current => updateItem(current, selectedId, { flip: !placementFor(current, selectedId).flip })); },
-    onResetItem: () => { if (selectedId) setLayout(current => resetItem(current, selectedId)); },
+    onBringForward: () => { if (selectedId) changeRef.current(current => bringForward(current, selectedId)); },
+    onSendBackward: () => { if (selectedId) changeRef.current(current => sendBackward(current, selectedId)); },
+    onFlip: () => { if (selectedId) changeRef.current(current => updateItem(current, selectedId, { flip: !placementFor(current, selectedId).flip })); },
+    onResetItem: () => { if (selectedId) changeRef.current(current => resetItem(current, selectedId)); },
     onToggleSnap: () => setSnap(value => !value),
-    onResetRoom: () => { clearRoomDraft(); setLayout(committedRoomLayout); setSelectedId(null); setStatus('Restored the saved layout.'); },
+    onResetRoom: () => { clearRoomDraft(); revRef.current = 0; layoutRef.current = committedRoomLayout; setDraftKept(true); setLayout(committedRoomLayout); setSelectedId(null); setStatus('Restored the saved layout.'); },
     onExport,
   };
 }

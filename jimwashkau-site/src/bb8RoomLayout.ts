@@ -6,12 +6,23 @@ import rawLayout from './bb8RoomLayout.json' with { type: 'json' };
 export const ROOM_LAYOUT_PATH = 'src/bb8RoomLayout.json';
 export const ROOM_LAYOUT_FILE = 'bb8RoomLayout.json';
 export const ROOM_DRAFT_KEY = 'bb8-room-layout-draft';
+export const ROOM_DRAFT_REV_KEY = 'bb8-room-layout-draft-rev';
 export const ROOM_SNAP = 10;
 export const MIN_ROOM_SCALE = 0.35;
 export const MAX_ROOM_SCALE = 2.5;
 
 /** Fixed paint slots inside the crib, between the movable crib pieces. */
 export const CRIB_LAYER_STOPS = [51, 55, 56] as const;
+
+/** Paint slots that are not furniture. Front and Back step past these instead of landing on them. */
+export const roomPaint = {
+  surpriseBack: 34,
+  ambientGlow: 36,
+  company: 84,
+  camera: 88,
+  surpriseFront: 90,
+} as const;
+export const ROOM_LAYER_SLOTS = [roomPaint.surpriseBack, roomPaint.ambientGlow, roomPaint.company, roomPaint.camera, roomPaint.surpriseFront] as const;
 
 export const roomItemIds = [
   'porthole',
@@ -138,6 +149,17 @@ export const roomItemCatalog: Record<RoomItemId, RoomItemMeta> = {
  * Weather outfits stay with him (they are worn), while the porthole rain follows the window.
  * The lamp's own glow follows the lamp.
  */
+const cribSurpriseIds = [
+  'surprise-camera-gift', 'surprise-costume-mixup', 'surprise-duet', 'surprise-blanket-hide', 'surprise-delivery',
+  'surprise-quiet-kindness', 'surprise-photo-pose', 'surprise-beautiful-mess', 'surprise-sleepy-thanks',
+  'surprise-planet-postcard', 'surprise-parade', 'surprise-bubble-heart', 'surprise-ship-launch', 'surprise-moon-bloom',
+  'surprise-puppet-show', 'surprise-prism-rainbow', 'surprise-backwards-concert', 'surprise-precious-repair', 'surprise-tiny-museum',
+];
+
+export function surpriseStaysWithCrib(id: string) {
+  return cribSurpriseIds.includes(id);
+}
+
 export const sceneFollows = {
   season: 'porthole',
   nightLightStar: 'porthole',
@@ -207,6 +229,14 @@ export function parseRoomLayout(input: unknown, base: RoomLayout = homeRoomLayou
   const record = value as { version?: unknown; items?: unknown };
   if (record.version !== 1 || !Array.isArray(record.items)) return null;
   const rawItems: unknown[] = record.items;
+  const seenIds = new Set<string>();
+  for (const entry of rawItems) {
+    if (!entry || typeof entry !== 'object') continue;
+    const id = (entry as { id?: unknown }).id;
+    if (typeof id !== 'string') continue;
+    if (seenIds.has(id)) return null;
+    seenIds.add(id);
+  }
   const items = roomItemIds.map(id => {
     const fallback = placementFor(base, id);
     const raw = rawItems.find(entry => !!entry && typeof entry === 'object' && (entry as { id?: unknown }).id === id);
@@ -252,6 +282,16 @@ export function roomItemWorldTransform(layout: RoomLayout, id: RoomItemId): stri
 export function cribNeedsFollowMode(layout: RoomLayout) {
   const crib = placementFor(layout, 'crib');
   return crib.x !== 0 || crib.y !== 0 || crib.scale !== 1 || crib.flip;
+}
+
+/** Move a viewBox-space animation origin with the crib, keeping the same pivot on the artwork. */
+export function followCribOrigin(px: number, py: number, crib: RoomPlacement) {
+  const anchor = roomItemCatalog.crib.anchor;
+  const sx = crib.flip ? -crib.scale : crib.scale;
+  return {
+    x: roundUnit(anchor.x + crib.x + sx * (px - anchor.x)),
+    y: roundUnit(anchor.y + crib.y + crib.scale * (py - anchor.y)),
+  };
 }
 
 /** Pretty JSON in the committed file's shape. */
@@ -308,9 +348,15 @@ function stepItem(layout: RoomLayout, id: RoomItemId, direction: 1 | -1): RoomLa
     return updateItem(layout, id, { z: landed });
   }
   if (meta.parent) return layout;
-  const bumped = item.z + direction * 10;
-  if (bumped < 1 || bumped > 190) return layout;
-  return updateItem(layout, id, { z: bumped });
+  const nextSlot = ROOM_LAYER_SLOTS
+    .filter(z => ahead ? z > item.z : z < item.z)
+    .sort((a, b) => ahead ? a - b : b - a)[0];
+  if (nextSlot === undefined) return layout;
+  const blocked = new Set<number>([...siblingZs, ...ROOM_LAYER_SLOTS]);
+  let landed = nextSlot + direction;
+  while (blocked.has(landed)) landed += direction;
+  if (landed < 1 || landed > 190) return layout;
+  return updateItem(layout, id, { z: landed });
 }
 
 export function bringForward(layout: RoomLayout, id: RoomItemId) {
@@ -332,27 +378,50 @@ function browserStorage(): DraftStorage | null {
   try { return globalThis.localStorage; } catch { return null; }
 }
 
-export function loadRoomDraft(storage: Pick<Storage, 'getItem'> | null = browserStorage()): RoomLayout | null {
+export type RoomDraft = { layout: RoomLayout; rev: number };
+export type DraftSaveResult =
+  | { ok: true; rev: number }
+  | { ok: false; reason: 'unavailable'; rev: null; layout: null }
+  | { ok: false; reason: 'stale'; rev: number; layout: RoomLayout };
+
+export function loadRoomDraft(storage: Pick<Storage, 'getItem'> | null = browserStorage()): RoomDraft | null {
   if (!storage) return null;
   try {
     const raw = storage.getItem(ROOM_DRAFT_KEY);
     if (!raw) return null;
-    return parseRoomLayout(raw, committedRoomLayout);
+    const layout = parseRoomLayout(raw, committedRoomLayout);
+    if (!layout) return null;
+    const rev = Number(storage.getItem(ROOM_DRAFT_REV_KEY));
+    return { layout, rev: Number.isFinite(rev) && rev > 0 ? rev : 1 };
   } catch { return null; }
 }
 
-export function saveRoomDraft(layout: RoomLayout, storage: Pick<Storage, 'setItem'> | null = browserStorage()) {
-  if (!storage) return;
-  try { storage.setItem(ROOM_DRAFT_KEY, exportRoomLayout(layout)); } catch { /* A draft is optional. */ }
+export function saveRoomDraft(layout: RoomLayout, expectedRev: number, storage: DraftStorage | null = browserStorage()): DraftSaveResult {
+  if (!storage) return { ok: false, reason: 'unavailable', rev: null, layout: null };
+  try {
+    const current = loadRoomDraft(storage);
+    if (current && current.rev !== expectedRev) return { ok: false, reason: 'stale', rev: current.rev, layout: current.layout };
+    const rev = (current?.rev ?? expectedRev) + 1;
+    storage.setItem(ROOM_DRAFT_KEY, exportRoomLayout(layout));
+    storage.setItem(ROOM_DRAFT_REV_KEY, String(rev));
+    return { ok: true, rev };
+  } catch { return { ok: false, reason: 'unavailable', rev: null, layout: null }; }
 }
 
 export function clearRoomDraft(storage: Pick<Storage, 'removeItem'> | null = browserStorage()) {
   if (!storage) return;
-  try { storage.removeItem(ROOM_DRAFT_KEY); } catch { /* The committed layout still renders. */ }
+  try {
+    storage.removeItem(ROOM_DRAFT_KEY);
+    storage.removeItem(ROOM_DRAFT_REV_KEY);
+  } catch { /* The committed layout still renders. */ }
 }
 
 export function layoutForEdit(storage: Pick<Storage, 'getItem'> | null = browserStorage()): RoomLayout {
-  return loadRoomDraft(storage) ?? committedRoomLayout;
+  return loadRoomDraft(storage)?.layout ?? committedRoomLayout;
+}
+
+export function layoutMatchesCommitted(layout: RoomLayout) {
+  return exportRoomLayout(layout) === exportRoomLayout(committedRoomLayout);
 }
 
 export function isRoomEditMode(search: string) {

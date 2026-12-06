@@ -30,7 +30,7 @@ import { describeIdleMoment, holidayForDate, idleDuration, idleInitialDelay, idl
 import { WindowIdleScenery } from './BB8IdleBehaviorScenes';
 import { RoomEditorBar, RoomEditorOverlay, RoomItem } from './BB8RoomEditor';
 import { useRoomEditor } from './useRoomEditor';
-import { committedRoomLayout, cribNeedsFollowMode, isRoomEditMode, placementFor, plushItemId, roomItemCatalog, roomItemTransform, type RoomItemId, type RoomLayout } from './bb8RoomLayout';
+import { committedRoomLayout, cribNeedsFollowMode, followCribOrigin, isRoomEditMode, placementFor, plushItemId, roomItemCatalog, roomItemTransform, roomPaint, surpriseStaysWithCrib, type RoomItemId, type RoomLayout } from './bb8RoomLayout';
 import './BB8RoomEditor.css';
 
 import { advanceBattery, readBattery, saveBattery } from './BB8Battery';
@@ -109,15 +109,32 @@ export function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, 
   const room = layout;
   const placed = { layout: room, editing, onPointerDown: onItemPointerDown, register: registerItem };
   const followCrib = roomItemTransform(placementFor(room, 'crib'), roomItemCatalog.crib.anchor);
-  const plushParts = friends.flatMap((friend, index) => {
+  const plushParts = [0, 1, 2].flatMap(index => {
     const id = plushItemId(index);
-    if (!id) return [];
+    const friend = friends[index];
+    if (!id || (!friend && !editing)) return [];
     return [{
       z: placementFor(room, id).z,
       key: id,
-      node: <RoomItem id={id} {...placed}><g transform={`translate(${[765, 245, 670][index]} ${[414, 414, 430][index]}) rotate(${[8, -8, 5][index]})`}><PlushAnimal friend={friend}/>{(pastime?.id === 'tucking' || pastime?.id === 'comfort') && <g className="bb8-toy-quilt"><path d="M-33-14q33-12 66 0v35q-33 7-66 0z" fill="#a0bca9" stroke="#d5dfc7" strokeWidth="2"/><path d="M-24 0h48m-36-5v10m24-10v10" stroke="#dce6d0" strokeWidth="2"/></g>}</g></RoomItem>,
+      node: <RoomItem id={id} {...placed}>{friend && <g transform={`translate(${[765, 245, 670][index]} ${[414, 414, 430][index]}) rotate(${[8, -8, 5][index]})`}><PlushAnimal friend={friend}/>{(pastime?.id === 'tucking' || pastime?.id === 'comfort') && <g className="bb8-toy-quilt"><path d="M-33-14q33-12 66 0v35q-33 7-66 0z" fill="#a0bca9" stroke="#d5dfc7" strokeWidth="2"/><path d="M-24 0h48m-36-5v10m24-10v10" stroke="#dce6d0" strokeWidth="2"/></g>}</g>}</RoomItem>,
     }];
   });
+  useEffect(() => {
+    const svg = sceneRef.current;
+    if (!svg) return;
+    const crib = placementFor(room, 'crib');
+    const shifted = cribNeedsFollowMode(room);
+    const nodes = svg.querySelectorAll('.bb8-droid, .bb8-droid *, .bb8-playmate, .bb8-playmate *');
+    nodes.forEach(node => {
+      if (!(node instanceof SVGElement)) return;
+      node.style.transformOrigin = '';
+      if (!shifted) return;
+      const match = /^(-?[\d.]+)px (-?[\d.]+)px/.exec(getComputedStyle(node).transformOrigin);
+      if (!match) return;
+      const next = followCribOrigin(Number(match[1]), Number(match[2]), crib);
+      node.style.transformOrigin = `${next.x}px ${next.y}px`;
+    });
+  }, [room, sceneRef, pastime, activity, mood, playmate, visiting.length, friends.length]);
   const cribParts = [
     { z: 51, key: 'mattress', node: <>
       <path d="M136 386q343-72 688 0l-35 183H169z" fill="#a4967e"/>
@@ -169,8 +186,8 @@ export function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, 
       </g>
     </RoomItem> },
     { z: placementFor(room, 'shelf').z, key: 'shelf', node: <RoomItem id="shelf" {...placed}><MemoryShelf world={world}/></RoomItem> },
-    { z: 34, key: 'surprise-back', node: pastime ? <SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="back"/> : null },
-    { z: 36, key: 'ambient-glow', node: <ellipse cx="443" cy="281" rx="420" ry="295" fill="url(#bb8-glow)" pointerEvents="none"/> },
+    { z: roomPaint.surpriseBack, key: 'surprise-back', node: pastime ? <SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="back"/> : null },
+    { z: roomPaint.ambientGlow, key: 'ambient-glow', node: <ellipse cx="443" cy="281" rx="420" ry="295" fill="url(#bb8-glow)" pointerEvents="none"/> },
     { z: placementFor(room, 'mobile').z, key: 'mobile', node: <RoomItem id="mobile" {...placed}>
       <g className="bb8-mobile"><path d="M429 0v58m-91 34q91-69 182 0M340 90v68m88-100v79m90-47v88" stroke="#c6bba4" strokeWidth="2" fill="none"/>
         <circle cx="340" cy="174" r="17" fill="#c19064"/><ellipse cx="340" cy="174" rx="29" ry="8" stroke="#e8d2ac" strokeWidth="3" fill="none" transform="rotate(-18 340 174)"/>
@@ -188,7 +205,7 @@ export function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, 
       <path d="M80 295v80m-28 0h56M52 295q28-58 56 0z" fill="#e4c391" stroke="#c6ad83" strokeWidth="3"/>
       <circle cx="80" cy="298" r="65" fill="url(#bb8-glow)"/>
     </RoomItem> },
-    { z: 84, key: 'company', node: <>
+    { z: roomPaint.company, key: 'company', node: <>
       {pastime?.id === 'buddy-ritual' && handshakePartner && visiting.includes(handshakePartner) && <BuddyRitualScene partner={handshakePartner} layer="back"/>}
       <NurseryBuddies moment={pastime?.id} visiting={visiting} droidName={droidName} sleeping={activity === 'sleeping'}/>
       {leaving.length > 0 && <g className="bb8-buddies-departing"><NurseryBuddies visiting={leaving} droidName={droidName} sleeping={false}/></g>}
@@ -199,14 +216,14 @@ export function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, 
       </g>}
       {pastime?.id === 'buddy-ritual' && handshakePartner && visiting.includes(handshakePartner) && <BuddyRitualScene partner={handshakePartner}/>}
     </> },
-    { z: 88, key: 'camera', node: pastime?.id === 'camera' ? <g transform={followCrib}>{droid}</g> : null },
-    { z: 90, key: 'surprise-front', node: pastime ? <g transform={followCrib}><SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="front"/></g> : null },
+    { z: roomPaint.camera, key: 'camera', node: pastime?.id === 'camera' ? <g transform={followCrib}>{droid}</g> : null },
+    { z: roomPaint.surpriseFront, key: 'surprise-front', node: pastime ? (surpriseStaysWithCrib(pastime.id) ? <g transform={followCrib}><SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="front"/></g> : <SurpriseScene windowBody={windowBody} id={pastime.id} shared={playmate} nickname={world.nickname} visiting={visiting} layer="front"/>) : null },
     { z: 200, key: 'shades', node: <>
       {(pastime?.id === 'bedtime-ritual' || activity === 'sleeping') && <rect width="960" height="650" fill="#101c29" className={pastime?.id === 'bedtime-ritual' ? 'bb8-bedtime-shade' : 'bb8-sleep-shade'} pointerEvents="none"/>}
       <rect width="960" height="650" fill="#162e29" opacity={night ? '.28' : '0'} pointerEvents="none"/>
     </> },
   ].filter(layer => layer.node != null);
-  return <svg ref={sceneRef} className={`bb8-scene ${night ? 'is-night' : ''} ${cribNeedsFollowMode(room) ? 'is-crib-shifted' : ''} ${editing ? 'is-editing' : ''} ${idleSceneClass(pastime?.id)} ${pastime?.id === 'playdate-talent' ? 'bb8-talent-show' : ''} ${pastime ? `bb8-moment-${pastime.id}` : ''} ${pastime?.id === 'secret-handshake' && handshakePartner ? `bb8-handshake-${handshakePartner}` : pastime?.id === 'buddy-greeting' && handshakePartner ? `bb8-greeting-${handshakePartner}` : ''}`} viewBox="0 0 960 650" role={editing ? 'group' : 'img'} aria-label={`${playmate ? 'BB-8 and BB-9E playing together; ' : ''}${droidName} ${mood === 'hello' ? 'waving hello' : pastime ? pastime.label.toLowerCase() : mood} in a softly lit spaceship nursery with ${friends.map(friend => `a stuffed ${friend.species}`).join(', ') || 'his cozy blanket'}${visiting.length ? `, visited by ${visiting.join(', ')}` : ''}`} xmlns="http://www.w3.org/2000/svg">
+  return <svg ref={sceneRef} className={`bb8-scene ${night ? 'is-night' : ''} ${editing ? 'is-editing' : ''} ${idleSceneClass(pastime?.id)} ${pastime?.id === 'playdate-talent' ? 'bb8-talent-show' : ''} ${pastime ? `bb8-moment-${pastime.id}` : ''} ${pastime?.id === 'secret-handshake' && handshakePartner ? `bb8-handshake-${handshakePartner}` : pastime?.id === 'buddy-greeting' && handshakePartner ? `bb8-greeting-${handshakePartner}` : ''}`} viewBox="0 0 960 650" role={editing ? 'group' : 'img'} aria-label={`${playmate ? 'BB-8 and BB-9E playing together; ' : ''}${droidName} ${mood === 'hello' ? 'waving hello' : pastime ? pastime.label.toLowerCase() : mood} in a softly lit spaceship nursery with ${friends.map(friend => `a stuffed ${friend.species}`).join(', ') || 'his cozy blanket'}${visiting.length ? `, visited by ${visiting.join(', ')}` : ''}`} xmlns="http://www.w3.org/2000/svg">
     <defs>
       {(resident === 'bb9e' || playmate) && <BB9EDefs/>}
       <linearGradient id="bb8-wall" x2="0" y2="1"><stop stopColor="#363f43"/><stop offset="1" stopColor="#72706a"/></linearGradient>
@@ -993,10 +1010,10 @@ function DroidMonitor({ danceVolume, onDanceVolume: setDanceVolume, danceMode, o
       <div className={`bb8-layout ${theatre ? 'is-theatre' : ''}`}>
         <section className="bb8-monitor" aria-label={`${droidName} nursery monitor`}>
           <div className="bb8-monitor-heading"><div><span className="bb8-status-dot"/><h2>{droidName}’s nursery</h2></div><span>CAM 01 <span className="bb8-heading-divider">/</span> SIMULATED FEED</span></div>
-          {roomEditor.editing && !danceMode && !fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()}/>}
+          {roomEditor.editing && !danceMode && !fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} draftKept={roomEditor.draftKept} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()}/>}
           <div ref={feedRef} className={`bb8-feed ${fullscreen ? 'is-fullscreen' : ''}`}>
             {danceMode ? <LivingRoomScene sceneRef={sceneRef} windowBody={windowBody} night={night} doubleNod={doubleNod}/> : <Nursery windowBody={windowBody} world={world} playmate={playdate.present} handshakePartner={handshakePartner} resident={resident} visiting={visiting} leaving={leaving} pastime={visiblePastime} mood={mood} activity={pose} night={night} sceneRef={sceneRef} friends={plushShelf.selected} wallPhoto={customAlbum.photo || nurseryPortraits[portraitIndex]} cribPhoto={customAlbum.cribPhoto || nurseryPortraits[(portraitIndex + 1) % nurseryPortraits.length]} layout={roomEditor.layout} editing={roomEditor.editing} selectedId={roomEditor.selectedId} snap={roomEditor.snap} onItemPointerDown={roomEditor.beginMove} onResizePointerDown={roomEditor.beginResize} registerItem={roomEditor.registerItem}/>}
-            {roomEditor.editing && !danceMode && fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()}/>}
+            {roomEditor.editing && !danceMode && fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} draftKept={roomEditor.draftKept} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()}/>}
             <div className="bb8-feed-top"><span className="bb8-feed-badge"><span className="bb8-status-dot"/> {night ? 'NIGHT VISION' : danceMode ? 'LIVING ROOM SESSIONS' : playdate.present ? 'DROID PLAYDATE' : visiting.length ? 'BUDDY VISIT' : 'NURSERY VIEW'}</span><time dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString([], { hour12: false })} <small>LOCAL</small></time></div>
             <div className="bb8-feed-bottom"><span><Moon size={15}/> {status.title}</span><div className="bb8-view-buttons">{theatre && !fullscreen && <button onClick={() => setTheatre(false)} aria-label="Exit theatre mode" title="Exit theatre mode"><Minimize2 size={18}/></button>}<button onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : theatre ? 'Open fullscreen' : 'Open theatre mode'} title={fullscreen ? 'Exit fullscreen' : theatre ? 'Fullscreen' : 'Theatre mode'}>{fullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button></div></div>
             <span className="bb8-camera-corner bb8-corner-left"/><span className="bb8-camera-corner bb8-corner-right"/>
