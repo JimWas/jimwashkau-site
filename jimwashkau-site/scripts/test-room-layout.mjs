@@ -149,6 +149,7 @@ test('window scenes follow the porthole and the droid follows the crib', () => {
   assert.match(monitorSource, /Edit room/);
   assert.match(monitorSource, /aria-label=\{panel \? 'Exit streaming mode' : 'Streaming mode'\}/);
   assert.match(monitorSource, /bb8-panel-exit/);
+  assert.match(monitorSource, /aria-label="Stream zoom"/);
   assert.match(monitorSource, /Done editing the room/);
   assert.match(monitorSource, /roomEditor\.editing && !fullscreen && <RoomEditorBar/);
   assert.match(monitorSource, /roomEditor\.editing && fullscreen && <RoomEditorBar/);
