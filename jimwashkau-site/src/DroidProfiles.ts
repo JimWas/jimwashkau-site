@@ -14,6 +14,6 @@ export function readResident(search: string, pathname = ''): DroidId {
   if (requested === 'bb8' || requested === 'bb9e') return requested;
   const path = pathname.replace(/\/+$/, '');
   if (path === '/bb9' || path === '/bb9-e') return 'bb9e';
-  if (path === '/bb8' || path === '/bb-8') return 'bb8';
+  if (path === '/bb8' || path === '/bb-8' || path === '/bbb') return 'bb8';
   try { return localStorage.getItem('little-droid-resident') === 'bb9e' ? 'bb9e' : 'bb8'; } catch { return 'bb8'; }
 }

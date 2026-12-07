@@ -49,6 +49,14 @@
       "destination": "/bb8/index.html"
     },
     {
+      "source": "/bbb",
+      "destination": "/bb8/index.html"
+    },
+    {
+      "source": "/bbb/",
+      "destination": "/bb8/index.html"
+    },
+    {
       "source": "/radio",
       "destination": "/radio/index.html"
     },

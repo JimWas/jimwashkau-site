@@ -19,7 +19,8 @@
     "mark": "BB-8",
     "art": "src/assets/bb8-portraits/bb8-cozy-portrait.svg",
     "aliases": [
-      "/bb-8"
+      "/bb-8",
+      "/bbb"
     ],
     "image": "/social/bb8-b46a8798c35f.png"
   },

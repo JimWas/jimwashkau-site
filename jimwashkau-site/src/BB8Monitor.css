@@ -267,3 +267,20 @@
   .bb8-controls{flex-wrap:wrap;row-gap:0}
   .bb8-controls button{padding:8px 8px}
 }
+
+/* Stream side panel: /bbb or /bb8?panel=1 fills the column and crops onto the droid. */
+.bb8-page.is-panel{height:100vh;height:100dvh;min-height:0;overflow:hidden;background:#363f43}
+.bb8-page.is-panel .bb8-header,
+.bb8-page.is-panel .bb8-footer,
+.bb8-page.is-panel .bb8-toast,
+.bb8-page.is-panel .bb8-main>:not(.bb8-layout),
+.bb8-page.is-panel .bb8-layout>:not(.bb8-monitor),
+.bb8-page.is-panel .bb8-monitor>:not(.bb8-feed),
+.bb8-page.is-panel .bb8-feed-top,
+.bb8-page.is-panel .bb8-feed-bottom,
+.bb8-page.is-panel .bb8-camera-corner{display:none}
+.bb8-page.is-panel .bb8-main{max-width:none;height:100%;margin:0;padding:0}
+.bb8-page.is-panel .bb8-layout{display:block;height:100%}
+.bb8-page.is-panel .bb8-monitor,.bb8-page.is-panel .bb8-feed{height:100%}
+.bb8-page.is-panel .bb8-feed{aspect-ratio:auto;border-radius:0;background:#363f43}
+html:has(.bb8-page.is-panel),body:has(.bb8-page.is-panel){background:#363f43;overflow:hidden}
