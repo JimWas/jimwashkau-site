@@ -284,3 +284,5 @@
 .bb8-page.is-panel .bb8-monitor,.bb8-page.is-panel .bb8-feed{height:100%}
 .bb8-page.is-panel .bb8-feed{aspect-ratio:auto;border-radius:0;background:#363f43}
 html:has(.bb8-page.is-panel),body:has(.bb8-page.is-panel){background:#363f43;overflow:hidden}
+.bb8-panel-exit{position:absolute;z-index:4;top:14px;right:14px;border:0;border-radius:999px;background:#16221c;color:#f3f1e6;font-size:12px;padding:8px 12px;opacity:0;transition:opacity .2s}
+.bb8-page.is-panel:hover .bb8-panel-exit,.bb8-panel-exit:focus-visible{opacity:1}
