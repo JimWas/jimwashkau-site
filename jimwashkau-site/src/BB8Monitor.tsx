@@ -90,7 +90,7 @@ function readLog(storageKey = 'bb8-care-log'): CareEvent[] {
   } catch { return []; }
 }
 
-export function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, friends, wallPhoto, cribPhoto, pastime, visiting, leaving = [], resident = 'bb8', playmate = false, handshakePartner, world = {nickname:'',projectStage:0,keepsakes:[]}, layout = committedRoomLayout, editing = false, selectedId = null, snap = false, onItemPointerDown, onResizePointerDown, registerItem }: { windowBody?: SolarWindowId; world?: NurseryWorld; playmate?: boolean; handshakePartner?: HandshakePartner | null; resident?: DroidId; leaving?: string[]; visiting: string[]; pastime: LittleActivity | null; mood: Mood; activity: Activity; night: boolean; sceneRef: React.RefObject<SVGSVGElement | null>; friends: PlushFriend[]; wallPhoto?: string; cribPhoto?: string; layout?: RoomLayout; editing?: boolean; selectedId?: RoomItemId | null; snap?: boolean; onItemPointerDown?: (id: RoomItemId, event: React.PointerEvent<SVGGElement>) => void; onResizePointerDown?: (id: RoomItemId, event: React.PointerEvent<SVGRectElement>) => void; registerItem?: (id: RoomItemId, node: SVGGElement | null) => void }) {
+export function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, friends, wallPhoto, cribPhoto, pastime, visiting, leaving = [], resident = 'bb8', playmate = false, handshakePartner, world = {nickname:'',projectStage:0,keepsakes:[]}, layout = committedRoomLayout, editing = false, selectedId = null, snap = false, onItemPointerDown, onResizePointerDown, registerItem, panel = false }: { windowBody?: SolarWindowId; world?: NurseryWorld; playmate?: boolean; handshakePartner?: HandshakePartner | null; resident?: DroidId; leaving?: string[]; visiting: string[]; pastime: LittleActivity | null; mood: Mood; activity: Activity; night: boolean; sceneRef: React.RefObject<SVGSVGElement | null>; friends: PlushFriend[]; wallPhoto?: string; cribPhoto?: string; layout?: RoomLayout; editing?: boolean; selectedId?: RoomItemId | null; snap?: boolean; onItemPointerDown?: (id: RoomItemId, event: React.PointerEvent<SVGGElement>) => void; onResizePointerDown?: (id: RoomItemId, event: React.PointerEvent<SVGRectElement>) => void; registerItem?: (id: RoomItemId, node: SVGGElement | null) => void; panel?: boolean }) {
   const droidName = droidProfiles[resident].name;
   const learning = playmate || (pastime !== null && 'lesson' in pastime);
   // The camera visit belongs in front of the entire nursery, including the quilt and crib.
@@ -221,7 +221,7 @@ export function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, 
       <rect width="960" height="650" fill="#162e29" opacity={night ? '.28' : '0'} pointerEvents="none"/>
     </> },
   ].filter(layer => layer.node != null);
-  return <svg ref={sceneRef} className={`bb8-scene ${night ? 'is-night' : ''} ${editing ? 'is-editing' : ''} ${idleSceneClass(pastime?.id)} ${pastime?.id === 'playdate-talent' ? 'bb8-talent-show' : ''} ${pastime ? `bb8-moment-${pastime.id}` : ''} ${pastime?.id === 'secret-handshake' && handshakePartner ? `bb8-handshake-${handshakePartner}` : pastime?.id === 'buddy-greeting' && handshakePartner ? `bb8-greeting-${handshakePartner}` : ''}`} viewBox="0 0 960 650" role={editing ? 'group' : 'img'} aria-label={`${playmate ? 'BB-8 and BB-9E playing together; ' : ''}${droidName} ${mood === 'hello' ? 'waving hello' : pastime ? pastime.label.toLowerCase() : mood} in a softly lit spaceship nursery with ${friends.map(friend => `a stuffed ${friend.species}`).join(', ') || 'his cozy blanket'}${visiting.length ? `, visited by ${visiting.join(', ')}` : ''}`} xmlns="http://www.w3.org/2000/svg">
+  return <svg ref={sceneRef} className={`bb8-scene ${night ? 'is-night' : ''} ${editing ? 'is-editing' : ''} ${idleSceneClass(pastime?.id)} ${pastime?.id === 'playdate-talent' ? 'bb8-talent-show' : ''} ${pastime ? `bb8-moment-${pastime.id}` : ''} ${pastime?.id === 'secret-handshake' && handshakePartner ? `bb8-handshake-${handshakePartner}` : pastime?.id === 'buddy-greeting' && handshakePartner ? `bb8-greeting-${handshakePartner}` : ''}`} viewBox={panel ? '190 30 580 590' : '0 0 960 650'} preserveAspectRatio={panel ? 'xMidYMid slice' : undefined} role={editing ? 'group' : 'img'} aria-label={`${playmate ? 'BB-8 and BB-9E playing together; ' : ''}${droidName} ${mood === 'hello' ? 'waving hello' : pastime ? pastime.label.toLowerCase() : mood} in a softly lit spaceship nursery with ${friends.map(friend => `a stuffed ${friend.species}`).join(', ') || 'his cozy blanket'}${visiting.length ? `, visited by ${visiting.join(', ')}` : ''}`} xmlns="http://www.w3.org/2000/svg">
     <defs>
       {(resident === 'bb9e' || playmate) && <BB9EDefs/>}
       <linearGradient id="bb8-wall" x2="0" y2="1"><stop stopColor="#363f43"/><stop offset="1" stopColor="#72706a"/></linearGradient>
@@ -239,9 +239,16 @@ export function Nursery({ windowBody = 'moon', mood, activity, night, sceneRef, 
 }
 
 
+function isStreamPanel(search: string, pathname: string) {
+  const path = pathname.replace(/\/+$/, '');
+  if (path === '/bbb') return true;
+  return new URLSearchParams(search).get('panel') === '1';
+}
+
 export default function BB8Monitor() {
   const [resident, setResident] = useState<DroidId>(() => readResident(window.location.search, window.location.pathname));
   const [theatre, setTheatre] = useState(false);
+  const panel = isStreamPanel(window.location.search, window.location.pathname);
   useEffect(() => { try { localStorage.setItem('little-droid-resident', resident); } catch { /* Both nurseries still work without storage. */ } }, [resident]);
   function selectResident(next: DroidId) {
     const url = new URL(window.location.href); url.pathname = next === 'bb9e' ? '/bb9' : '/bb8'; url.searchParams.delete('droid'); url.searchParams.delete('preview');
@@ -250,10 +257,10 @@ export default function BB8Monitor() {
   }
   if (new URLSearchParams(window.location.search).has('sound-workshop')) return <Suspense fallback={<p>Opening your little sound workshop…</p>}><SoundWorkshop resident={resident}/></Suspense>;
   // Remounting closes the previous nursery's audio and timers before opening the other.
-  return <DroidMonitor key={resident} resident={resident} onResidentChange={selectResident} theatre={theatre} onTheatreChange={setTheatre}/>;
+  return <DroidMonitor key={resident} resident={resident} onResidentChange={selectResident} theatre={theatre} onTheatreChange={setTheatre} panel={panel}/>;
 }
 
-function DroidMonitor({ resident, onResidentChange, theatre, onTheatreChange: setTheatre }: { resident: DroidId; onResidentChange: (id: DroidId) => void; theatre: boolean; onTheatreChange: (enabled: boolean) => void }) {
+function DroidMonitor({ resident, onResidentChange, theatre, onTheatreChange: setTheatre, panel }: { resident: DroidId; onResidentChange: (id: DroidId) => void; theatre: boolean; onTheatreChange: (enabled: boolean) => void; panel: boolean }) {
   const profile = droidProfiles[resident];
   const droidName = profile.name;
   const nurseryPortraits = profile.portraits;
@@ -973,7 +980,7 @@ function DroidMonitor({ resident, onResidentChange, theatre, onTheatreChange: se
     addLog('You saved a nursery snapshot.'); setMessage('A little memory saved to your downloads.');
   }
 
-  return <div className={`bb8-page bb8-resident-${resident}${darkPage ? ' is-dark' : ''}`}>
+  return <div className={`bb8-page bb8-resident-${resident}${darkPage ? ' is-dark' : ''}${panel ? ' is-panel' : ''}`}>
     <header className="bb8-header"><a href="/" className="bb8-home"><ArrowLeft size={16}/> JimWashkau.com</a><a className="bb8-wordmark" href="/bb8"><span className="bb8-logo"><Radio size={19}/></span> little droid<span className="bb8-wordmark-dot">.</span></a><div className="bb8-header-actions"><span className="bb8-header-note"><span className="bb8-status-dot"/> A little peace of mind</span><button className="bb8-theme-toggle" onClick={togglePageTheme} aria-label="Dark mode" aria-pressed={darkPage} title={darkPage ? 'Use light page theme' : 'Use dark page theme'}>{darkPage ? <Sun size={17}/> : <Moon size={17}/>}<span>Dark mode</span></button></div></header>
     <main className="bb8-main">
       <section className="bb8-intro"><div><p className="bb8-eyebrow">THE GALAXY’S COZIEST CORNER</p><h1>Little droid. <em>Big dreams.</em></h1><p>A tiny adventurer deserves a good night’s recharge.<br className="bb8-desktop-break"/> Keep a loving eye on {droidName}, any time of day.</p></div><div className="bb8-availability"><span><Moon size={20}/></span><div><strong>24 / 7 nursery</strong><small>Always a little closer</small></div></div></section>
@@ -983,7 +990,7 @@ function DroidMonitor({ resident, onResidentChange, theatre, onTheatreChange: se
           <div className="bb8-monitor-heading"><div><span className="bb8-status-dot"/><h2>{droidName}’s nursery</h2></div><span>CAM 01 <span className="bb8-heading-divider">/</span> SIMULATED FEED</span></div>
           {roomEditor.editing && !fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} draftKept={roomEditor.draftKept} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()} onDone={toggleRoomEditor}/>}
           <div ref={feedRef} className={`bb8-feed ${fullscreen ? 'is-fullscreen' : ''}`}>
-            <Nursery windowBody={windowBody} world={world} playmate={playdate.present} handshakePartner={handshakePartner} resident={resident} visiting={visiting} leaving={leaving} pastime={visiblePastime} mood={mood} activity={pose} night={night} sceneRef={sceneRef} friends={plushShelf.selected} wallPhoto={customAlbum.photo || nurseryPortraits[portraitIndex]} cribPhoto={customAlbum.cribPhoto || nurseryPortraits[(portraitIndex + 1) % nurseryPortraits.length]} layout={roomEditor.layout} editing={roomEditor.editing} selectedId={roomEditor.selectedId} snap={roomEditor.snap} onItemPointerDown={roomEditor.beginMove} onResizePointerDown={roomEditor.beginResize} registerItem={roomEditor.registerItem}/>
+            <Nursery windowBody={windowBody} world={world} playmate={playdate.present} handshakePartner={handshakePartner} resident={resident} visiting={visiting} leaving={leaving} pastime={visiblePastime} mood={mood} activity={pose} night={night} sceneRef={sceneRef} friends={plushShelf.selected} wallPhoto={customAlbum.photo || nurseryPortraits[portraitIndex]} cribPhoto={customAlbum.cribPhoto || nurseryPortraits[(portraitIndex + 1) % nurseryPortraits.length]} layout={roomEditor.layout} editing={roomEditor.editing && !panel} selectedId={roomEditor.selectedId} snap={roomEditor.snap} onItemPointerDown={roomEditor.beginMove} onResizePointerDown={roomEditor.beginResize} registerItem={roomEditor.registerItem} panel={panel}/>
             {roomEditor.editing && fullscreen && <RoomEditorBar selectedId={roomEditor.selectedId} layout={roomEditor.layout} snap={roomEditor.snap} status={roomEditor.status} exportText={roomEditor.exportText} dirty={roomEditor.dirty} draftKept={roomEditor.draftKept} onBringForward={roomEditor.onBringForward} onSendBackward={roomEditor.onSendBackward} onFlip={roomEditor.onFlip} onResetItem={roomEditor.onResetItem} onToggleSnap={roomEditor.onToggleSnap} onResetRoom={roomEditor.onResetRoom} onExport={() => void roomEditor.onExport()} onDone={toggleRoomEditor}/>}
             <div className="bb8-feed-top"><span className="bb8-feed-badge"><span className="bb8-status-dot"/> {night ? 'NIGHT VISION' : playdate.present ? 'DROID PLAYDATE' : visiting.length ? 'BUDDY VISIT' : 'NURSERY VIEW'}</span><time dateTime={new Date(now).toISOString()}>{new Date(now).toLocaleTimeString([], { hour12: false })} <small>LOCAL</small></time></div>
             <div className="bb8-feed-bottom"><span><Moon size={15}/> {status.title}</span><div className="bb8-view-buttons">{theatre && !fullscreen && <button onClick={() => setTheatre(false)} aria-label="Exit theatre mode" title="Exit theatre mode"><Minimize2 size={18}/></button>}<button onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : theatre ? 'Open fullscreen' : 'Open theatre mode'} title={fullscreen ? 'Exit fullscreen' : theatre ? 'Fullscreen' : 'Theatre mode'}>{fullscreen ? <Minimize2 size={18}/> : <Maximize2 size={18}/>}</button></div></div>
