@@ -262,7 +262,7 @@
   .bb8-layout>.bb8-after-nursery{order:2}
   .bb8-layout>.bb8-sidebar{order:3}
 }
-.bb8-after-nursery .bb8-journal{margin-top:8px}
+.bb8-after-nursery .bb8-journal{margin-top:28px}
 @media(max-width:520px){
   .bb8-controls{flex-wrap:wrap;row-gap:0}
   .bb8-controls button{padding:8px 8px}
