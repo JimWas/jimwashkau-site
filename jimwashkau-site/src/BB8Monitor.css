@@ -261,6 +261,9 @@
   .bb8-layout>.bb8-monitor{order:1}
   .bb8-layout>.bb8-after-nursery{order:2}
   .bb8-layout>.bb8-sidebar{order:3}
+  .bb8-layout{gap:12px}
+  .bb8-after-nursery{margin-top:0}
+  .bb8-after-nursery .bb8-terminal{margin-top:0}
 }
 .bb8-after-nursery .bb8-journal{margin-top:28px}
 @media(max-width:520px){
@@ -273,7 +276,9 @@
 .bb8-controls-toggle svg{transition:transform .2s}
 .bb8-controls-drawer.is-open .bb8-controls-toggle svg{transform:rotate(180deg)}
 .bb8-controls-drawer:not(.is-open) .bb8-controls,
-.bb8-controls-drawer:not(.is-open) .bb8-volume{display:none}
+.bb8-controls-drawer:not(.is-open) .bb8-volume,
+.bb8-controls-drawer:not(.is-open) .bb8-sound-workshop-link{display:none}
+.bb8-controls-drawer .bb8-sound-workshop-link{display:flex;margin:0 14px 12px}
 .bb8-controls-drawer .bb8-volume{margin:0 14px 12px}
 .bb8-page.is-dark .bb8-controls-drawer{background:var(--bb8-panel);color:#dce5dc}
 .bb8-page.is-dark .bb8-controls-toggle{color:#dce5dc}
