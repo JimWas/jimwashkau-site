@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import sharp from 'sharp';
 import contacts from '../src/data/contacts.json' with { type: 'json' };
+import { telHref } from '../src/contactDial.ts';
 import {findPage,renderPreviewHtml,siteOrigin} from './page-previews.mjs';
 const pages = JSON.parse(fs.readFileSync(new URL('../src/data/pageMetadata.json',import.meta.url),'utf8'));
 const config=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
@@ -49,8 +50,19 @@ test('each page has a distinct title and image',()=>{
 });
 test('contacts page stays out of the crawler HTML',()=>{
  const html=fs.readFileSync(new URL('../dist/contacts/index.html',import.meta.url),'utf8');
- const sample=contacts.contacts.find(contact=>contact.phones?.[0]?.normalized)?.phones[0].normalized;
+ const published=html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\/assets\/[^"']+/g,'').replace(/https?:\/\/[^"'\s>]+/g,'');
  assert.equal(content(html,'robots'),'noindex, nofollow');
- assert.equal(html.includes(sample),false);
- assert.equal(html.includes(contacts.contacts[0].name),false);
+ for (const contact of contacts.contacts) {
+  if (contact.name) assert.equal(published.includes(contact.name), false, contact.name);
+  for (const phone of contact.phones ?? []) {
+   if (phone.number) assert.equal(published.includes(phone.number), false, phone.number);
+   if (phone.normalized) assert.equal(published.includes(phone.normalized), false, phone.normalized);
+  }
+ }
+});
+test('service-code contacts keep star and pound digits',()=>{
+ assert.equal(telHref({number:'*777#',normalized:null}),'tel:*777#');
+ assert.equal(telHref({number:'*22899',normalized:null}),'tel:*22899');
+ assert.equal(telHref({number:'*73',normalized:null}),'tel:*73');
+ assert.equal(telHref({number:'(214) 674-8613',normalized:'+12146748613'}),'tel:+12146748613');
 });

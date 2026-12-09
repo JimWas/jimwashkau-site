@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Home, Phone, Search } from 'lucide-react';
 import book from './data/contacts.json';
+import { telHref } from './contactDial';
 
 type Phone = {
   number: string;
@@ -45,7 +46,7 @@ function dedupePhones(phones: Phone[]) {
   const seen = new Set<string>();
   const unique: Phone[] = [];
   for (const phone of [...phones].sort((a, b) => phoneScore(b) - phoneScore(a))) {
-    const key = phone.normalized || digits(phone.number) || phone.number;
+    const key = /[*#]/.test(phone.number) ? phone.number.trim() : phone.normalized || digits(phone.number) || phone.number;
     if (seen.has(key)) continue;
     seen.add(key);
     unique.push(phone);
@@ -56,14 +57,6 @@ function dedupePhones(phones: Phone[]) {
 function letterFor(name: string) {
   const first = name.trim().charAt(0).toUpperCase();
   return /[A-Z]/.test(first) ? first : '#';
-}
-
-function telHref(phone: Phone) {
-  if (phone.normalized) return `tel:${phone.normalized}`;
-  const trimmed = phone.number.trim();
-  if (trimmed.startsWith('+')) return `tel:${trimmed.replace(/[^\d+]/g, '')}`;
-  const numeric = digits(trimmed);
-  return `tel:${numeric || trimmed}`;
 }
 
 function typeLabel(type: string) {
