@@ -14,7 +14,7 @@ import { handshakeFor, greetingFor, ritualFor, otherDroid, playdateActivities, s
 import { DroidPlaydateScene, DroidPlaydateControls, HandshakeSignal } from './BB8PlaydateScene';
 import { DroidAvatar } from './DroidAvatar';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, BatteryCharging, BatteryFull, Camera, Check, Heart, Maximize2, Minimize2, Moon, Music2, Pencil, Radio, Sparkles, Sun, Tv, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BatteryCharging, BatteryFull, Camera, Check, ChevronDown, Heart, Maximize2, Minimize2, Moon, Music2, Pencil, Radio, Sparkles, Sun, Tv, Volume2, VolumeX } from 'lucide-react';
 import './BB8Monitor.css';
 import BB8Terminal from './BB8Terminal';
 import { useWallPhotos } from './BB8WallPhotos';
@@ -301,6 +301,7 @@ function DroidMonitor({ resident, onResidentChange, theatre, onTheatreChange: se
   const nurseryPortraits = profile.portraits;
   const {world, worldRef, complete: completeWorld, saveNickname} = useNurseryWorld();
   const [roomEditing, setRoomEditing] = useState(() => isRoomEditMode(window.location.search));
+  const [controlsOpen, setControlsOpen] = useState(() => window.matchMedia('(min-width: 641px)').matches);
   const roomEditor = useRoomEditor(roomEditing);
   function toggleRoomEditor() {
     const next = !roomEditing;
@@ -1048,8 +1049,8 @@ function DroidMonitor({ resident, onResidentChange, theatre, onTheatreChange: se
             {panel && <button type="button" className="bb8-panel-exit" onClick={() => onStreamPanel(false)}>Exit stream</button>}
             {panel && <label className="bb8-panel-zoom">Room<input type="range" min="0" max="100" value={streamZoom} aria-label="Stream zoom" onChange={event => changeStreamZoom(Number(event.target.value))}/>BB-8</label>}
           </div>
-          <div className="bb8-controls"><button className={sound ? 'is-active' : ''} onClick={toggleSound} aria-pressed={sound}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>}<span>Sound <small>{sound ? 'on' : 'off'}</small></span></button><button className={night ? 'is-active' : ''} onClick={() => setNight(!night)} aria-pressed={night}>{night ? <Sun size={19}/> : <Moon size={19}/>}<span>Night vision</span></button><button onClick={saveSnapshot}><Camera size={19}/><span>Snapshot</span></button><button className={roomEditing ? 'is-active' : ''} onClick={toggleRoomEditor} aria-pressed={roomEditing} aria-label={roomEditing ? 'Done editing the room' : 'Edit room'} title={roomEditing ? 'Close the room editor' : 'Arrange the nursery. A draft stays in this browser until you export it.'}>{roomEditing ? <Check size={19}/> : <Pencil size={19}/>}<span>{roomEditing ? 'Done' : 'Edit room'}</span></button><button type="button" className={panel ? 'is-active' : ''} onClick={() => onStreamPanel(!panel)} aria-pressed={panel} aria-label={panel ? 'Exit streaming mode' : 'Streaming mode'} title="Fill this window with the droid for a stream side panel. Hover the picture, or press Escape, to leave."><Tv size={19}/><span>Stream</span></button><div className="bb8-controls-note"><span className="bb8-status-dot"/> {lullaby ? 'Lullaby playing' : 'All cozy here'}</div></div>
-          <label className="bb8-volume">Nursery volume <input type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><span>{volume}%</span></label>
+          <div className={`bb8-controls-drawer ${controlsOpen ? 'is-open' : ''}`}><button type="button" className="bb8-controls-toggle" aria-expanded={controlsOpen} onClick={() => setControlsOpen(open => !open)}><span>Nursery controls</span><ChevronDown size={16}/></button><div className="bb8-controls"><button className={sound ? 'is-active' : ''} onClick={toggleSound} aria-pressed={sound}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>}<span>Sound <small>{sound ? 'on' : 'off'}</small></span></button><button className={night ? 'is-active' : ''} onClick={() => setNight(!night)} aria-pressed={night}>{night ? <Sun size={19}/> : <Moon size={19}/>}<span>Night vision</span></button><button onClick={saveSnapshot}><Camera size={19}/><span>Snapshot</span></button><button className={roomEditing ? 'is-active' : ''} onClick={toggleRoomEditor} aria-pressed={roomEditing} aria-label={roomEditing ? 'Done editing the room' : 'Edit room'} title={roomEditing ? 'Close the room editor' : 'Arrange the nursery. A draft stays in this browser until you export it.'}>{roomEditing ? <Check size={19}/> : <Pencil size={19}/>}<span>{roomEditing ? 'Done' : 'Edit room'}</span></button><button type="button" className={panel ? 'is-active' : ''} onClick={() => onStreamPanel(!panel)} aria-pressed={panel} aria-label={panel ? 'Exit streaming mode' : 'Streaming mode'} title="Fill this window with the droid for a stream side panel. Hover the picture, or press Escape, to leave."><Tv size={19}/><span>Stream</span></button><div className="bb8-controls-note"><span className="bb8-status-dot"/> {lullaby ? 'Lullaby playing' : 'All cozy here'}</div></div>
+          <label className="bb8-volume">Nursery volume <input type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><span>{volume}%</span></label></div>
           <a className="bb8-sound-workshop-link" href={`${resident === 'bb9e' ? '/bb9' : '/bb8'}?sound-workshop=1`}>✦ Make your own droid sounds</a>
         </section>
         <aside className="bb8-sidebar">

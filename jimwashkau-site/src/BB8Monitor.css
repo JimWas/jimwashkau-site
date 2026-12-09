@@ -267,6 +267,24 @@
   .bb8-controls{flex-wrap:wrap;row-gap:0}
   .bb8-controls button{padding:8px 8px}
 }
+.bb8-controls-drawer{background:#fffefa;border:1px solid var(--bb8-line);border-top:0;border-radius:0 0 16px 16px}
+.bb8-controls-drawer .bb8-controls{border:0;border-radius:0;background:transparent}
+.bb8-controls-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border:0;background:transparent;color:#4d6156;font-size:12px}
+.bb8-controls-toggle svg{transition:transform .2s}
+.bb8-controls-drawer.is-open .bb8-controls-toggle svg{transform:rotate(180deg)}
+.bb8-controls-drawer:not(.is-open) .bb8-controls,
+.bb8-controls-drawer:not(.is-open) .bb8-volume{display:none}
+.bb8-controls-drawer .bb8-volume{margin:0 14px 12px}
+.bb8-page.is-dark .bb8-controls-drawer{background:var(--bb8-panel);color:#dce5dc}
+.bb8-page.is-dark .bb8-controls-toggle{color:#dce5dc}
+@media(max-width:640px){
+  .bb8-controls-drawer .bb8-controls{display:grid;grid-template-columns:1fr 1fr;justify-content:stretch;gap:4px;padding:0 8px 8px}
+  .bb8-controls-drawer .bb8-controls button{justify-content:flex-start;width:100%}
+  .bb8-controls-drawer .bb8-controls button:last-of-type{grid-column:1 / -1}
+  .bb8-controls-drawer .bb8-controls-note{grid-column:1 / -1}
+  .bb8-controls-drawer .bb8-volume{width:auto;max-width:none}
+  .bb8-controls-drawer .bb8-volume input{flex:1;width:auto;max-width:none}
+}
 
 /* Stream side panel: /bbb or /bb8?panel=1 fills the column and crops onto the droid. */
 .bb8-page.is-panel{height:100vh;height:100dvh;min-height:0;overflow:hidden;background:#363f43}
