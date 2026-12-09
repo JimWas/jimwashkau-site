@@ -284,10 +284,14 @@ export default function BB8Monitor() {
     setPanel(enabled);
     if (!enabled) requestAnimationFrame(() => window.scrollTo(0, streamScroll.current));
   }
-  useEffect(() => { try { localStorage.setItem('little-droid-resident', resident); } catch { /* Both nurseries still work without storage. */ } }, [resident]);
   function selectResident(next: DroidId) {
-    const url = new URL(window.location.href); url.pathname = next === 'bb9e' ? '/bb9' : '/bb8'; url.searchParams.delete('droid'); url.searchParams.delete('preview');
-    window.history.replaceState(null, '', url); setResident(next);
+    setResident(next);
+    if (next !== 'bb8') return;
+    const url = new URL(window.location.href);
+    url.pathname = '/bb8';
+    url.searchParams.delete('droid');
+    url.searchParams.delete('preview');
+    window.history.replaceState(null, '', url);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }
   if (new URLSearchParams(window.location.search).has('sound-workshop')) return <Suspense fallback={<p>Opening your little sound workshop…</p>}><SoundWorkshop resident={resident}/></Suspense>;
