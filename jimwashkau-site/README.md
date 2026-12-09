@@ -90,6 +90,7 @@ The app uses a lightweight client side route switch in `src/App.tsx`.
 - `/space-drinks`: Space Drinks
 - `/iphone-jailbreak-wizard`: iPhone Jailbreak Wizard
 - `/jw-ios-mcp`: JW iOS MCP research
+- `/writing`: Questions and writing samples
 - `/whats-new`: What's New
 - `/support`: Support
 - `/privacy`: Privacy

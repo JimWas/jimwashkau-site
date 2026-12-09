@@ -36,6 +36,7 @@ function Index() {
         <p className="mb-5 text-xs font-black uppercase tracking-[0.3em] text-brand">Jim Washkau Blog</p>
         <h1 className="text-5xl font-black leading-[0.9] tracking-[-0.06em] md:text-8xl">TRAVEL NOTES.<br /><span className="text-brand">USEFUL DETOURS.</span></h1>
         <p className="mt-8 max-w-2xl text-lg leading-relaxed text-zinc-400">Travel tips, small discoveries, and practical notes from the road.</p>
+        <p className="mt-6 text-sm leading-relaxed text-zinc-500">For questions Jim has been asked, and the writing that answered them, visit <a href="/writing" className="font-bold text-brand hover:text-white">Questions &amp; writing</a>.</p>
       </header>
 
       <section className="mt-16 max-w-4xl border-t border-white/10 pt-8">
