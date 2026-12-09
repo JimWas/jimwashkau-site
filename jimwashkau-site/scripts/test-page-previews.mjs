@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import sharp from 'sharp';
+import contacts from '../src/data/contacts.json' with { type: 'json' };
 import {findPage,renderPreviewHtml,siteOrigin} from './page-previews.mjs';
 const pages = JSON.parse(fs.readFileSync(new URL('../src/data/pageMetadata.json',import.meta.url),'utf8'));
 const config=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
@@ -45,4 +46,11 @@ test('metadata rendering escapes text and replaces old tags instead of duplicati
 test('each page has a distinct title and image',()=>{
  assert.equal(new Set(pages.map(p=>p.title)).size,pages.length);
  assert.equal(new Set(pages.map(p=>p.image)).size,pages.length);
+});
+test('contacts page stays out of the crawler HTML',()=>{
+ const html=fs.readFileSync(new URL('../dist/contacts/index.html',import.meta.url),'utf8');
+ const sample=contacts.contacts.find(contact=>contact.phones?.[0]?.normalized)?.phones[0].normalized;
+ assert.equal(content(html,'robots'),'noindex, nofollow');
+ assert.equal(html.includes(sample),false);
+ assert.equal(html.includes(contacts.contacts[0].name),false);
 });

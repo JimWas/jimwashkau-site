@@ -97,6 +97,7 @@ The app uses a lightweight client side route switch in `src/App.tsx`.
 - `/sounds-of-earth/privacy`: Sounds of Earth privacy policy
 - `/sounds-of-earth/support`: Sounds of Earth support center
 - `/terms`: Terms
+- `/contacts`: Personal address book for emergency reference. Unlisted direct URL, not linked from the homepage.
 
 ## Environment Variables
 

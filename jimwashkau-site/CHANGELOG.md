@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-09
+
+### Added
+
+- Added `/contacts`, an unlisted emergency address book with search and tap-to-call. It is not linked from the homepage and asks search engines not to index it.
+
 ## 2026-10-16
 
 ### Changed

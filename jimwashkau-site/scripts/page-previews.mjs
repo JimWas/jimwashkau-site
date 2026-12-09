@@ -18,10 +18,12 @@ export function renderPreviewHtml(html, page) {
     ['property', 'og:image', image], ['property', 'og:image:secure_url', image],
     ['property', 'og:image:type', 'image/png'], ['property', 'og:image:width', '1200'], ['property', 'og:image:height', '630'],
     ['property', 'og:image:alt', alt], ['name', 'twitter:card', 'summary_large_image'], ['name', 'twitter:site', '@JimWashkau'],
-    ['name', 'twitter:title', page.title], ['name', 'twitter:description', page.description], ['name', 'twitter:image', image], ['name', 'twitter:image:alt', alt],
+    ['name', 'twitter:title', page.title], ['name', 'twitter:description', page.description],     ['name', 'twitter:image', image], ['name', 'twitter:image:alt', alt],
   ];
+  if (page.robots) tags.push(['name', 'robots', page.robots]);
   const clean = html.replace(/<title>[\s\S]*?<\/title>\s*/gi, '')
     .replace(/<link\b[^>]*rel="canonical"[^>]*>\s*/gi, '')
+    .replace(/<meta\b[^>]*name="robots"[^>]*>\s*/gi, '')
     .replace(/<meta\b[^>]*(?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '');
   const head = `<title>${escapeHtml(page.title)}</title>\n<link rel="canonical" href="${escapeHtml(url)}" />\n` + tags.map(([attribute,key,value]) => `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`).join('\n');
   return clean.replace('</head>', `${head}\n</head>`);

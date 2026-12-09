@@ -273,6 +273,14 @@
       "destination": "/terms/index.html"
     },
     {
+      "source": "/contacts",
+      "destination": "/contacts/index.html"
+    },
+    {
+      "source": "/contacts/",
+      "destination": "/contacts/index.html"
+    },
+    {
       "source": "/bills",
       "destination": "/bills/index.html"
     },

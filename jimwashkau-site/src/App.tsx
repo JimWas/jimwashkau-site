@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useState, useEffect, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { X, Calendar, ChevronRight, Camera, Shield, Cpu, Smartphone, Heart, ExternalLink, ArrowRight, Check, HeartPulse, Vibrate, Video, Rocket, Languages, Mic2, Volume2, WifiOff, FileText, PenLine, ScanLine, LockKeyhole, Compass, Gauge, MapPin } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
@@ -6,6 +6,7 @@ import Support from './Support';
 import Privacy from './Privacy';
 import Terms from './Terms';
 import Bills from './Bills';
+const Contacts = lazy(() => import('./Contacts'));
 import MarsRelay from './MarsRelay';
 import LoveSignal from './LoveSignal';
 import SpaceDrinks from './SpaceDrinks';
@@ -260,6 +261,14 @@ function App() {
 
   if (currentPath === '/bills') {
     return <Bills />;
+  }
+
+  if (currentPath === '/contacts') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-black" />}>
+        <Contacts />
+      </Suspense>
+    );
   }
 
   if (currentPath === '/mars-relay') {

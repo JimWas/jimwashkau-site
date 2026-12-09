@@ -256,6 +256,16 @@
     "image": "/social/terms-e2cdaa89c4d8.png"
   },
   {
+    "path": "/contacts",
+    "title": "Contacts | JimWashkau.com",
+    "description": "Jim Washkau’s personal address book for emergency reference. Unlisted direct URL.",
+    "headline": "CALL SOMEONE FAST.",
+    "label": "Emergency contacts",
+    "mark": "SOS",
+    "robots": "noindex, nofollow",
+    "image": "/social/contacts-013159eafb08.png"
+  },
+  {
     "path": "/bills",
     "title": "Bills | JimWashkau.com",
     "description": "Personal bills and credit card balance screenshots for Jim Washkau. Unlisted direct URL.",
