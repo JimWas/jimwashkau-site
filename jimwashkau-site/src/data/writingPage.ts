@@ -21,7 +21,7 @@ const origin = 'https://www.jimwashkau.com';
 const pageUrl = `${origin}/writing`;
 
 export function linkify(text: string, links: readonly WritingLink[]) {
-  const sorted = [...links].sort((a, b) => b.text.length - a.text.length);
+  const sorted = links.filter((link) => link.text.length > 0).sort((a, b) => b.text.length - a.text.length);
   const parts: { text: string; href?: string }[] = [];
   let rest = text;
 
@@ -31,7 +31,7 @@ export function linkify(text: string, links: readonly WritingLink[]) {
       const index = rest.indexOf(link.text);
       if (index !== -1 && (nearest === null || index < nearest.index)) nearest = { index, link };
     }
-    if (!nearest) {
+    if (!nearest || nearest.link.text.length === 0) {
       parts.push({ text: rest });
       break;
     }

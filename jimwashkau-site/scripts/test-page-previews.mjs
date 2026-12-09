@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import sharp from 'sharp';
 import writing from '../src/data/writing.json' with { type: 'json' };
+import { linkify, renderWritingPage } from '../src/data/writingPage.ts';
 import {findPage,renderPreviewHtml,siteOrigin,escapeHtml} from './page-previews.mjs';
 const pages = JSON.parse(fs.readFileSync(new URL('../src/data/pageMetadata.json',import.meta.url),'utf8'));
 const config=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
@@ -65,4 +66,34 @@ test('writing page includes the essays, FAQ schema, and sitemap entry',()=>{
  assert.equal(sitemap.includes('/bills'), false);
  const robots = fs.readFileSync(new URL('../dist/robots.txt', import.meta.url), 'utf8');
  assert.match(robots, /Sitemap: https:\/\/www\.jimwashkau.com\/sitemap.xml/);
+});
+test('writing renderer escapes HTML and ignores empty link text', { timeout: 2000 }, () => {
+ const html = renderWritingPage({
+  kicker: 'A & B',
+  headline: 'ignored',
+  author: 'Jim <Washkau>',
+  description: 'd',
+  intro: 'Use <script> & "quotes"',
+  entries: [{
+   id: 'q&a',
+   topic: 'A < B',
+   question: 'What about <tags> & "quotes"?',
+   paragraphs: ['See SalesBenchmarkIndex.com and <b>bold</b>.'],
+  }],
+  links: [
+   { text: '', href: 'https://evil.example' },
+   { text: 'SalesBenchmarkIndex.com', href: 'https://salesbenchmarkindex.com?q=a&b=1' },
+  ],
+ });
+ assert.ok(html.includes('A &amp; B'));
+ assert.ok(html.includes('Jim &lt;Washkau&gt;'));
+ assert.ok(html.includes('Use &lt;script&gt; &amp; &quot;quotes&quot;'));
+ assert.ok(html.includes('id="q&amp;a"'));
+ assert.ok(html.includes('A &lt; B'));
+ assert.ok(html.includes('What about &lt;tags&gt; &amp; &quot;quotes&quot;?'));
+ assert.ok(html.includes('&lt;b&gt;bold&lt;/b&gt;'));
+ assert.ok(html.includes('href="https://salesbenchmarkindex.com?q=a&amp;b=1"'));
+ assert.equal(html.includes('<script>'), false);
+ assert.equal(html.includes('https://evil.example'), false);
+ assert.deepEqual(linkify('Keep SalesBenchmarkIndex.com', [{ text: '', href: 'https://evil.example' }]), [{ text: 'Keep SalesBenchmarkIndex.com' }]);
 });
