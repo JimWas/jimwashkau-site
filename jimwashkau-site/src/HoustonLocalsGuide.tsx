@@ -189,6 +189,13 @@ function GuideSectionBlock({ section }: { section: GuideSection }) {
         {section.paragraphs.map((paragraph) => (
           <p key={paragraph.slice(0, 64)}>{paragraph}</p>
         ))}
+        {section.bullets && section.bullets.length > 0 && (
+          <ul className="list-disc space-y-2 pl-6 marker:text-brand">
+            {section.bullets.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
         {section.table && (
           <div className="overflow-x-auto border border-white/10">
             <table className="min-w-[720px] w-full border-collapse text-left text-sm">

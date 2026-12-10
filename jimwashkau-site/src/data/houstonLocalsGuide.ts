@@ -222,17 +222,17 @@ export const houstonGuideSections: readonly GuideSection[] = [
         cost: 'Published cost: $4–$20 total for two',
         steps: [
           '2:30 p.m. Browse Sawyer Yards Second Saturday Open Studios (free entry and free limited parking, noon–5 p.m.), or spend an hour at Brazos Bookstore and Murder By The Book on Bissonnet ($0).',
-          '4:15 p.m. Stroll McGovern Centennial Gardens before the 5 p.m. winter close using free 3-hour Lot C parking ($0), or unwind at The Path of Tea (open until 8 p.m. Saturdays; tea prices are not listed online).',
+          '4:15 p.m. Stroll McGovern Centennial Gardens before the 5 p.m. winter close using free 3-hour Lot C parking ($0).',
           '6:00 p.m. or 9:00 p.m. Catch Blast-Off Matinee (6 p.m.) or Cheap Date Improv (9 p.m.) at Station Theater—bring your own canned sparkling waters or hot cider ($0 drink minimum) and pay $4 minimum to $20 suggested total for two Pay-What-You-Want tickets.',
         ],
       },
       {
         title: 'The Jan/Feb Twilight Recital & Asiatown Boba Night',
-        cost: 'Published cost: $12.50–$24 total for two',
+        cost: 'Published cost: $15–$24 total for two',
         steps: [
-          '4:30 p.m. Park free at a METRO Park & Ride or ride the METRORail Red Line to Hermann Park/Rice U ($1.25 each way × 2 people = $2.50 one-way, or $6 for two $3 Day Passes).',
+          '4:30 p.m. Park free at a METRO Park & Ride or ride the METRORail Red Line to Hermann Park/Rice U ($1.25 each way × 2 people × round trip = $5, or $6 for two $3 Day Passes).',
           '5:15 p.m. Take a bench inside James Turrell’s Twilight Epiphany Skyspace for the free 40-minute sunset light sequence ($0).',
-          '6:30 p.m. Walk across campus to Alice Pratt Brown Hall for a free evening Shepherd School of Music student or chamber recital ($0), or head west to Bellaire Boulevard for two drinks at Kung Fu Tea ($5–$9 per person = $10–$18 total; open until 11 p.m. Sun–Thu and midnight Fri–Sat).',
+          '6:30 p.m. Walk across campus to Alice Pratt Brown Hall for a free evening Shepherd School of Music student or chamber recital ($0), or head west to Bellaire Boulevard for two drinks at Kung Fu Tea ($5–$9 per person = $10–$18 total; open until 11 p.m. Sun–Thu and midnight Fri–Sat). Round-trip rail plus boba lands about $15–$23 for two; Day Passes plus boba about $16–$24.',
         ],
       },
     ],
