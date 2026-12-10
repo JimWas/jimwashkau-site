@@ -65,10 +65,13 @@ test('writing page includes the essays, FAQ schema, and sitemap entry',()=>{
  assert.deepEqual(faq.mainEntity.map(item => item.acceptedAnswer.text), writing.entries.map(entry => entry.paragraphs.join('\n\n')));
  const sitemap = fs.readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
  assert.match(sitemap, /<loc>https:\/\/www\.jimwashkau.com\/writing<\/loc>/);
- assert.equal(sitemap.includes('/bills'), false);
- assert.equal(sitemap.includes('/contacts'), false);
+ for (const page of pages) {
+  const loc = page.path === '/' ? `${siteOrigin}/` : `${siteOrigin}${page.path}`;
+  assert.match(sitemap, new RegExp(`<loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>`), page.path);
+ }
  const robots = fs.readFileSync(new URL('../dist/robots.txt', import.meta.url), 'utf8');
  assert.match(robots, /Sitemap: https:\/\/www\.jimwashkau.com\/sitemap.xml/);
+ assert.equal(/disallow:\s*\/\s*$/im.test(robots), false);
 });
 test('writing renderer escapes HTML and ignores empty link text', { timeout: 2000 }, () => {
  const html = renderWritingPage({
@@ -100,10 +103,17 @@ test('writing renderer escapes HTML and ignores empty link text', { timeout: 200
  assert.equal(html.includes('https://evil.example'), false);
  assert.deepEqual(linkify('Keep SalesBenchmarkIndex.com', [{ text: '', href: 'https://evil.example' }]), [{ text: 'Keep SalesBenchmarkIndex.com' }]);
 });
+test('every page is indexable',()=>{
+ for (const page of pages) {
+  assert.equal(page.robots, undefined, page.path);
+  const html = fs.readFileSync(new URL(`../dist${page.path==='/'?'':page.path}/index.html`, import.meta.url), 'utf8');
+  assert.equal(html.includes('noindex'), false, page.path);
+ }
+});
 test('contacts page stays out of the crawler HTML',()=>{
  const html=fs.readFileSync(new URL('../dist/contacts/index.html',import.meta.url),'utf8');
  const published=html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\/assets\/[^"']+/g,'').replace(/https?:\/\/[^"'\s>]+/g,'');
- assert.equal(content(html,'robots'),'noindex, nofollow');
+ assert.equal(content(html,'robots'), undefined);
  for (const contact of contacts.contacts) {
   if (contact.name) assert.equal(published.includes(contact.name), false, contact.name);
   for (const phone of contact.phones ?? []) {

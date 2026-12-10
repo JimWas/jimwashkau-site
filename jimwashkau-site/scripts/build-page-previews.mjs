@@ -19,7 +19,6 @@ for(const page of pages) {
   await fs.writeFile(new URL('index.html',directory),renderPreviewHtml(template,withCrawlableWriting(page)));
 }
 const urls = pages
-  .filter(page => page.path !== '/bills' && !String(page.robots || '').includes('noindex'))
   .map(page => `  <url><loc>${siteOrigin}${page.path === '/' ? '/' : page.path}</loc></url>`)
   .join('\n');
 await fs.writeFile(new URL('sitemap.xml', output), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);

@@ -267,11 +267,10 @@
   {
     "path": "/contacts",
     "title": "Contacts | JimWashkau.com",
-    "description": "Personal address book for emergency reference. Unlisted direct URL.",
+    "description": "Personal address book for emergency reference.",
     "headline": "CALL SOMEONE FAST.",
     "label": "Emergency contacts",
     "mark": "SOS",
-    "robots": "noindex, nofollow",
     "image": "/social/contacts-013159eafb08.png"
   },
   {

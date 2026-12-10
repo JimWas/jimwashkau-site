@@ -8,13 +8,17 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 - Added `/timesaver`, a short link to the TimeSaver WoW Forever Gold page.
 
+### Changed
+
+- Removed the contacts `noindex` tag and listed every page, including `/contacts` and `/bills`, in the sitemap.
+
 ## 2026-12-09
 
 ### Added
 
 - Added `/writing`, a page of questions Jim has been asked and the writing samples he wrote while at Swets.
 - Added FAQ structured data, a public sitemap, and links from the navigation, footer, blog, and What's New.
-- Added `/contacts`, an unlisted emergency address book with search and tap-to-call. It is not linked from the homepage and asks search engines not to index it.
+- Added `/contacts`, an emergency address book with search and tap-to-call.
 
 ## 2026-10-16
 
