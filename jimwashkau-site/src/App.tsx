@@ -236,6 +236,11 @@ function App() {
     return null;
   }
 
+  if (currentPath === '/timesaver') {
+    window.location.replace('https://timesaver.gg/products/wow-forever-gold?utm_source=illphated&utm_medium=creator&utm_campaign=carry10');
+    return null;
+  }
+
   if (currentPath === '/support') {
     return <Support />;
   }

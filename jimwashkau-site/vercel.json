@@ -9,6 +9,16 @@
       "source": "/ipvanish",
       "destination": "https://affiliate.ipvanish.com/SHBp",
       "permanent": false
+    },
+    {
+      "source": "/timesaver",
+      "destination": "https://timesaver.gg/products/wow-forever-gold?utm_source=illphated&utm_medium=creator&utm_campaign=carry10",
+      "permanent": false
+    },
+    {
+      "source": "/timesaver/",
+      "destination": "https://timesaver.gg/products/wow-forever-gold?utm_source=illphated&utm_medium=creator&utm_campaign=carry10",
+      "permanent": false
     }
   ],
   "rewrites": [

@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-10
+
+### Added
+
+- Added `/timesaver`, a short link to the TimeSaver WoW Forever Gold page.
+
 ## 2026-12-09
 
 ### Added

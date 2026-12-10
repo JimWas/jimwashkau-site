@@ -36,7 +36,7 @@ for(const page of pages) {
 test('all explicit React routes have preview definitions',()=>{
  const source=fs.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
  for(const [,route] of source.matchAll(/currentPath === '([^']+)'/g)) {
-   if(['/IPVanish','/ipvanish'].includes(route)) continue;
+   if(['/IPVanish','/ipvanish','/timesaver'].includes(route)) continue;
    assert.ok(pages.some(page=>[page.path,...page.aliases||[]].includes(route.replace(/\/+$/,'')||'/')),`Missing ${route}`);
  }
 });
@@ -111,6 +111,16 @@ test('contacts page stays out of the crawler HTML',()=>{
    if (phone.normalized) assert.equal(published.includes(phone.normalized), false, phone.normalized);
   }
  }
+});
+test('timesaver shortlink keeps the campaign URL',()=>{
+ const destination='https://timesaver.gg/products/wow-forever-gold?utm_source=illphated&utm_medium=creator&utm_campaign=carry10';
+ for (const source of ['/timesaver','/timesaver/']) {
+  const rule=config.redirects.find(entry=>entry.source===source);
+  assert.equal(rule?.destination,destination);
+  assert.equal(rule?.permanent,false);
+ }
+ const app=fs.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+ assert.ok(app.includes(`window.location.replace('${destination}')`));
 });
 test('service-code contacts keep star and pound digits',()=>{
  assert.equal(telHref({number:'*777#',normalized:null}),'tel:*777#');
