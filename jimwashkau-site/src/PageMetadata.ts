@@ -39,6 +39,17 @@ export function applyPageMetadata(path: string) {
     tag.content = content;
     if (!tag.isConnected) document.head.appendChild(tag);
   }
+  const robots = 'robots' in page && typeof page.robots === 'string' ? page.robots : '';
+  const robotsTags = [...document.head.querySelectorAll<HTMLMetaElement>('meta[name="robots"]')];
+  if (robots) {
+    const tag = robotsTags.shift() || document.createElement('meta');
+    robotsTags.forEach(duplicate => duplicate.remove());
+    tag.name = 'robots';
+    tag.content = robots;
+    if (!tag.isConnected) document.head.appendChild(tag);
+  } else {
+    robotsTags.forEach(duplicate => duplicate.remove());
+  }
   const links = [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]')];
   const canonical = links.shift() || document.createElement('link');
   links.forEach(duplicate => duplicate.remove());

@@ -8,6 +8,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 - Added `/writing`, a page of questions Jim has been asked and the writing samples he wrote while at Swets.
 - Added FAQ structured data, a public sitemap, and links from the navigation, footer, blog, and What's New.
+- Added `/contacts`, an unlisted emergency address book with search and tap-to-call. It is not linked from the homepage and asks search engines not to index it.
 
 ## 2026-10-16
 

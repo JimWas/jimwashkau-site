@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import sharp from 'sharp';
 import writing from '../src/data/writing.json' with { type: 'json' };
+import contacts from '../src/data/contacts.json' with { type: 'json' };
 import { linkify, renderWritingPage } from '../src/data/writingPage.ts';
+import { telHref } from '../src/contactDial.ts';
 import {findPage,renderPreviewHtml,siteOrigin,escapeHtml} from './page-previews.mjs';
 const pages = JSON.parse(fs.readFileSync(new URL('../src/data/pageMetadata.json',import.meta.url),'utf8'));
 const config=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
@@ -64,6 +66,7 @@ test('writing page includes the essays, FAQ schema, and sitemap entry',()=>{
  const sitemap = fs.readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
  assert.match(sitemap, /<loc>https:\/\/www\.jimwashkau.com\/writing<\/loc>/);
  assert.equal(sitemap.includes('/bills'), false);
+ assert.equal(sitemap.includes('/contacts'), false);
  const robots = fs.readFileSync(new URL('../dist/robots.txt', import.meta.url), 'utf8');
  assert.match(robots, /Sitemap: https:\/\/www\.jimwashkau.com\/sitemap.xml/);
 });
@@ -96,4 +99,22 @@ test('writing renderer escapes HTML and ignores empty link text', { timeout: 200
  assert.equal(html.includes('<script>'), false);
  assert.equal(html.includes('https://evil.example'), false);
  assert.deepEqual(linkify('Keep SalesBenchmarkIndex.com', [{ text: '', href: 'https://evil.example' }]), [{ text: 'Keep SalesBenchmarkIndex.com' }]);
+});
+test('contacts page stays out of the crawler HTML',()=>{
+ const html=fs.readFileSync(new URL('../dist/contacts/index.html',import.meta.url),'utf8');
+ const published=html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/\/assets\/[^"']+/g,'').replace(/https?:\/\/[^"'\s>]+/g,'');
+ assert.equal(content(html,'robots'),'noindex, nofollow');
+ for (const contact of contacts.contacts) {
+  if (contact.name) assert.equal(published.includes(contact.name), false, contact.name);
+  for (const phone of contact.phones ?? []) {
+   if (phone.number) assert.equal(published.includes(phone.number), false, phone.number);
+   if (phone.normalized) assert.equal(published.includes(phone.normalized), false, phone.normalized);
+  }
+ }
+});
+test('service-code contacts keep star and pound digits',()=>{
+ assert.equal(telHref({number:'*777#',normalized:null}),'tel:*777#');
+ assert.equal(telHref({number:'*22899',normalized:null}),'tel:*22899');
+ assert.equal(telHref({number:'*73',normalized:null}),'tel:*73');
+ assert.equal(telHref({number:'(214) 674-8613',normalized:'+12146748613'}),'tel:+12146748613');
 });

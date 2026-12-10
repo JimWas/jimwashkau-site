@@ -6,6 +6,7 @@ import Support from './Support';
 import Privacy from './Privacy';
 import Terms from './Terms';
 import Bills from './Bills';
+import ContactsRoute from './ContactsRoute';
 import MarsRelay from './MarsRelay';
 import LoveSignal from './LoveSignal';
 import SpaceDrinks from './SpaceDrinks';
@@ -261,6 +262,10 @@ function App() {
 
   if (currentPath === '/bills') {
     return <Bills />;
+  }
+
+  if (currentPath === '/contacts') {
+    return <ContactsRoute />;
   }
 
   if (currentPath === '/mars-relay') {
