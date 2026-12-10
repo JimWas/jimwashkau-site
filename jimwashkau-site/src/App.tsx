@@ -25,6 +25,7 @@ import SoundsOfEarth from './SoundsOfEarth';
 import WoWPolitics from './WoWPolitics';
 import Blog from './Blog';
 import Writing from './Writing';
+import HoustonLocalsGuide from './HoustonLocalsGuide';
 import Radio from './Radio';
 import BB8Monitor from './BB8Monitor';
 import BB9EPreview from './BB9EPreview';
@@ -335,6 +336,15 @@ function App() {
 
   if (currentPath === '/blog' || currentPath === '/blog/' || currentPath === '/blog/cambodia-free-beer') {
     return <Blog />;
+  }
+
+  if (
+    currentPath === '/houston-locals-guide' ||
+    currentPath === '/houston-locals-guide/' ||
+    currentPath === '/guides/houston-winter-dates' ||
+    currentPath === '/guides/houston-winter-dates/'
+  ) {
+    return <HoustonLocalsGuide />;
   }
 
   if (currentPath === '/writing') {
