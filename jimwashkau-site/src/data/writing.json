@@ -1,0 +1,44 @@
+{
+  "kicker": "Writing samples",
+  "headline": "Questions I have been asked",
+  "author": "Jim Washkau",
+  "description": "Jim Washkau’s answers to questions he has been asked: building an online community at Swets, championing a government email campaign, and staying current on sales and design.",
+  "intro": "These are questions I have been asked, and the writing samples I sent back. They come from my time at Swets, where I was the Government Administrator. My work covered marketing to government customers, social media, and much of the graphic design.",
+  "entries": [
+    {
+      "id": "online-community",
+      "topic": "Online community",
+      "question": "Describe any experience you have in creating or engaging “community” online. Give an example of a community in which you were responsible for making a significant difference.",
+      "paragraphs": [
+        "When I first started at Swets, one of my first objectives was to engage potential and current customers in a more personal way through social media. By creating an engaging profile template, custom graphics, posting relevant content, and following relevant users, I was able to build a strong following in less than a year. Our social media profiles are especially important during our trade shows and conferences, when we encourage customers to visit our booth.",
+        "Since then, we work as a team to gather content and provide our customers an incentive to visit us socially online. By constantly posting unique content and encouraging interaction, we are able to relay advice, events, and promotions simultaneously."
+      ]
+    },
+    {
+      "id": "stakeholders",
+      "topic": "Stakeholders",
+      "question": "Please describe a situation in which you had to champion a project or engagement across multiple internal stakeholders. What were some of the challenges you faced, and how did you get everyone on board? What was the outcome?",
+      "paragraphs": [
+        "Also being the Government Administrator at Swets, I was given the responsibility for all marketing efforts to our government customers. During the summer, I started an e-mail campaign encouraging leads to spend their “Use it or Lose it” money. By setting up an automated marketing campaign, I was able to send out frequent communications throughout the season and helped increase sales and awareness of our GSA (Government Services Administration) titles, which can easily be purchased via credit card."
+      ]
+    },
+    {
+      "id": "industry-trends",
+      "topic": "Industry trends",
+      "question": "What resources do you use to stay on top of online industry trends? Of which groups or associations are you a member?",
+      "paragraphs": [
+        "Being in close communication with the sales team, I was recommended by our President to subscribe to SalesBenchmarkIndex.com, where I can stay on top of current sales techniques. At times, these techniques and methods allow us to incorporate new marketing techniques. Since I do a lot of the graphic design at Swets, I also frequently visit design websites such as spyrestudios.com to keep new collateral looking fresh."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "text": "SalesBenchmarkIndex.com",
+      "href": "https://salesbenchmarkindex.com"
+    },
+    {
+      "text": "spyrestudios.com",
+      "href": "https://spyrestudios.com"
+    }
+  ]
+}

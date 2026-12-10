@@ -2,6 +2,13 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-09
+
+### Added
+
+- Added `/writing`, a page of questions Jim has been asked and the writing samples he wrote while at Swets.
+- Added FAQ structured data, a public sitemap, and links from the navigation, footer, blog, and What's New.
+
 ## 2026-10-16
 
 ### Changed

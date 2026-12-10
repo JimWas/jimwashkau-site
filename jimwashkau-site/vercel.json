@@ -233,6 +233,14 @@
       "destination": "/whats-new/index.html"
     },
     {
+      "source": "/writing",
+      "destination": "/writing/index.html"
+    },
+    {
+      "source": "/writing/",
+      "destination": "/writing/index.html"
+    },
+    {
       "source": "/blog",
       "destination": "/blog/index.html"
     },

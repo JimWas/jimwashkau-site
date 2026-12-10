@@ -24,5 +24,19 @@ export function renderPreviewHtml(html, page) {
     .replace(/<link\b[^>]*rel="canonical"[^>]*>\s*/gi, '')
     .replace(/<meta\b[^>]*(?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '');
   const head = `<title>${escapeHtml(page.title)}</title>\n<link rel="canonical" href="${escapeHtml(url)}" />\n` + tags.map(([attribute,key,value]) => `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`).join('\n');
-  return clean.replace('</head>', `${head}\n</head>`);
+  const headHtml = extrasHead(page);
+  let next = clean.replace('</head>', `${head}${headHtml ? `\n${headHtml}` : ''}\n</head>`);
+  const rootHtml = extrasRoot(page);
+  if (rootHtml) {
+    const token = '<div id="root"></div>';
+    if (!next.includes(token)) throw new Error(`Preview root placeholder missing for ${page.path}`);
+    next = next.replace(token, `<div id="root">${rootHtml}</div>`);
+  }
+  return next;
+}
+function extrasHead(page) {
+  return page.headHtml || '';
+}
+function extrasRoot(page) {
+  return page.rootHtml || '';
 }

@@ -23,6 +23,7 @@ import SoundsOfEarthSupport from './SoundsOfEarthSupport';
 import SoundsOfEarth from './SoundsOfEarth';
 import WoWPolitics from './WoWPolitics';
 import Blog from './Blog';
+import Writing from './Writing';
 import Radio from './Radio';
 import BB8Monitor from './BB8Monitor';
 import BB9EPreview from './BB9EPreview';
@@ -326,6 +327,10 @@ function App() {
     return <Blog />;
   }
 
+  if (currentPath === '/writing') {
+    return <Writing />;
+  }
+
   const mapBounds = liveLocation
     ? [
         liveLocation.longitude - 0.03,
@@ -415,6 +420,18 @@ function App() {
               className="hover:text-brand transition-colors"
             >
               BLOG
+            </a>
+            <a
+              href="/writing"
+              onClick={(e) => {
+                e.preventDefault();
+                window.history.pushState({}, '', '/writing');
+                window.dispatchEvent(new PopStateEvent('popstate'));
+                window.scrollTo(0, 0);
+              }}
+              className="hover:text-brand transition-colors"
+            >
+              WRITING
             </a>
             <a href="#log" className="hover:text-brand transition-colors">MISSION LOG</a>
             <a 
@@ -1466,6 +1483,7 @@ function App() {
             >
               SOFTWARE
             </a>
+            <a href="/writing" className="hover:text-brand transition-colors">WRITING</a>
             <a href="/support" className="hover:text-brand transition-colors">SUPPORT</a>
             <a href="/privacy" className="hover:text-brand transition-colors">PRIVACY</a>
             <a href="https://www.linkedin.com/in/jimwashkau/" target="_blank" rel="noopener noreferrer" className="hover:text-brand transition-colors">LINKEDIN</a>

@@ -9,6 +9,17 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-09',
+    title: 'Questions and writing samples',
+    category: 'Writing',
+    summary: 'A new page of questions Jim has been asked, answered in his own words from his time at Swets.',
+    href: '/writing',
+    items: [
+      'Published answers on building an online community, a government email campaign, and staying current on sales and design.',
+      'Linked the page from the site navigation, footer, and this changelog.',
+    ],
+  },
+  {
     date: '2026-10-16',
     title: 'Neon Rain joins the radio',
     category: 'Music',

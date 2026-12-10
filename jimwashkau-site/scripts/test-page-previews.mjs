@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import sharp from 'sharp';
-import {findPage,renderPreviewHtml,siteOrigin} from './page-previews.mjs';
+import writing from '../src/data/writing.json' with { type: 'json' };
+import { linkify, renderWritingPage } from '../src/data/writingPage.ts';
+import {findPage,renderPreviewHtml,siteOrigin,escapeHtml} from './page-previews.mjs';
 const pages = JSON.parse(fs.readFileSync(new URL('../src/data/pageMetadata.json',import.meta.url),'utf8'));
 const config=JSON.parse(fs.readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
 const template=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
@@ -45,4 +47,53 @@ test('metadata rendering escapes text and replaces old tags instead of duplicati
 test('each page has a distinct title and image',()=>{
  assert.equal(new Set(pages.map(p=>p.title)).size,pages.length);
  assert.equal(new Set(pages.map(p=>p.image)).size,pages.length);
+});
+test('writing page includes the essays, FAQ schema, and sitemap entry',()=>{
+ const page = pages.find(entry => entry.path === '/writing');
+ assert.equal(page.description, writing.description);
+ const html = fs.readFileSync(new URL('../dist/writing/index.html', import.meta.url), 'utf8');
+ for (const entry of writing.entries) {
+  assert.ok(html.includes(escapeHtml(entry.question)), entry.id);
+  for (const paragraph of entry.paragraphs) assert.ok(html.includes(escapeHtml(paragraph)), paragraph.slice(0, 48));
+ }
+ const raw = html.match(/<script type="application\/ld\+json" id="writing-jsonld">([\s\S]*?)<\/script>/);
+ assert.ok(raw);
+ const faq = JSON.parse(raw[1])['@graph'].find(node => node['@type'] === 'FAQPage');
+ assert.deepEqual(faq.mainEntity.map(item => item.name), writing.entries.map(entry => entry.question));
+ assert.deepEqual(faq.mainEntity.map(item => item.acceptedAnswer.text), writing.entries.map(entry => entry.paragraphs.join('\n\n')));
+ const sitemap = fs.readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
+ assert.match(sitemap, /<loc>https:\/\/www\.jimwashkau.com\/writing<\/loc>/);
+ assert.equal(sitemap.includes('/bills'), false);
+ const robots = fs.readFileSync(new URL('../dist/robots.txt', import.meta.url), 'utf8');
+ assert.match(robots, /Sitemap: https:\/\/www\.jimwashkau.com\/sitemap.xml/);
+});
+test('writing renderer escapes HTML and ignores empty link text', { timeout: 2000 }, () => {
+ const html = renderWritingPage({
+  kicker: 'A & B',
+  headline: 'ignored',
+  author: 'Jim <Washkau>',
+  description: 'd',
+  intro: 'Use <script> & "quotes"',
+  entries: [{
+   id: 'q&a',
+   topic: 'A < B',
+   question: 'What about <tags> & "quotes"?',
+   paragraphs: ['See SalesBenchmarkIndex.com and <b>bold</b>.'],
+  }],
+  links: [
+   { text: '', href: 'https://evil.example' },
+   { text: 'SalesBenchmarkIndex.com', href: 'https://salesbenchmarkindex.com?q=a&b=1' },
+  ],
+ });
+ assert.ok(html.includes('A &amp; B'));
+ assert.ok(html.includes('Jim &lt;Washkau&gt;'));
+ assert.ok(html.includes('Use &lt;script&gt; &amp; &quot;quotes&quot;'));
+ assert.ok(html.includes('id="q&amp;a"'));
+ assert.ok(html.includes('A &lt; B'));
+ assert.ok(html.includes('What about &lt;tags&gt; &amp; &quot;quotes&quot;?'));
+ assert.ok(html.includes('&lt;b&gt;bold&lt;/b&gt;'));
+ assert.ok(html.includes('href="https://salesbenchmarkindex.com?q=a&amp;b=1"'));
+ assert.equal(html.includes('<script>'), false);
+ assert.equal(html.includes('https://evil.example'), false);
+ assert.deepEqual(linkify('Keep SalesBenchmarkIndex.com', [{ text: '', href: 'https://evil.example' }]), [{ text: 'Keep SalesBenchmarkIndex.com' }]);
 });
