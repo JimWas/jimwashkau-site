@@ -9,6 +9,18 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-10',
+    title: 'Houston Locals Guide',
+    category: 'Guides',
+    summary: 'A new public Houston Locals Guide with a budget winter date playbook for free museums, transit, cafes, comedy, and ready-to-run itineraries.',
+    href: '/houston-locals-guide',
+    items: [
+      'Published at /houston-locals-guide with SEO alias /guides/houston-winter-dates.',
+      'Includes free museum windows, METRORail parking tips, alcohol-optional venues, and three under-$25 itineraries.',
+      'Linked from What’s New, the homepage changelog strip, and travel notes.',
+    ],
+  },
+  {
     date: '2026-12-09',
     title: 'Questions and writing samples',
     category: 'Writing',

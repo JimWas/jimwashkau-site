@@ -4,15 +4,25 @@ import tailwindcss from '@tailwindcss/vite'
 import pages from './src/data/pageMetadata.json'
 import writing from './src/data/writing.json'
 import { renderWritingPage, writingJsonLd } from './src/data/writingPage.ts'
+import { houstonGuideJsonLd, renderHoustonGuidePage } from './src/data/houstonLocalsGuide.ts'
 import { findPage, renderPreviewHtml } from './scripts/page-previews.mjs'
 
-function withCrawlableWriting<T extends { path: string }>(page: T) {
-  if (page.path !== '/writing') return page
-  return {
-    ...page,
-    headHtml: `<script type="application/ld+json" id="writing-jsonld">${writingJsonLd(writing)}</script>`,
-    rootHtml: renderWritingPage(writing),
+function withCrawlableExtras<T extends { path: string }>(page: T) {
+  if (page.path === '/writing') {
+    return {
+      ...page,
+      headHtml: `<script type="application/ld+json" id="writing-jsonld">${writingJsonLd(writing)}</script>`,
+      rootHtml: renderWritingPage(writing),
+    }
   }
+  if (page.path === '/houston-locals-guide') {
+    return {
+      ...page,
+      headHtml: `<script type="application/ld+json" id="houston-guide-jsonld">${houstonGuideJsonLd()}</script>`,
+      rootHtml: renderHoustonGuidePage(),
+    }
+  }
+  return page
 }
 
 // https://vite.dev/config/
@@ -24,7 +34,7 @@ export default defineConfig({
       name: 'page-specific-previews',
       transformIndexHtml: {
         order: 'pre',
-        handler: (html, context) => renderPreviewHtml(html, withCrawlableWriting(findPage(context.path, pages))),
+        handler: (html, context) => renderPreviewHtml(html, withCrawlableExtras(findPage(context.path, pages))),
       },
     },
   ],

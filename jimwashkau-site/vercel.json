@@ -267,6 +267,22 @@
       "destination": "/blog/cambodia-free-beer/index.html"
     },
     {
+      "source": "/houston-locals-guide",
+      "destination": "/houston-locals-guide/index.html"
+    },
+    {
+      "source": "/houston-locals-guide/",
+      "destination": "/houston-locals-guide/index.html"
+    },
+    {
+      "source": "/guides/houston-winter-dates",
+      "destination": "/houston-locals-guide/index.html"
+    },
+    {
+      "source": "/guides/houston-winter-dates/",
+      "destination": "/houston-locals-guide/index.html"
+    },
+    {
       "source": "/support",
       "destination": "/support/index.html"
     },

@@ -36,10 +36,19 @@ function Index() {
         <p className="mb-5 text-xs font-black uppercase tracking-[0.3em] text-brand">Jim Washkau Blog</p>
         <h1 className="text-5xl font-black leading-[0.9] tracking-[-0.06em] md:text-8xl">TRAVEL NOTES.<br /><span className="text-brand">USEFUL DETOURS.</span></h1>
         <p className="mt-8 max-w-2xl text-lg leading-relaxed text-zinc-400">Travel tips, small discoveries, and practical notes from the road.</p>
-        <p className="mt-6 text-sm leading-relaxed text-zinc-500">For questions Jim has been asked, and the writing that answered them, visit <a href="/writing" className="font-bold text-brand hover:text-white">Questions &amp; writing</a>.</p>
+        <p className="mt-6 text-sm leading-relaxed text-zinc-500">For questions Jim has been asked, and the writing that answered them, visit <a href="/writing" className="font-bold text-brand hover:text-white">Questions &amp; writing</a>. For a Houston home base, start with the <a href="/houston-locals-guide" className="font-bold text-brand hover:text-white">Houston Locals Guide</a>.</p>
       </header>
 
-      <section className="mt-16 max-w-4xl border-t border-white/10 pt-8">
+      <section className="mt-16 max-w-4xl space-y-5 border-t border-white/10 pt-8">
+        <a href="/houston-locals-guide" className="group block rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-7 transition-colors hover:border-brand/60 md:p-10">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
+            <span className="inline-flex items-center gap-2 text-brand"><MapPin size={14} /> Houston</span>
+            <span className="inline-flex items-center gap-2"><CalendarDays size={14} /> December 10, 2026</span>
+          </div>
+          <h2 className="mt-7 max-w-3xl text-3xl font-black leading-tight tracking-[-0.04em] md:text-5xl">Houston Locals Guide: Budget Winter Dates</h2>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-400">Free museums, METRORail tips, alcohol-optional cafes and comedy, plus three ready-to-run winter date itineraries under $25.</p>
+          <span className="mt-8 inline-flex items-center gap-3 text-sm font-black uppercase tracking-[0.16em] text-brand">Open guide <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" /></span>
+        </a>
         <a href={`/blog/${article.slug}`} className="group block rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-7 transition-colors hover:border-brand/60 md:p-10">
           <div className="flex flex-wrap items-center gap-4 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
             <span className="inline-flex items-center gap-2 text-brand"><MapPin size={14} /> {article.location}</span>

@@ -22,7 +22,7 @@
       "/bb-8",
       "/bbb"
     ],
-    "image": "/social/bb8-b46a8798c35f.png"
+    "image": "/social/bb8-6a95e49743ae.png"
   },
   {
     "path": "/bb9",
@@ -35,7 +35,7 @@
     "aliases": [
       "/bb9-e"
     ],
-    "image": "/social/bb9-2b459adbed82.png"
+    "image": "/social/bb9-221d9d975a55.png"
   },
   {
     "path": "/radio",
@@ -45,7 +45,7 @@
     "label": "JimWashkau Radio",
     "mark": "RADIO",
     "art": "public/radio-social.png",
-    "image": "/social/radio-5a00427999fd.png"
+    "image": "/social/radio-5c9ce3af7e9f.png"
   },
   {
     "path": "/apps",
@@ -54,7 +54,7 @@
     "headline": "SOFTWARE WITH A MISSION.",
     "label": "Apps & tools",
     "mark": "APPS",
-    "image": "/social/apps-c34aec709f24.png"
+    "image": "/social/apps-13790c9c8b79.png"
   },
   {
     "path": "/travelvid",
@@ -67,7 +67,7 @@
       "/TravelVidRecorder",
       "/travelvid-recorder"
     ],
-    "image": "/social/travelvid-2ef8e4a32c8f.png"
+    "image": "/social/travelvid-39615f18f943.png"
   },
   {
     "path": "/LingoEcho",
@@ -79,7 +79,7 @@
     "aliases": [
       "/lingo-echo"
     ],
-    "image": "/social/LingoEcho-a89ac7aa7600.png"
+    "image": "/social/LingoEcho-8b67e552bfde.png"
   },
   {
     "path": "/SwiftPDFEditor",
@@ -91,7 +91,7 @@
     "aliases": [
       "/swift-pdf-editor"
     ],
-    "image": "/social/SwiftPDFEditor-e7b2032ed95d.png"
+    "image": "/social/SwiftPDFEditor-88e819ed4539.png"
   },
   {
     "path": "/jimwas-recorder",
@@ -101,7 +101,7 @@
     "label": "JimWas Recorder",
     "mark": "REC",
     "art": "public/recorder/og.png",
-    "image": "/social/jimwas-recorder-629a230ec512.png"
+    "image": "/social/jimwas-recorder-2b35532084db.png"
   },
   {
     "path": "/gphotos2shorts",
@@ -111,7 +111,7 @@
     "label": "GPhotos2Shorts",
     "mark": "GS",
     "art": "public/gphotos2shorts/og.png",
-    "image": "/social/gphotos2shorts-77c5603dd248.png"
+    "image": "/social/gphotos2shorts-15db68963550.png"
   },
   {
     "path": "/sounds-of-earth",
@@ -121,7 +121,7 @@
     "label": "Sounds of Earth",
     "mark": "EARTH",
     "art": "public/sounds-of-earth/app-icon.png",
-    "image": "/social/sounds-of-earth-a1cb9d175f14.png"
+    "image": "/social/sounds-of-earth-822edba815b5.png"
   },
   {
     "path": "/sounds-of-earth/privacy",
@@ -130,7 +130,7 @@
     "headline": "YOUR SOUNDS. YOUR PRIVACY.",
     "label": "Sounds of Earth privacy",
     "mark": "EARTH",
-    "image": "/social/sounds-of-earth-privacy-b768b6d49505.png"
+    "image": "/social/sounds-of-earth-privacy-7cb62a59d983.png"
   },
   {
     "path": "/sounds-of-earth/support",
@@ -139,7 +139,7 @@
     "headline": "HELP FOR YOUR NEXT SIGNAL.",
     "label": "Sounds of Earth support",
     "mark": "EARTH",
-    "image": "/social/sounds-of-earth-support-9dc0364e6ceb.png"
+    "image": "/social/sounds-of-earth-support-f67593ac0468.png"
   },
   {
     "path": "/wow-politics",
@@ -152,7 +152,7 @@
     "aliases": [
       "/WoWPolitics"
     ],
-    "image": "/social/wow-politics-93a3433a261b.png"
+    "image": "/social/wow-politics-feb73025db9c.png"
   },
   {
     "path": "/mars-relay",
@@ -161,7 +161,7 @@
     "headline": "A SIGNAL ACROSS THE VOID.",
     "label": "MarsRelay",
     "mark": "MARS",
-    "image": "/social/mars-relay-1e1e640b4486.png"
+    "image": "/social/mars-relay-c6d2500cb8f9.png"
   },
   {
     "path": "/love-signal",
@@ -170,7 +170,7 @@
     "headline": "LOVE TRAVELS FAR.",
     "label": "Love Signal",
     "mark": "LOVE",
-    "image": "/social/love-signal-4a6dfcba9eca.png"
+    "image": "/social/love-signal-7d0d3a553d22.png"
   },
   {
     "path": "/space-drinks",
@@ -179,7 +179,7 @@
     "headline": "WHAT ASTRONAUTS DRINK IN SPACE",
     "label": "Crew life systems",
     "mark": "SD",
-    "image": "/social/space-drinks-34eb59ae4c65.png"
+    "image": "/social/space-drinks-b27045a91cee.png"
   },
   {
     "path": "/iphone-jailbreak-wizard",
@@ -188,7 +188,7 @@
     "headline": "FIND YOUR DEVICE’S PATH.",
     "label": "iPhone Jailbreak Wizard",
     "mark": "iOS",
-    "image": "/social/iphone-jailbreak-wizard-21749d881682.png"
+    "image": "/social/iphone-jailbreak-wizard-df4856f36a40.png"
   },
   {
     "path": "/jw-ios-mcp",
@@ -197,7 +197,7 @@
     "headline": "CONNECT YOUR IPHONE WORKFLOW.",
     "label": "JW iOS MCP",
     "mark": "MCP",
-    "image": "/social/jw-ios-mcp-2d669537db86.png"
+    "image": "/social/jw-ios-mcp-478434ba2bf0.png"
   },
   {
     "path": "/whats-new",
@@ -206,7 +206,7 @@
     "headline": "NEW IDEAS. FRESH DEPLOYMENTS.",
     "label": "Site updates",
     "mark": "NEW",
-    "image": "/social/whats-new-53bcc19256fd.png"
+    "image": "/social/whats-new-ce50ea9ac972.png"
   },
   {
     "path": "/writing",
@@ -224,7 +224,7 @@
     "headline": "TRAVEL NOTES. USEFUL DETOURS.",
     "label": "Jim Washkau Blog",
     "mark": "BLOG",
-    "image": "/social/blog-91d4729e9d74.png"
+    "image": "/social/blog-fd87cad80c80.png"
   },
   {
     "path": "/blog/cambodia-free-beer",
@@ -235,7 +235,22 @@
     "mark": "BLOG",
     "art": "public/blog/cambodia-free-beer/beer-promo-2.jpg",
     "type": "article",
-    "image": "/social/blog-cambodia-free-beer-5268f2a066ec.png"
+    "image": "/social/blog-cambodia-free-beer-8ace1f6e7eb6.png"
+  },
+  {
+    "path": "/houston-locals-guide",
+    "title": "Houston Locals Guide: Budget Winter Dates | Jim Washkau",
+    "description": "A Houston local’s winter date guide for budget-friendly, low-key, alcohol-optional nights—free museums, METRORail tips, cozy cafes, comedy, and ready-to-run itineraries under $25.",
+    "headline": "HOUSTON LOCALS GUIDE.",
+    "label": "Winter budget dates",
+    "mark": "HTX",
+    "socialImage": "public/houston-locals-guide/hero.jpg",
+    "art": "public/houston-locals-guide/hero.jpg",
+    "type": "article",
+    "aliases": [
+      "/guides/houston-winter-dates"
+    ],
+    "image": "/social/houston-locals-guide-579af37b6451.png"
   },
   {
     "path": "/support",
@@ -244,7 +259,7 @@
     "headline": "HELP FOR YOUR NEXT MISSION.",
     "label": "Product support",
     "mark": "HELP",
-    "image": "/social/support-d6ce5f6fb709.png"
+    "image": "/social/support-9b64f69d28d4.png"
   },
   {
     "path": "/privacy",
@@ -253,7 +268,7 @@
     "headline": "PRIVACY BY DESIGN.",
     "label": "Privacy policy",
     "mark": "JW",
-    "image": "/social/privacy-33a1f0098150.png"
+    "image": "/social/privacy-f0d4e15c3a16.png"
   },
   {
     "path": "/terms",
@@ -262,7 +277,7 @@
     "headline": "CLEAR TERMS. BETTER TOOLS.",
     "label": "Terms of service",
     "mark": "JW",
-    "image": "/social/terms-e2cdaa89c4d8.png"
+    "image": "/social/terms-e882c1bc3ad8.png"
   },
   {
     "path": "/contacts",
@@ -280,6 +295,6 @@
     "headline": "ALL BILLS. ONE LEDGER.",
     "label": "Personal bills",
     "mark": "BILLS",
-    "image": "/social/bills-0bb8cdb1fd0b.png"
+    "image": "/social/bills-a9dfc7f49071.png"
   }
 ]
