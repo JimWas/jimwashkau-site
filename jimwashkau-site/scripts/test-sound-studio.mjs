@@ -65,3 +65,14 @@ test('decibel boost raises volume without changing the phrase and older designs 
  assert.equal(cleanStudioSettings({boostDb:99}).boostDb,30);
  assert.equal(parseSavedSounds([record()])[0].settings.boostDb,18);
 });
+
+test('durationSec supports 1 to 60 seconds and clamps out-of-range values',()=>{
+ assert.equal(cleanStudioSettings({}).durationSec,1);
+ assert.equal(cleanStudioSettings({durationSec:0}).durationSec,1);
+ assert.equal(cleanStudioSettings({durationSec:120}).durationSec,60);
+ const shortSound=generateStudioSound({...defaultStudioSettings,durationSec:1},42);
+ const longSound=generateStudioSound({...defaultStudioSettings,durationSec:60},42);
+ assert.equal(shortSound.duration,1);
+ assert.equal(longSound.duration,60);
+ assert.ok(longSound.notes.length>shortSound.notes.length);
+});
