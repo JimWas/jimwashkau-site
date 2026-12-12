@@ -1,24 +1,14 @@
-.droid-talk-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: rgba(16, 20, 26, 0.72);
-  backdrop-filter: blur(6px);
-  display: grid;
-  place-items: center;
-  padding: 16px;
-}
-
-.droid-talk-modal {
-  width: min(560px, 100%);
-  max-height: min(86vh, 720px);
+.droid-talk-panel {
+  margin-top: 12px;
+  width: 100%;
+  max-height: min(65vh, 520px);
   display: flex;
   flex-direction: column;
   background: var(--bb8-card, #1d232b);
   border: 1px solid var(--bb8-line, rgba(255, 255, 255, 0.14));
   border-radius: 18px;
   color: var(--bb8-text, #f3efe6);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
   overflow: hidden;
 }
 

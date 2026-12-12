@@ -199,8 +199,7 @@ export default function DroidConversationModal({ resident, onClose }: { resident
   }
 
   return (
-    <div className="droid-talk-backdrop" role="dialog" aria-modal="true" aria-label={`Live conversation with ${droidName}`}>
-      <div className="droid-talk-modal">
+    <section className="droid-talk-panel" aria-label={`Live conversation with ${droidName}`}>
         <header className="droid-talk-header">
           <div className="droid-talk-title">
             <span aria-hidden="true">🎙</span>
@@ -261,7 +260,6 @@ export default function DroidConversationModal({ resident, onClose }: { resident
           />
           <button className="droid-talk-send" type="submit">Send</button>
         </form>
-      </div>
-    </div>
+    </section>
   );
 }
