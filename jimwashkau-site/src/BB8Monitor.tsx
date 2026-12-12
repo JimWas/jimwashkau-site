@@ -17,6 +17,14 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, BatteryCharging, BatteryFull, Camera, Check, ChevronDown, Heart, Maximize2, Minimize2, Moon, Music2, Pencil, Radio, Sparkles, Sun, Tv, Volume2, VolumeX } from 'lucide-react';
 import './BB8Monitor.css';
 import BB8Terminal from './BB8Terminal';
+const DroidConversationModal = lazy(() => import('./DroidConversationModal'));
+function TalkButton({ resident }: { resident: DroidId }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" className="bb8-sound-workshop-link" onClick={() => setOpen(true)}>🎙 Talk with {resident === 'bb9e' ? 'BB-9E' : 'BB-8'}</button>
+    {open && <Suspense fallback={null}><DroidConversationModal resident={resident} onClose={() => setOpen(false)} /></Suspense>}
+  </>;
+}
 import { useWallPhotos } from './BB8WallPhotos';
 import CustomAlbum from './BB8CustomAlbum';
 import BuddyVisits, { NurseryBuddies } from './BB8Buddies';
@@ -1055,7 +1063,8 @@ function DroidMonitor({ resident, onResidentChange, theatre, onTheatreChange: se
           </div>
           <div className={`bb8-controls-drawer ${controlsOpen ? 'is-open' : ''}`}><button type="button" className="bb8-controls-toggle" aria-expanded={controlsOpen} onClick={() => setControlsOpen(open => !open)}><span>Nursery controls</span><ChevronDown size={16}/></button><div className="bb8-controls"><button className={sound ? 'is-active' : ''} onClick={toggleSound} aria-pressed={sound}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>}<span>Sound <small>{sound ? 'on' : 'off'}</small></span></button><button className={night ? 'is-active' : ''} onClick={() => setNight(!night)} aria-pressed={night}>{night ? <Sun size={19}/> : <Moon size={19}/>}<span>Night vision</span></button><button onClick={saveSnapshot}><Camera size={19}/><span>Snapshot</span></button><button className={roomEditing ? 'is-active' : ''} onClick={toggleRoomEditor} aria-pressed={roomEditing} aria-label={roomEditing ? 'Done editing the room' : 'Edit room'} title={roomEditing ? 'Close the room editor' : 'Arrange the nursery. A draft stays in this browser until you export it.'}>{roomEditing ? <Check size={19}/> : <Pencil size={19}/>}<span>{roomEditing ? 'Done' : 'Edit room'}</span></button><button type="button" className={panel ? 'is-active' : ''} onClick={() => onStreamPanel(!panel)} aria-pressed={panel} aria-label={panel ? 'Exit streaming mode' : 'Streaming mode'} title="Fill this window with the droid for a stream side panel. Hover the picture, or press Escape, to leave."><Tv size={19}/><span>Stream</span></button><div className="bb8-controls-note"><span className="bb8-status-dot"/> {lullaby ? 'Lullaby playing' : 'All cozy here'}</div></div>
           <label className="bb8-volume">Nursery volume <input type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><span>{volume}%</span></label>
-          <a className="bb8-sound-workshop-link" href={`${resident === 'bb9e' ? '/bb9' : '/bb8'}?sound-workshop=1`}>✦ Make your own droid sounds</a></div>
+          <a className="bb8-sound-workshop-link" href={`${resident === 'bb9e' ? '/bb9' : '/bb8'}?sound-workshop=1`}>✦ Make your own droid sounds</a>{' '}
+          <TalkButton resident={resident} /></div>
         </section>
         <aside className="bb8-sidebar">
           <section className="bb8-status-card"><div className="bb8-card-label"><span>LITTLE ONE’S STATUS</span><Heart size={16}/></div><div className="bb8-sleep-icon"><Moon size={29}/><span>✦</span></div><h2>{status.title}</h2><p>{status.detail}</p><div className="bb8-status-pills"><span><Check size={13}/> Safe & snug</span>{resident === 'bb9e' && <span><Heart size={13}/> Means well · Very loved</span>}<span><BatteryFull size={15}/> {activity === 'sleeping' && playdate.present ? 'Recharging together' : visiblePastime ? 'Learning & playing' : activity === 'sleeping' ? 'Recharging' : activity === 'idle' ? 'Daydreaming' : activity === 'busy' ? 'Exploring' : 'Ready to play'}</span></div><div className="bb8-reading-row"><div><span>Room temperature</span><strong>22<small>°C</small></strong></div><div><span>Battery</span><strong>{Math.round(battery.level)}<small>%</small>{activity === 'sleeping' && <BatteryCharging className="bb8-charging-icon" size={20} role="img" aria-label="Battery charging"/>}</strong></div></div><small className="bb8-pretend-label">Simulated battery · charges asleep, drains awake</small></section>
