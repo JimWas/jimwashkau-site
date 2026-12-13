@@ -2,6 +2,13 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-13
+
+### Fixed
+
+- Fixed the Apps page Featured Deployment card, which showed BB-8 nursery copy next to the JimWas Recorder screenshot and call to action.
+- Fixed horizontal page overflow on mobile for `/jw-ios-mcp` and `/mars-relay`.
+
 ## 2026-12-10
 
 ### Added

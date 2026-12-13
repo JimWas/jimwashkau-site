@@ -87,7 +87,7 @@ export default function JWIosMcp() {
                 </p>
               </div>
 
-              <div className="border border-white/10 bg-zinc-950/80 p-6 md:p-8 shadow-2xl shadow-brand/10">
+              <div className="min-w-0 border border-white/10 bg-zinc-950/80 p-6 md:p-8 shadow-2xl shadow-brand/10">
                 <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-brand mb-2">Endpoint Concept</p>
@@ -189,7 +189,7 @@ export default function JWIosMcp() {
         <section className="py-24 bg-black border-b border-white/10">
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid gap-12 lg:grid-cols-[1fr_1fr]">
-              <div className="border border-white/10 bg-zinc-950 p-8">
+              <div className="min-w-0 border border-white/10 bg-zinc-950 p-8">
                 <TerminalSquare className="text-brand mb-6" size={32} />
                 <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand mb-4">Build Notes</p>
                 <h2 className="text-3xl md:text-4xl font-black uppercase mb-6">Rootless Theos Package</h2>
@@ -207,7 +207,7 @@ TWEAK_NAME = jw_ios_mcp_hook
                 </pre>
               </div>
 
-              <div className="border border-white/10 bg-zinc-950 p-8">
+              <div className="min-w-0 border border-white/10 bg-zinc-950 p-8">
                 <LockKeyhole className="text-brand mb-6" size={32} />
                 <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand mb-4">Hardening</p>
                 <h2 className="text-3xl md:text-4xl font-black uppercase mb-6">Designed For Controlled Access</h2>

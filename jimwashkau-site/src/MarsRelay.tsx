@@ -577,15 +577,15 @@ export default function MarsRelay() {
       </main>
 
       {/* Footer Info */}
-      <footer className="border-t border-white/10 bg-black p-2 flex justify-between text-[9px] text-zinc-600 font-bold tracking-[0.2em] uppercase">
-        <div className="flex space-x-6">
+      <footer className="border-t border-white/10 bg-black p-2 flex flex-col gap-2 text-[9px] text-zinc-600 font-bold tracking-[0.2em] uppercase sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-x-6 gap-y-1">
           <span>Encryption: AES-4096-QUANTUM</span>
           <span>Protocol: DS-NET-8.2</span>
-          <span>Hardware: IBM-Q MARS EDGE</span>
+          <span className="hidden sm:inline">Hardware: IBM-Q MARS EDGE</span>
         </div>
-        <div className="flex space-x-4">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
           <span className="animate-pulse">● System Uplink Active</span>
-          <span>{new Date().toISOString()}</span>
+          <span className="hidden sm:inline">{new Date().toISOString()}</span>
         </div>
       </footer>
     </div>

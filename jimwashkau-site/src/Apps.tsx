@@ -122,6 +122,7 @@ const Apps: React.FC = () => {
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const purchaseStatus = new URLSearchParams(window.location.search).get('purchase');
+  const featuredApp = apps.find((app) => app.name === 'JimWas Recorder') ?? apps[0];
 
   const startDiskSpaceMatrixCheckout = async () => {
     setCheckoutLoading(true);
@@ -211,17 +212,17 @@ const Apps: React.FC = () => {
             <div className="absolute inset-0 bg-brand/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
             <div className="relative z-10">
               <div className="flex gap-2 mb-6">
-                {apps[0].tags.map(tag => (
+                {featuredApp.tags.map(tag => (
                   <span key={tag} className="px-2 py-1 bg-brand/10 border border-brand/20 text-brand text-[10px] font-bold tracking-widest">{tag}</span>
                 ))}
               </div>
-              <h3 className="text-4xl font-black mb-6 uppercase leading-tight">{apps[0].name}</h3>
+              <h3 className="text-4xl font-black mb-6 uppercase leading-tight">{featuredApp.name}</h3>
               <p className="text-xl text-zinc-400 font-mono mb-10 leading-relaxed italic">
-                "{apps[0].description}"
+                "{featuredApp.description}"
               </p>
               <div className="flex flex-wrap gap-4">
                 <a
-                  href="/jimwas-recorder"
+                  href={featuredApp.link}
                   className="inline-flex items-center px-10 py-5 bg-brand text-white font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300 shadow-[0_0_20px_rgba(0,102,204,0.3)]"
                 >
                   EXPLORE JIMWAS RECORDER
