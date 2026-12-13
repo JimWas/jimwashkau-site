@@ -10,6 +10,19 @@ export type SiteUpdate = {
 export const siteUpdates: SiteUpdate[] = [
   {
     date: '2026-12-13',
+    title: 'BB-8 & BB-9E Resources',
+    category: 'Interactive',
+    summary: 'A shareable resource vault for BB-8 and BB-9E, starting with 107 Battlefront II audio clips.',
+    href: '/bb8-resources',
+    items: [
+      'Published 107 BB-8, BB-9E, and generated droid sounds exported from Star Wars Battlefront II.',
+      'Added browser previews with droid, type, and filename search plus a full audio player.',
+      'Bundled the original 48 kHz WAV files into a downloadable ZIP.',
+      'Built the page to grow with models, textures, project files, and more droid resources.',
+    ],
+  },
+  {
+    date: '2026-12-13',
     title: 'Spark & Play date book',
     category: 'Interactive',
     summary: 'A pocket field guide for dating women, with eight decks of prompts, games, and guided follow-ups.',

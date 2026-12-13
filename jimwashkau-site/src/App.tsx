@@ -30,6 +30,7 @@ import HoustonLocalsGuide from './HoustonLocalsGuide';
 import Radio from './Radio';
 import BB8Monitor from './BB8Monitor';
 import BB9EPreview from './BB9EPreview';
+import BB8Resources from './BB8Resources';
 import LittleDroidFeature from './LittleDroidFeature';
 import { applyPageMetadata, normalizePagePath } from './PageMetadata';
 import { siteUpdates } from './data/siteUpdates';
@@ -303,6 +304,15 @@ function App() {
 
   if (currentPath === '/bb8' || currentPath === '/bb8/' || currentPath === '/bb-8' || currentPath === '/bbb' || currentPath === '/bbb/' || currentPath === '/bb9' || currentPath === '/bb9-e') {
     return new URLSearchParams(window.location.search).get('preview') === 'bb9e' ? <BB9EPreview /> : <BB8Monitor />;
+  }
+
+  if (
+    currentPath === '/bb8-resources' ||
+    currentPath === '/BB8-Resources' ||
+    currentPath === '/bb8resources' ||
+    currentPath === '/bb-8-resources'
+  ) {
+    return <BB8Resources />;
   }
 
   if (currentPath === '/radio' || currentPath === '/radio/') {
@@ -1496,6 +1506,7 @@ function App() {
           <div className="flex flex-wrap justify-center gap-6 text-sm font-bold tracking-widest">
             <a href="/radio" className="hover:text-brand transition-colors">RADIO</a>
             <a href="/bb8" className="hover:text-brand transition-colors">BB-8</a>
+            <a href="/bb8-resources" className="hover:text-accent transition-colors">BB-8 RESOURCES</a>
             <a
               href="/whats-new"
               onClick={(e) => {

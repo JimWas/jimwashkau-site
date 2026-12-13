@@ -6,6 +6,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 ### Added
 
+- Added `/bb8-resources`, a BB-8 and BB-9E resource vault with 107 searchable audio previews and a downloadable 48 kHz WAV pack.
 - Added `/spark-play`, a single-user dating field guide with eight decks of conversation prompts, games, and follow-ups.
 - Added full-screen card reading, prompt search, saved prompts, and a `/dating` redirect to `/spark-play`.
 

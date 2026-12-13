@@ -90,6 +90,7 @@ The app uses a lightweight client side route switch in `src/App.tsx`.
 - `/space-drinks`: Space Drinks
 - `/iphone-jailbreak-wizard`: iPhone Jailbreak Wizard
 - `/jw-ios-mcp`: JW iOS MCP research
+- `/bb8-resources`, `/BB8-Resources`: BB-8 and BB-9E resource library with the Battlefront II audio pack
 - `/writing`: Questions and writing samples
 - `/spark-play`, `/spark`, `/date-night`, `/icebreakers`: A one-person dating reference with prompt decks and follow-ups
 - `/dating`: Short redirect to `/spark-play`

@@ -77,6 +77,38 @@
       "destination": "/bb8/index.html"
     },
     {
+      "source": "/bb8-resources",
+      "destination": "/bb8-resources/index.html"
+    },
+    {
+      "source": "/bb8-resources/",
+      "destination": "/bb8-resources/index.html"
+    },
+    {
+      "source": "/BB8-Resources",
+      "destination": "/bb8-resources/index.html"
+    },
+    {
+      "source": "/BB8-Resources/",
+      "destination": "/bb8-resources/index.html"
+    },
+    {
+      "source": "/bb8resources",
+      "destination": "/bb8-resources/index.html"
+    },
+    {
+      "source": "/bb8resources/",
+      "destination": "/bb8-resources/index.html"
+    },
+    {
+      "source": "/bb-8-resources",
+      "destination": "/bb8-resources/index.html"
+    },
+    {
+      "source": "/bb-8-resources/",
+      "destination": "/bb8-resources/index.html"
+    },
+    {
       "source": "/radio",
       "destination": "/radio/index.html"
     },

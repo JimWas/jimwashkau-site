@@ -1,0 +1,37 @@
+.bb8-resource-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, black, transparent 86%);
+}
+
+.bb8-range {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 3px;
+  background: #27272a;
+  cursor: pointer;
+}
+
+.bb8-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  background: #ff5c00;
+  border: 1px solid #111;
+}
+
+.bb8-range::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  background: #ff5c00;
+  border: 1px solid #111;
+  border-radius: 0;
+}
+
+.bb8-range:focus {
+  outline: 2px solid #0066cc;
+  outline-offset: 4px;
+}

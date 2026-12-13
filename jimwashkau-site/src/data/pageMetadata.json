@@ -38,6 +38,21 @@
     "image": "/social/bb9-221d9d975a55.png"
   },
   {
+    "path": "/bb8-resources",
+    "title": "BB-8 & BB-9E Resources | JimWashkau.com",
+    "description": "Download 107 BB-8 and BB-9E sound effects exported from Star Wars Battlefront II, plus a growing library of droid resources.",
+    "headline": "A LIBRARY FOR LITTLE DROIDS.",
+    "label": "BB-8 & BB-9E Resources",
+    "mark": "BB-8",
+    "art": "src/assets/bb8-portraits/bb8-cozy-portrait.svg",
+    "aliases": [
+      "/BB8-Resources",
+      "/bb8resources",
+      "/bb-8-resources"
+    ],
+    "image": "/social/bb8-resources-daf7fd1dc439.png"
+  },
+  {
     "path": "/radio",
     "title": "JimWashkau Radio | Original Music",
     "description": "Tune into original music by Jim Washkau, playing around the clock. Everyone hears the same song.",
