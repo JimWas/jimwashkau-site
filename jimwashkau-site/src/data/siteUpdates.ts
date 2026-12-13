@@ -9,6 +9,19 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-13',
+    title: 'Spark & Play dating arcade',
+    category: 'Interactive',
+    summary: 'A two-player icebreaker arcade with six games and quizzes, built for a better date night.',
+    href: '/spark-play',
+    items: [
+      'Play Connect Four, tic-tac-toe, checkers, Never Have I Ever, Would You Rather, and Two Truths & a Lie.',
+      'Track wins, rounds, and a shared chemistry score across the session.',
+      'Every win unlocks a date prompt, and every quiz deck ends with a real conversation starter.',
+      'Names and progress save on the device, with no accounts or downloads.',
+    ],
+  },
+  {
     date: '2026-12-10',
     title: 'Houston Locals Guide',
     category: 'Guides',

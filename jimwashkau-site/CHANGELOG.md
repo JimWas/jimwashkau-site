@@ -4,6 +4,11 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 ## 2026-12-13
 
+### Added
+
+- Added `/spark-play`, a two-player dating icebreaker arcade with Connect Four, tic-tac-toe, checkers, Never Have I Ever, Would You Rather, and Two Truths & a Lie.
+- Added saved player names, wins, chemistry scoring, sound effects, and a date prompt after every win.
+
 ### Fixed
 
 - Fixed the Apps page Featured Deployment card, which showed BB-8 nursery copy next to the JimWas Recorder screenshot and call to action.

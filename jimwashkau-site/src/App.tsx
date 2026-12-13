@@ -10,6 +10,7 @@ import ContactsRoute from './ContactsRoute';
 import MarsRelay from './MarsRelay';
 import LoveSignal from './LoveSignal';
 import SpaceDrinks from './SpaceDrinks';
+import SparkPlay from './SparkPlay';
 import Apps from './Apps';
 import TravelVid from './TravelVid';
 import LingoEcho from './LingoEcho';
@@ -280,6 +281,15 @@ function App() {
 
   if (currentPath === '/love-signal') {
     return <LoveSignal />;
+  }
+
+  if (
+    currentPath === '/spark-play' ||
+    currentPath === '/spark' ||
+    currentPath === '/date-night' ||
+    currentPath === '/icebreakers'
+  ) {
+    return <SparkPlay />;
   }
 
   if (currentPath === '/space-drinks') {
@@ -1504,6 +1514,7 @@ function App() {
               SOFTWARE
             </a>
             <a href="/writing" className="hover:text-brand transition-colors">WRITING</a>
+            <a href="/spark-play" className="hover:text-brand transition-colors">SPARK &amp; PLAY</a>
             <a href="/support" className="hover:text-brand transition-colors">SUPPORT</a>
             <a href="/privacy" className="hover:text-brand transition-colors">PRIVACY</a>
             <a href="https://www.linkedin.com/in/jimwashkau/" target="_blank" rel="noopener noreferrer" className="hover:text-brand transition-colors">LINKEDIN</a>

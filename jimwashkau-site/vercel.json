@@ -203,6 +203,38 @@
       "destination": "/mars-relay/index.html"
     },
     {
+      "source": "/spark-play",
+      "destination": "/spark-play/index.html"
+    },
+    {
+      "source": "/spark-play/",
+      "destination": "/spark-play/index.html"
+    },
+    {
+      "source": "/spark",
+      "destination": "/spark-play/index.html"
+    },
+    {
+      "source": "/spark/",
+      "destination": "/spark-play/index.html"
+    },
+    {
+      "source": "/date-night",
+      "destination": "/spark-play/index.html"
+    },
+    {
+      "source": "/date-night/",
+      "destination": "/spark-play/index.html"
+    },
+    {
+      "source": "/icebreakers",
+      "destination": "/spark-play/index.html"
+    },
+    {
+      "source": "/icebreakers/",
+      "destination": "/spark-play/index.html"
+    },
+    {
       "source": "/love-signal",
       "destination": "/love-signal/index.html"
     },

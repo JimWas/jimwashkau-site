@@ -57,6 +57,20 @@
     "image": "/social/apps-13790c9c8b79.png"
   },
   {
+    "path": "/spark-play",
+    "title": "Spark & Play | Dating Icebreaker Arcade",
+    "description": "Six two-player games and quizzes for a better date: Connect Four, checkers, confession decks, vibe checks, and conversation prompts for women who would rather play than interview.",
+    "headline": "BREAK THE ICE. KEEP THE SPARK.",
+    "label": "Spark & Play",
+    "mark": "S&P",
+    "aliases": [
+      "/spark",
+      "/date-night",
+      "/icebreakers"
+    ],
+    "image": "/social/spark-play-5b5b4a395337.png"
+  },
+  {
     "path": "/travelvid",
     "title": "TravelVid Recorder | iPhone Travel Video",
     "description": "Record long travel moments with Cover Mode, segmented capture, GPS routes, and recovery tools.",
