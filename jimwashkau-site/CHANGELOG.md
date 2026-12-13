@@ -6,8 +6,12 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 ### Added
 
-- Added `/spark-play`, a two-player dating icebreaker arcade with Connect Four, tic-tac-toe, checkers, Never Have I Ever, Would You Rather, and Two Truths & a Lie.
-- Added saved player names, wins, chemistry scoring, sound effects, and a date prompt after every win.
+- Added `/spark-play`, a single-user dating field guide with eight decks of conversation prompts, games, and follow-ups.
+- Added full-screen card reading, prompt search, saved prompts, and a `/dating` redirect to `/spark-play`.
+
+### Changed
+
+- Rebuilt Spark & Play from a two-player arcade into a one-person reference book with no scoreboard, names, or pass-and-play.
 
 ### Fixed
 

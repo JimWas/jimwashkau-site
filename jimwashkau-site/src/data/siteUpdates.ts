@@ -10,15 +10,15 @@ export type SiteUpdate = {
 export const siteUpdates: SiteUpdate[] = [
   {
     date: '2026-12-13',
-    title: 'Spark & Play dating arcade',
+    title: 'Spark & Play date book',
     category: 'Interactive',
-    summary: 'A two-player icebreaker arcade with six games and quizzes, built for a better date night.',
+    summary: 'A pocket field guide for dating women, with eight decks of prompts, games, and guided follow-ups.',
     href: '/spark-play',
     items: [
-      'Play Connect Four, tic-tac-toe, checkers, Never Have I Ever, Would You Rather, and Two Truths & a Lie.',
-      'Track wins, rounds, and a shared chemistry score across the session.',
-      'Every win unlocks a date prompt, and every quiz deck ends with a real conversation starter.',
-      'Names and progress save on the device, with no accounts or downloads.',
+      'Openers, This or That, Would You Rather, Never Have I Ever, Two Truths, The Deep End, Green Flags, and Silence Savers.',
+      'Every prompt includes follow-up questions so the conversation keeps moving.',
+      'Search all 106 prompts, save favorites, and read any card full-screen on a phone.',
+      'One person, one phone, no accounts, and no pass-and-play.',
     ],
   },
   {

@@ -36,7 +36,7 @@ for(const page of pages) {
 test('all explicit React routes have preview definitions',()=>{
  const source=fs.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
  for(const [,route] of source.matchAll(/currentPath === '([^']+)'/g)) {
-   if(['/IPVanish','/ipvanish','/timesaver'].includes(route)) continue;
+   if(['/IPVanish','/ipvanish','/timesaver','/dating'].includes(route)) continue;
    assert.ok(pages.some(page=>[page.path,...page.aliases||[]].includes(route.replace(/\/+$/,'')||'/')),`Missing ${route}`);
  }
 });

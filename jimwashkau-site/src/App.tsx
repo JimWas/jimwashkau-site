@@ -243,6 +243,11 @@ function App() {
     return null;
   }
 
+  if (currentPath === '/dating') {
+    window.location.replace('/spark-play');
+    return null;
+  }
+
   if (currentPath === '/support') {
     return <Support />;
   }

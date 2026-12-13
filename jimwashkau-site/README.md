@@ -91,6 +91,8 @@ The app uses a lightweight client side route switch in `src/App.tsx`.
 - `/iphone-jailbreak-wizard`: iPhone Jailbreak Wizard
 - `/jw-ios-mcp`: JW iOS MCP research
 - `/writing`: Questions and writing samples
+- `/spark-play`, `/spark`, `/date-night`, `/icebreakers`: A one-person dating reference with prompt decks and follow-ups
+- `/dating`: Short redirect to `/spark-play`
 - `/whats-new`: What's New
 - `/support`: Support
 - `/privacy`: Privacy
