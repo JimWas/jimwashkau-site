@@ -49,21 +49,21 @@ const apps: AppInfo[] = [
   {
     name: "Plowd - NYC Snow Plow Map",
     description: "A real-time tracker for NYC snow plows, helping residents see which streets have been cleared during winter storms.",
-    link: "https://apps.apple.com/us/app/plowd-nyc-snow-plow-map/id1494541744",
+    link: "https://apps.apple.com/us/app/plowd-nyc-snow-plow-map/id6759551584",
     icon: <Globe className="text-brand" size={32} />,
     tags: ["NAVIGATION", "NYC"]
   },
   {
     name: "Yak Back",
     description: "A custom digital soundboard app that allows users to record and trigger sounds.",
-    link: "https://apps.apple.com/us/app/yak-back/id1441541341",
+    link: "https://apps.apple.com/us/app/yak-back/id6758941486",
     icon: <Zap className="text-brand" size={32} />,
     tags: ["ENTERTAINMENT", "AUDIO"]
   },
   {
     name: "SoLoud",
     description: "A sound level meter that helps users measure environmental noise levels.",
-    link: "https://apps.apple.com/us/app/soloud/id1441541341",
+    link: "https://apps.apple.com/us/app/soloud/id6758421784",
     icon: <Cpu className="text-brand" size={32} />,
     tags: ["UTILITY", "AUDIO"]
   },
@@ -77,35 +77,35 @@ const apps: AppInfo[] = [
   {
     name: "JW Batch Watermarker",
     description: "A tool for applying watermarks to multiple photos or videos simultaneously.",
-    link: "https://apps.apple.com/us/app/jw-batch-watermarker/id1441541341",
+    link: "https://apps.apple.com/us/app/jw-batch-watermarker/id6757338856",
     icon: <Edit3 className="text-brand" size={32} />,
     tags: ["CREATIVE", "PHOTO/VIDEO"]
   },
   {
     name: "Digital Oracle",
     description: "Matrix AI Productivity Oracle. A futuristic tool for productivity and decision making.",
-    link: "https://apps.apple.com/us/app/digital-oracle/id1441541341",
+    link: "https://apps.apple.com/us/app/digital-oracle/id6757415072",
     icon: <Cpu className="text-brand" size={32} />,
     tags: ["AI", "PRODUCTIVITY"]
   },
   {
     name: "Photo Compressor Storage Saver",
     description: "An utility to compress images and free up storage space on your device.",
-    link: "https://apps.apple.com/us/app/photo-compressor/id1441541341",
+    link: "https://apps.apple.com/us/app/photo-compressor-storage-saver/id6753902364",
     icon: <Smartphone className="text-brand" size={32} />,
     tags: ["UTILITY", "STORAGE"]
   },
   {
     name: "JW Video & Audio to Text",
     description: "A transcription tool that converts media audio files into text accurately.",
-    link: "https://apps.apple.com/us/app/jw-video-audio-to-text/id1441541341",
+    link: "https://apps.apple.com/us/app/jw-video-audio-to-text/id6738749848",
     icon: <Type className="text-brand" size={32} />,
     tags: ["UTILITY", "AI"]
   },
   {
     name: "VNDUSD",
     description: "A currency tracking and conversion tool focused on Vietnamese Dong and US Dollars.",
-    link: "https://apps.apple.com/us/app/vndusd/id1441541341",
+    link: "https://apps.apple.com/us/app/vndusd/id6761356404",
     icon: <DollarSign className="text-brand" size={32} />,
     tags: ["FINANCE", "UTILITY"]
   },

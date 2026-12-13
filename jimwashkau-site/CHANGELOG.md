@@ -8,6 +8,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 - Fixed the Apps page Featured Deployment card, which showed BB-8 nursery copy next to the JimWas Recorder screenshot and call to action.
 - Fixed horizontal page overflow on mobile for `/jw-ios-mcp` and `/mars-relay`.
+- Pointed every software catalog App Store button at the correct listing, including SoLoud, JW Batch Watermarker, Digital Oracle, Photo Compressor, JW Video & Audio to Text, VNDUSD, Plowd, and Yak Back.
 
 ## 2026-12-10
 
