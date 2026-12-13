@@ -12,13 +12,13 @@ export const siteUpdates: SiteUpdate[] = [
     date: '2026-12-13',
     title: 'BB-8 & BB-9E Resources',
     category: 'Interactive',
-    summary: 'A shareable resource vault for BB-8 and BB-9E, starting with 107 Battlefront II audio clips.',
+    summary: 'A shareable resource vault for BB-8 and BB-9E with 140 audio clips across two packs.',
     href: '/bb8-resources',
     items: [
-      'Published 107 BB-8, BB-9E, and generated droid sounds exported from Star Wars Battlefront II.',
-      'Added browser previews with droid, type, and filename search plus a full audio player.',
-      'Bundled the original 48 kHz WAV files into a downloadable ZIP.',
-      'Built the page to grow with models, textures, project files, and more droid resources.',
+      'Published 140 BB-8, BB-9E, and generated droid sounds across two downloadable packs.',
+      'Added Jen’s BB-9E SFX v001: 33 unique sounds in both 16-bit and 32-bit float WAV formats.',
+      'Added browser previews with pack, droid, type, and filename filters plus a full audio player.',
+      'Bundled both original WAV sets into downloadable ZIPs and built the page to grow further.',
     ],
   },
   {

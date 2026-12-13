@@ -17,11 +17,14 @@ import {
 } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
 import {
-  AUDIO_PACK,
+  AUDIO_PACKS,
   CATEGORY_FILTERS,
   DROID_FILTERS,
   DROID_SOUNDS,
+  PACK_FILTERS,
+  TOTAL_SOUNDS,
   type DroidSound,
+  type SoundPackId,
 } from './data/bb8Resources';
 import bb8Portrait from './assets/bb8-portraits/bb8-cozy-portrait.svg';
 import bb9ePortrait from './assets/bb9e-portraits/cozy.svg';
@@ -29,6 +32,7 @@ import './BB8Resources.css';
 
 type DroidFilter = (typeof DROID_FILTERS)[number];
 type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
+type PackFilter = 'all' | SoundPackId;
 
 const DROID_STYLES: Record<DroidSound['droid'], string> = {
   'BB-8': 'border-amber-300/40 bg-amber-300/10 text-amber-200',
@@ -47,6 +51,13 @@ const DROID_COUNTS = DROID_FILTERS.slice(1).map((droid) => ({
   droid: droid as Exclude<DroidFilter, 'All'>,
   count: DROID_SOUNDS.filter((sound) => sound.droid === droid).length,
 }));
+
+const PACK_COUNTS = PACK_FILTERS.filter((pack) => pack.id !== 'all').map((pack) => ({
+  id: pack.id,
+  count: DROID_SOUNDS.filter((sound) => sound.pack === pack.id).length,
+}));
+
+const PACK_BY_ID = new Map(AUDIO_PACKS.map((pack) => [pack.id, pack]));
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds <= 0) return '0:00';
@@ -87,6 +98,7 @@ function FilterChip({
 export default function BB8Resources() {
   const [droid, setDroid] = useState<DroidFilter>('All');
   const [category, setCategory] = useState<CategoryFilter>('All');
+  const [pack, setPack] = useState<PackFilter>('all');
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(24);
   const [current, setCurrent] = useState<DroidSound | null>(null);
@@ -101,12 +113,13 @@ export default function BB8Resources() {
     return DROID_SOUNDS.filter((sound) => {
       if (droid !== 'All' && sound.droid !== droid) return false;
       if (category !== 'All' && sound.category !== category) return false;
+      if (pack !== 'all' && sound.pack !== pack) return false;
       if (!query) return true;
-      return `${sound.label} ${sound.original} ${sound.droid} ${sound.category}`
+      return `${sound.label} ${sound.original} ${sound.droid} ${sound.category} ${PACK_BY_ID.get(sound.pack)?.shortTitle ?? ''}`
         .toLowerCase()
         .includes(query);
     });
-  }, [category, droid, query]);
+  }, [category, droid, pack, query]);
 
   const shown = filtered.slice(0, visibleCount);
 
@@ -119,6 +132,10 @@ export default function BB8Resources() {
 
   function scrollToLibrary() {
     document.getElementById('library')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function scrollToPacks() {
+    document.getElementById('packs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function playSound(sound: DroidSound) {
@@ -177,11 +194,12 @@ export default function BB8Resources() {
   function clearFilters() {
     setDroid('All');
     setCategory('All');
+    setPack('all');
     setSearch('');
     setVisibleCount(24);
   }
 
-  const filtersActive = droid !== 'All' || category !== 'All' || query.length > 0;
+  const filtersActive = droid !== 'All' || category !== 'All' || pack !== 'all' || query.length > 0;
 
   return (
     <div className="min-h-screen bg-black font-sans text-white selection:bg-brand selection:text-white">
@@ -203,13 +221,12 @@ export default function BB8Resources() {
               BB-8 &amp; BB-9E Resources
             </span>
             <a
-              href={AUDIO_PACK.file}
-              download={AUDIO_PACK.fileName}
+              href="#packs"
               className="inline-flex h-9 items-center gap-2 border border-white/15 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-zinc-300 transition-colors hover:border-accent hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <Download size={13} aria-hidden="true" />
-              <span className="hidden sm:inline">Audio pack</span>
-              <span className="sm:hidden">Pack</span>
+              <Music2 size={13} aria-hidden="true" />
+              <span className="hidden sm:inline">Audio packs</span>
+              <span className="sm:hidden">Packs</span>
             </a>
           </div>
         </div>
@@ -225,7 +242,7 @@ export default function BB8Resources() {
             <div>
               <div className="inline-flex items-center gap-3 border border-accent/35 bg-accent/[0.07] px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-accent">
                 <Music2 size={12} aria-hidden="true" />
-                Fan resource vault / Audio pack 01
+                Fan resource vault / Two audio packs
               </div>
               <h1 className="mt-6 max-w-3xl text-[clamp(42px,9vw,76px)] font-black uppercase leading-[0.88] tracking-tight">
                 A library
@@ -236,33 +253,34 @@ export default function BB8Resources() {
               </h1>
               <p className="mt-7 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
                 BB-8 and BB-9E sounds and files to download, remix, and build with.
-                Starting with 107 audio clips exported from Star Wars Battlefront II.
+                {TOTAL_SOUNDS} clips across two packs, starting with the Star Wars
+                Battlefront II export and Jen&apos;s BB-9E set.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href={AUDIO_PACK.file}
-                  download={AUDIO_PACK.fileName}
+                <button
+                  type="button"
+                  onClick={scrollToPacks}
                   className="inline-flex items-center justify-center gap-3 border border-accent bg-accent px-7 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-black transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  <Download size={16} aria-hidden="true" />
-                  Download audio pack
-                </a>
+                  <Music2 size={16} aria-hidden="true" />
+                  Browse audio packs
+                </button>
                 <button
                   type="button"
                   onClick={scrollToLibrary}
                   className="inline-flex items-center justify-center gap-3 border border-white/20 px-7 py-4 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-300 transition-colors hover:border-white hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  Browse 107 sounds
+                  Browse {TOTAL_SOUNDS} sounds
                 </button>
               </div>
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-600">
-                <span>107 clips</span>
+                <span>{TOTAL_SOUNDS} clips</span>
+                <span className="text-accent/60">/</span>
+                <span>{AUDIO_PACKS.length} packs</span>
                 <span className="text-accent/60">/</span>
                 <span>2 droids</span>
                 <span className="text-accent/60">/</span>
-                <span>48 kHz WAV</span>
-                <span className="text-accent/60">/</span>
-                <span>{formatBytes(AUDIO_PACK.fileSize)} pack</span>
+                <span>MP3 previews</span>
               </div>
             </div>
 
@@ -282,6 +300,7 @@ export default function BB8Resources() {
                   onClick={() => {
                     setDroid('BB-8');
                     setCategory('All');
+                    setPack('all');
                     setSearch('');
                     setVisibleCount(24);
                     scrollToLibrary();
@@ -293,7 +312,9 @@ export default function BB8Resources() {
                     <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">
                       BB-8
                     </span>
-                    <span className="font-mono text-[9px] text-zinc-500">68 clips</span>
+                    <span className="font-mono text-[9px] text-zinc-500">
+                      {DROID_COUNTS.find((item) => item.droid === 'BB-8')?.count} clips
+                    </span>
                   </span>
                 </button>
                 <button
@@ -301,6 +322,7 @@ export default function BB8Resources() {
                   onClick={() => {
                     setDroid('BB-9E');
                     setCategory('All');
+                    setPack('all');
                     setSearch('');
                     setVisibleCount(24);
                     scrollToLibrary();
@@ -312,19 +334,22 @@ export default function BB8Resources() {
                     <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-200">
                       BB-9E
                     </span>
-                    <span className="font-mono text-[9px] text-zinc-500">27 clips</span>
+                    <span className="font-mono text-[9px] text-zinc-500">
+                      {DROID_COUNTS.find((item) => item.droid === 'BB-9E')?.count} clips
+                    </span>
                   </span>
                 </button>
               </div>
               <div className="flex items-center justify-between border-t border-white/10 px-4 py-3">
                 <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-500">
-                  12 generated droid clips
+                  {DROID_COUNTS.find((item) => item.droid === 'Generated')?.count} generated droid clips
                 </span>
                 <button
                   type="button"
                   onClick={() => {
                     setDroid('Generated');
                     setCategory('All');
+                    setPack('all');
                     setSearch('');
                     setVisibleCount(24);
                     scrollToLibrary();
@@ -341,10 +366,10 @@ export default function BB8Resources() {
           <div className="relative border-t border-white/10 bg-black/60">
             <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-white/10 md:grid-cols-4">
               {[
-                { label: 'Audio clips', value: '107', detail: 'Every file indexed' },
+                { label: 'Audio clips', value: String(TOTAL_SOUNDS), detail: 'Every file indexed' },
+                { label: 'Audio packs', value: String(AUDIO_PACKS.length).padStart(2, '0'), detail: 'Battlefront + Jen' },
                 { label: 'Droids', value: '02', detail: 'BB-8 + BB-9E' },
-                { label: 'Source format', value: '48k', detail: 'WAV originals' },
-                { label: 'Preview format', value: 'MP3', detail: '128 kbps in browser' },
+                { label: 'Preview format', value: 'MP3', detail: 'All browser ready' },
               ].map((stat) => (
                 <div key={stat.label} className="px-4 py-4 sm:px-6">
                   <p className="truncate font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">
@@ -360,72 +385,102 @@ export default function BB8Resources() {
           </div>
         </section>
 
-        <section id="pack" className="scroll-mt-20 border-b border-white/10 py-20 md:py-24">
+        <section id="packs" className="scroll-mt-20 border-b border-white/10 py-20 md:py-24">
           <div className="mx-auto max-w-7xl px-6">
-            <div className="grid border border-white/15 bg-[#04070d] lg:grid-cols-[1.1fr_0.9fr]">
-              <div className="p-6 sm:p-8 lg:p-10">
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-[10px] font-bold tracking-[0.28em] text-accent">PACK 01</span>
-                  <span className="h-px w-8 bg-accent/40" aria-hidden="true" />
-                  <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-500">
-                    Audio
-                  </span>
-                </div>
-                <h2 className="mt-4 text-3xl font-black uppercase leading-none tracking-tight md:text-5xl">
-                  BB-8 &amp; BB-9E
-                  <br />
-                  Audio Pack
-                </h2>
-                <p className="mt-5 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-                  Emotes, happy and sad reactions, ability sounds, and a set of generated droid
-                  vocals. Original 48 kHz WAVs are bundled in the ZIP; the sounds below are MP3
-                  previews for quick auditioning.
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-accent">
+                  The downloads
                 </p>
-
-                <div className="mt-7 grid grid-cols-2 gap-px border border-white/10 bg-white/10 sm:grid-cols-4">
-                  {[
-                    ['107', 'clips'],
-                    ['68', 'BB-8'],
-                    ['27', 'BB-9E'],
-                    ['12', 'generated'],
-                  ].map(([value, label]) => (
-                    <div key={label} className="bg-[#04070d] px-3 py-3">
-                      <p className="text-xl font-black tracking-tight text-white">{value}</p>
-                      <p className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.16em] text-zinc-600">
-                        {label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                  <a
-                    href={AUDIO_PACK.file}
-                    download={AUDIO_PACK.fileName}
-                    className="inline-flex items-center justify-center gap-3 border border-accent bg-accent px-6 py-3.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-black transition-colors hover:bg-white"
-                  >
-                    <Download size={15} aria-hidden="true" />
-                    Download WAV pack ({formatBytes(AUDIO_PACK.fileSize)})
-                  </a>
-                  <button
-                    type="button"
-                    onClick={scrollToLibrary}
-                    className="inline-flex items-center justify-center gap-2 border border-white/15 px-5 py-3.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-300 transition-colors hover:border-white hover:text-white"
-                  >
-                    Preview the sounds
-                    <ArrowRight size={13} aria-hidden="true" />
-                  </button>
-                </div>
+                <h2 className="mt-4 text-4xl font-black uppercase leading-none tracking-tight md:text-6xl">
+                  Two audio packs
+                </h2>
               </div>
+              <p className="max-w-md text-sm leading-relaxed text-zinc-400">
+                Two audio sources, one library. Grab the original WAV packs or preview
+                every clip below before you download.
+              </p>
+            </div>
 
-              <div className="border-t border-white/10 p-6 sm:p-8 lg:border-l lg:border-t-0 lg:p-10">
+            <div className="mt-8 grid gap-4 lg:grid-cols-2">
+              {AUDIO_PACKS.map((pack) => (
+                <article key={pack.id} className="flex flex-col border border-white/15 bg-[#04070d]">
+                  <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent">
+                      Pack {pack.number}
+                    </span>
+                    <span className="truncate font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
+                      {pack.source}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <h3 className="text-3xl font-black uppercase leading-none tracking-tight">
+                      {pack.title}
+                    </h3>
+                    <p className="mt-4 text-sm leading-relaxed text-zinc-400">{pack.description}</p>
+
+                    <div className="mt-6 grid grid-cols-3 gap-px border border-white/10 bg-white/10">
+                      {[
+                        [String(pack.clips), 'clips'],
+                        [String(pack.wavFiles), 'WAV files'],
+                        [formatBytes(pack.fileSize), 'download'],
+                      ].map(([value, label]) => (
+                        <div key={label} className="bg-[#04070d] px-3 py-3">
+                          <p className="text-lg font-black tracking-tight text-white">{value}</p>
+                          <p className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.14em] text-zinc-600">
+                            {label}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-600">
+                      {pack.formats}
+                    </p>
+                    {pack.credit ? (
+                      <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-cyan-300/80">
+                        Shared with thanks to {pack.credit}
+                      </p>
+                    ) : null}
+
+                    <div className="mt-auto flex flex-col gap-2 pt-6 sm:flex-row">
+                      <a
+                        href={pack.file}
+                        download={pack.fileName}
+                        className="inline-flex items-center justify-center gap-2 border border-accent bg-accent px-4 py-3 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-black transition-colors hover:bg-white"
+                      >
+                        <Download size={13} aria-hidden="true" />
+                        Download pack
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPack(pack.id);
+                          setDroid('All');
+                          setCategory('All');
+                          setSearch('');
+                          setVisibleCount(24);
+                          scrollToLibrary();
+                        }}
+                        className="inline-flex items-center justify-center gap-2 border border-white/15 px-4 py-3 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-zinc-300 transition-colors hover:border-white hover:text-white"
+                      >
+                        Preview pack
+                        <ArrowRight size={12} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-4 grid border border-white/15 bg-[#04070d] lg:grid-cols-[1.08fr_0.92fr]">
+              <div className="p-6 sm:p-8">
                 <div className="flex items-center justify-between">
                   <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
                     What&apos;s inside
                   </p>
                   <FileAudio size={18} className="text-accent" aria-hidden="true" />
                 </div>
-                <div className="mt-6 flex h-16 items-end gap-1" aria-hidden="true">
+                <div className="mt-6 flex h-14 items-end gap-1" aria-hidden="true">
                   {WAVE_HEIGHTS.map((height, index) => (
                     <span
                       key={index}
@@ -434,7 +489,7 @@ export default function BB8Resources() {
                     />
                   ))}
                 </div>
-                <div className="mt-6 space-y-3">
+                <div className="mt-6 grid gap-x-6 gap-y-2 sm:grid-cols-2">
                   {CATEGORY_COUNTS.map(({ category: name, count }) => (
                     <button
                       key={name}
@@ -442,39 +497,44 @@ export default function BB8Resources() {
                       onClick={() => {
                         setCategory(name);
                         setDroid('All');
+                        setPack('all');
                         setSearch('');
                         setVisibleCount(24);
                         scrollToLibrary();
                       }}
-                      className="group flex w-full items-center gap-3 border-b border-white/10 pb-3 text-left transition-colors hover:border-accent/40"
+                      className="group flex w-full items-center gap-2 border-b border-white/10 pb-2 text-left transition-colors hover:border-accent/40"
                     >
-                      <span className="w-24 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-zinc-400">
+                      <span className="w-16 shrink-0 font-mono text-[8px] font-bold uppercase tracking-[0.12em] text-zinc-400 sm:w-20">
                         {name}
                       </span>
                       <span className="h-1 flex-1 bg-white/10">
                         <span
                           className="block h-1 bg-accent/70 transition-all group-hover:bg-accent"
-                          style={{ width: `${(count / DROID_SOUNDS.length) * 100}%` }}
+                          style={{ width: `${(count / TOTAL_SOUNDS) * 100}%` }}
                         />
                       </span>
-                      <span className="w-6 text-right font-mono text-[10px] text-zinc-500">{count}</span>
+                      <span className="w-5 text-right font-mono text-[9px] text-zinc-500">{count}</span>
                     </button>
                   ))}
                 </div>
               </div>
-            </div>
 
-            <div className="mt-4 border border-amber-300/20 bg-amber-300/[0.04] px-5 py-4">
-              <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-amber-300">
-                About this pack
-              </p>
-              <p className="mt-2 max-w-4xl text-sm leading-relaxed text-zinc-400">
-                Fan-made audio exported from the Frostbite engine in <span className="text-zinc-200">Star Wars Battlefront II</span>.
-                Star Wars, Battlefront, BB-8, and BB-9E are trademarks of Lucasfilm Ltd. and
-                Electronic Arts / DICE. This is an unofficial fan resource, not affiliated with or
-                endorsed by them. Check the rights that apply before publishing or selling work
-                that uses these files.
-              </p>
+              <div className="border-t border-white/10 p-6 sm:p-8 lg:border-l lg:border-t-0">
+                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-amber-300">
+                  About these packs
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                  Pack 01 is fan-made audio exported from the Frostbite engine in{' '}
+                  <span className="text-zinc-200">Star Wars Battlefront II</span>. Pack 02 is
+                  Jen&apos;s BB-9E SFX v001, shared with thanks to Jen.
+                </p>
+                <p className="mt-4 text-sm leading-relaxed text-zinc-500">
+                  Star Wars, Battlefront, BB-8, and BB-9E are trademarks of Lucasfilm Ltd. and
+                  Electronic Arts / DICE. This is an unofficial fan resource, not affiliated with
+                  or endorsed by them. Check the rights that apply before publishing or selling
+                  work that uses these files.
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -491,8 +551,8 @@ export default function BB8Resources() {
                 </h2>
               </div>
               <p className="max-w-md text-sm leading-relaxed text-zinc-400">
-                Audition every clip in the browser. Filter by droid, action, or search the original
-                file names. Download the ZIP for the untouched WAVs.
+                Audition every clip in the browser. Filter by pack, droid, or action, or search
+                the original file names. Download the ZIPs for the untouched WAVs.
               </p>
             </div>
 
@@ -526,6 +586,26 @@ export default function BB8Resources() {
               </label>
 
               <div className="mt-4 flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="w-16 shrink-0 font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-zinc-600">
+                    Pack
+                  </span>
+                  {PACK_FILTERS.map((option) => (
+                    <FilterChip
+                      key={option.id}
+                      active={pack === option.id}
+                      onClick={() => {
+                        setPack(option.id);
+                        setVisibleCount(24);
+                      }}
+                    >
+                      {option.label}
+                      {option.id !== 'all'
+                        ? ` ${PACK_COUNTS.find((item) => item.id === option.id)?.count ?? ''}`
+                        : ''}
+                    </FilterChip>
+                  ))}
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="w-16 shrink-0 font-mono text-[8px] font-bold uppercase tracking-[0.18em] text-zinc-600">
                     Droid
@@ -738,7 +818,7 @@ export default function BB8Resources() {
                 </p>
                 <div className="mt-4 divide-y divide-white/10 border-y border-white/10">
                   {[
-                    ['Audio pack', '107 WAV clips + MP3 previews'],
+                    ['Audio packs', `${AUDIO_PACKS.length} packs · ${TOTAL_SOUNDS} clips`],
                     ['Next up', 'Models, textures, and project files'],
                     ['Attribution', 'Fan-made · not affiliated'],
                   ].map(([label, value]) => (
@@ -771,8 +851,8 @@ export default function BB8Resources() {
               <a href="/bb8" className="transition-colors hover:text-brand">BB-8</a>
               <a href="/bb9" className="transition-colors hover:text-brand">BB-9E</a>
               <a href="/apps" className="transition-colors hover:text-brand">Apps</a>
-              <a href={AUDIO_PACK.file} download={AUDIO_PACK.fileName} className="transition-colors hover:text-accent">
-                Download pack
+              <a href="#packs" className="transition-colors hover:text-accent">
+                Audio packs
               </a>
             </div>
           </div>
