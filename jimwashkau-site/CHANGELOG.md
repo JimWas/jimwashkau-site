@@ -6,6 +6,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 ### Added
 
+- Added `/flagview`, a full-screen four-channel flag comparison tool with 250 territories, synchronized zoom, and vexillology specs.
 - Added `/bb8-resources`, a BB-8 and BB-9E resource vault with 107 searchable audio previews and a downloadable 48 kHz WAV pack.
 - Added Jen’s BB-9E SFX v001 as a second audio pack: 33 unique BB-9E sounds in 16-bit and 32-bit float WAV formats, with 33 more browser previews.
 - Added `/spark-play`, a single-user dating field guide with eight decks of conversation prompts, games, and follow-ups.

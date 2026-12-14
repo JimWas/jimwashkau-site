@@ -72,6 +72,15 @@
     "image": "/social/apps-13790c9c8b79.png"
   },
   {
+    "path": "/flagview",
+    "title": "FlagView | Multiview Flag Comparison Tool",
+    "description": "Compare up to four flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories in crisp vector SVG.",
+    "headline": "FOUR FLAGS. ONE SCREEN.",
+    "label": "FlagView",
+    "mark": "FLAG",
+    "image": "/social/flagview-ce99986ba832.png"
+  },
+  {
     "path": "/spark-play",
     "title": "Spark & Play | The Date Book",
     "description": "A one-phone dating field guide for dates with women: 106 conversation prompts, eight decks, and guided follow-ups to keep a first date moving.",

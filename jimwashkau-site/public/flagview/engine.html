@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FlagView | Multiview Flag Comparison Tool</title>
+  <meta name="description" content="Compare up to four flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories in crisp vector SVG." />
+  <link rel="canonical" href="https://www.jimwashkau.com/flagview" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="JimWashkau.com" />
+  <meta property="og:title" content="FlagView | Multiview Flag Comparison Tool" />
+  <meta property="og:description" content="Compare up to four flags side by side with synchronized zoom, pan, and vexillology specs." />
+  <meta property="og:url" content="https://www.jimwashkau.com/flagview" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:site" content="@JimWashkau" />
+  <meta name="twitter:title" content="FlagView | Multiview Flag Comparison Tool" />
+  <meta name="twitter:description" content="Compare up to four flags side by side with synchronized zoom, pan, and vexillology specs." />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            broadcast: {
+              bg: '#0a0c10',
+              panel: '#12161f',
+              surface: '#171c28',
+              border: '#1e2533',
+              accent: '#38bdf8',
+              live: '#ef4444',
+              sync: '#10b981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbar for Selector & Inspector */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0c10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2533;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2d3748;
+    }
+
+    /* Subtle Dark Broadcast Transparency/Matte Checkerboard */
+    .flag-stage-matte {
+      background-color: #0d1017;
+      background-image: 
+        linear-gradient(45deg, #131823 25%, transparent 25%), 
+        linear-gradient(-45deg, #131823 25%, transparent 25%), 
+        linear-gradient(45deg, transparent 75%, #131823 75%), 
+        linear-gradient(-45deg, transparent 75%, #131823 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0px;
+    }
+
+    /* Broadcast Monitor Viewfinder Brackets */
+    .bracket-tl::before, .bracket-tl::after,
+    .bracket-tr::before, .bracket-tr::after,
+    .bracket-bl::before, .bracket-bl::after,
+    .bracket-br::before, .bracket-br::after {
+      content: '';
+      position: absolute;
+      background-color: rgba(148, 163, 184, 0.35);
+      pointer-events: none;
+      transition: background-color 0.2s ease;
+    }
+    .channel-active .bracket-tl::before, .channel-active .bracket-tl::after,
+    .channel-active .bracket-tr::before, .channel-active .bracket-tr::after,
+    .channel-active .bracket-bl::before, .channel-active .bracket-bl::after,
+    .channel-active .bracket-br::before, .channel-active .bracket-br::after {
+      background-color: #38bdf8;
+    }
+
+    .bracket-tl::before { top: 8px; left: 8px; width: 10px; height: 1.5px; }
+    .bracket-tl::after  { top: 8px; left: 8px; width: 1.5px; height: 10px; }
+    .bracket-tr::before { top: 8px; right: 8px; width: 10px; height: 1.5px; }
+    .bracket-tr::after  { top: 8px; right: 8px; width: 1.5px; height: 10px; }
+    .bracket-bl::before { bottom: 8px; left: 8px; width: 10px; height: 1.5px; }
+    .bracket-bl::after  { bottom: 8px; left: 8px; width: 1.5px; height: 10px; }
+    .bracket-br::before { bottom: 8px; right: 8px; width: 10px; height: 1.5px; }
+    .bracket-br::after  { bottom: 8px; right: 8px; width: 1.5px; height: 10px; }
+
+    /* Crisp SVG Vector Scaling */
+    .flag-vector-img {
+      user-select: none;
+      -webkit-user-drag: none;
+      will-change: transform;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.65));
+    }
+
+    /* HUD Glassmorphism */
+    .hud-pill {
+      background: rgba(18, 22, 31, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Prevent pull-to-refresh on touch devices while panning */
+    body {
+      overscroll-behavior: none;
+    }
+
+    /* Grid Layout Transitions */
+    .multiview-grid {
+      display: grid;
+      gap: 6px;
+      padding: 6px;
+      width: 100%;
+      height: 100%;
+    }
+    .layout-quad {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .layout-focus {
+      grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+    @media (max-width: 768px) {
+      .layout-focus {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 2.2fr) minmax(0, 1fr);
+      }
+    }
+    .layout-side {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+    @media (max-width: 640px) {
+      .layout-side {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .layout-full {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    /* Subtle pulse for live indicator */
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+    .animate-live-dot {
+      animation: pulse-live 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-broadcast-bg text-slate-100 font-sans h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- ===================================================================== -->
+  <!-- TOP BROADCAST CONTROL BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="bg-broadcast-panel border-b border-broadcast-border px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0">
+    
+    <!-- Left: Brand & Live Feed Status -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <a href="/" target="_top" title="Back to JimWashkau.com" aria-label="Back to JimWashkau.com" class="flex h-7 w-7 items-center justify-center rounded border border-broadcast-border text-slate-400 transition-colors hover:border-sky-400/40 hover:text-sky-400">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        </a>
+        <div class="w-7 h-7 rounded bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+          <i data-lucide="tv" class="w-4 h-4"></i>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-xs sm:text-sm tracking-wider text-white">FLAGVIEW <span class="text-slate-500">//</span> <span class="text-sky-400">MULTIVIEW</span></span>
+            <span id="feed-badge" class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-red-500/15 border border-red-500/30 text-[10px] font-mono font-semibold text-red-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-live-dot"></span>
+              <span id="feed-badge-text">4-CH FEED</span>
+            </span>
+          </div>
+          <span class="text-[10px] font-mono text-slate-400 hidden sm:inline">VECTOR VEXILLOLOGY TELEMETRY &bull; 1000% OPTICAL ZOOM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Layout Switcher & Sync Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      
+      <!-- Layout Switcher Pill Group -->
+      <div class="flex items-center bg-broadcast-bg p-0.5 rounded-lg border border-broadcast-border" role="group" aria-label="Multiview Layout">
+        <button onclick="setLayout('quad')" id="btn-layout-quad" title="2x2 Quad View (4 Screens)" class="layout-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all bg-sky-500/20 text-sky-300 border border-sky-500/40">
+          <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">2x2 Quad</span>
+        </button>
+        <button onclick="setLayout('focus')" id="btn-layout-focus" title="1+3 Focus View (1 Main + 3 Side)" class="layout-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all border border-transparent">
+          <i data-lucide="layout-panel-left" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">1+3 Focus</span>
+        </button>
+        <button onclick="setLayout('side')" id="btn-layout-side" title="Side-by-Side (2 Screens)" class="layout-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all border border-transparent">
+          <i data-lucide="columns-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Side-by-Side</span>
+        </button>
+        <button onclick="setLayout('full')" id="btn-layout-full" title="1x1 Fullscreen Single Feed" class="layout-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-white transition-all border border-transparent">
+          <i data-lucide="square" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">1x1 Full</span>
+        </button>
+      </div>
+
+      <!-- Sync Zoom & Pan Toggle -->
+      <button onclick="toggleSync()" id="btn-sync" title="Synchronize Zoom & Pan across all channels" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 text-xs font-medium transition-all hover:bg-emerald-500/25">
+        <i data-lucide="link" id="sync-icon" class="w-3.5 h-3.5"></i>
+        <span class="font-mono text-[11px] font-semibold">SYNC: <span id="sync-status">ON</span></span>
+      </button>
+
+      <!-- Reset All Views -->
+      <button onclick="resetAllViews()" title="Reset Zoom & Pan on all channels (R)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-broadcast-border bg-broadcast-surface hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium transition-all">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Reset All</span>
+      </button>
+
+      <!-- Toggle Vexillology Inspector -->
+      <button onclick="toggleInspector()" id="btn-inspector" title="Toggle Side-by-Side Vexillology Specs" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-broadcast-border bg-broadcast-surface hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium transition-all">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-sky-400"></i>
+        <span class="hidden lg:inline">Compare Specs</span>
+      </button>
+    </div>
+
+    <!-- Right: Quick Presets Dropdown -->
+    <div class="relative" id="preset-dropdown-container">
+      <button onclick="togglePresetMenu()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition-all shadow-lg shadow-sky-500/15">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Matchups &amp; Presets</span>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+      </button>
+
+      <!-- Presets Popover -->
+      <div id="preset-menu" class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-broadcast-panel border border-broadcast-border shadow-2xl z-50 overflow-hidden">
+        <div class="px-3.5 py-2.5 border-b border-broadcast-border bg-broadcast-bg/60 flex items-center justify-between">
+          <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-sky-400">Famous Confusable Matchups</span>
+          <span class="text-[10px] font-mono text-slate-400">CLICK TO LOAD</span>
+        </div>
+        <div id="preset-list" class="max-h-96 overflow-y-auto divide-y divide-broadcast-border/60">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN MULTIVIEW WORKSPACE (4 CHANNELS)                                 -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 relative overflow-hidden bg-broadcast-bg flex flex-col">
+    <div id="multiview-grid" class="multiview-grid layout-quad flex-1">
+      <!-- 4 Broadcast Channel Monitors injected by JS -->
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VEXILLOLOGY INSPECTOR DRAWER (BOTTOM TELEMETRY BAR)                   -->
+  <!-- ===================================================================== -->
+  <section id="inspector-drawer" class="hidden bg-broadcast-panel border-t border-broadcast-border z-30 shrink-0 transition-all">
+    <div class="px-3 py-1.5 border-b border-broadcast-border bg-broadcast-bg/70 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="ruler" class="w-3.5 h-3.5 text-sky-400"></i>
+        <span class="font-mono text-[11px] font-bold tracking-wider uppercase text-slate-200">Vexillology Telemetry &amp; Proportion Inspector</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-[10px] font-mono text-slate-400 hidden sm:inline">TIP: USE SYNC ZOOM TO COMPARE COATS OF ARMS &amp; CANTONS</span>
+        <button onclick="toggleInspector()" class="text-slate-400 hover:text-white p-0.5 rounded">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <div id="inspector-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-broadcast-border max-h-48 overflow-y-auto">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- COUNTRY & TERRITORY SELECTOR MODAL                                    -->
+  <!-- ===================================================================== -->
+  <div id="selector-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-broadcast-panel border border-broadcast-border rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <!-- Modal Header -->
+      <div class="px-4 py-3 border-b border-broadcast-border flex items-center justify-between bg-broadcast-bg/60">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-channel-badge" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-400 font-mono text-xs font-bold">CH 01</span>
+          <h2 class="font-semibold text-sm sm:text-base text-white">Select Country or Territory Feed</h2>
+        </div>
+        <button onclick="closeSelectorModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Search & Region Filters -->
+      <div class="p-3 sm:p-4 border-b border-broadcast-border space-y-3 bg-broadcast-panel">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input 
+            type="text" 
+            id="country-search-input" 
+            placeholder="Search by country name, ISO code (e.g. CH, JP, US), or feature..." 
+            class="w-full bg-broadcast-bg border border-broadcast-border focus:border-sky-500 rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
+            oninput="filterCountries()"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Region Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="region-pills">
+          <button onclick="setRegionFilter('All')" data-region="All" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-sky-500 text-slate-950 font-semibold whitespace-nowrap">All Regions</button>
+          <button onclick="setRegionFilter('Europe')" data-region="Europe" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Europe</button>
+          <button onclick="setRegionFilter('Asia')" data-region="Asia" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Asia</button>
+          <button onclick="setRegionFilter('Africa')" data-region="Africa" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Africa</button>
+          <button onclick="setRegionFilter('Americas')" data-region="Americas" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Americas</button>
+          <button onclick="setRegionFilter('Oceania')" data-region="Oceania" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Oceania</button>
+          <button onclick="setRegionFilter('Territories')" data-region="Territories" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Territories &amp; Misc</button>
+        </div>
+      </div>
+
+      <!-- Results Count & Grid -->
+      <div class="px-4 py-1.5 bg-broadcast-bg/40 border-b border-broadcast-border/60 flex justify-between items-center text-[11px] font-mono text-slate-400">
+        <span id="selector-count">Showing 250 territories</span>
+        <span>VECTOR SVG FEED</span>
+      </div>
+      
+      <div id="country-grid" class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 flex-1">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION DATA & ENGINE SCRIPT                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Comprehensive Dataset of ~250 Sovereign Nations & Territories
+     * Includes ISO 3166-1 alpha-2 codes for crisp vector SVGs via flagcdn.com,
+     * Region classification, and curated vexillological metadata for popular/notable flags.
+     */
+    const COUNTRIES = [
+      { code: "af", name: "Afghanistan", region: "Asia" },
+      { code: "ax", name: "Åland Islands", region: "Territories" },
+      { code: "al", name: "Albania", region: "Europe" },
+      { code: "dz", name: "Algeria", region: "Africa" },
+      { code: "as", name: "American Samoa", region: "Territories" },
+      { code: "ad", name: "Andorra", region: "Europe" },
+      { code: "ao", name: "Angola", region: "Africa" },
+      { code: "ai", name: "Anguilla", region: "Territories" },
+      { code: "aq", name: "Antarctica", region: "Territories" },
+      { code: "ag", name: "Antigua and Barbuda", region: "Americas" },
+      { code: "ar", name: "Argentina", region: "Americas" },
+      { code: "am", name: "Armenia", region: "Asia" },
+      { code: "aw", name: "Aruba", region: "Territories" },
+      { code: "au", name: "Australia", region: "Oceania" },
+      { code: "at", name: "Austria", region: "Europe" },
+      { code: "az", name: "Azerbaijan", region: "Asia" },
+      { code: "bs", name: "Bahamas", region: "Americas" },
+      { code: "bh", name: "Bahrain", region: "Asia" },
+      { code: "bd", name: "Bangladesh", region: "Asia" },
+      { code: "bb", name: "Barbados", region: "Americas" },
+      { code: "by", name: "Belarus", region: "Europe" },
+      { code: "be", name: "Belgium", region: "Europe" },
+      { code: "bz", name: "Belize", region: "Americas" },
+      { code: "bj", name: "Benin", region: "Africa" },
+      { code: "bm", name: "Bermuda", region: "Territories" },
+      { code: "bt", name: "Bhutan", region: "Asia" },
+      { code: "bo", name: "Bolivia", region: "Americas" },
+      { code: "bq", name: "Bonaire, Sint Eustatius and Saba", region: "Territories" },
+      { code: "ba", name: "Bosnia and Herzegovina", region: "Europe" },
+      { code: "bw", name: "Botswana", region: "Africa" },
+      { code: "bv", name: "Bouvet Island", region: "Territories" },
+      { code: "br", name: "Brazil", region: "Americas" },
+      { code: "io", name: "British Indian Ocean Territory", region: "Territories" },
+      { code: "bn", name: "Brunei", region: "Asia" },
+      { code: "bg", name: "Bulgaria", region: "Europe" },
+      { code: "bf", name: "Burkina Faso", region: "Africa" },
+      { code: "bi", name: "Burundi", region: "Africa" },
+      { code: "cv", name: "Cabo Verde", region: "Africa" },
+      { code: "kh", name: "Cambodia", region: "Asia" },
+      { code: "cm", name: "Cameroon", region: "Africa" },
+      { code: "ca", name: "Canada", region: "Americas" },
+      { code: "ky", name: "Cayman Islands", region: "Territories" },
+      { code: "cf", name: "Central African Republic", region: "Africa" },
+      { code: "td", name: "Chad", region: "Africa" },
+      { code: "cl", name: "Chile", region: "Americas" },
+      { code: "cn", name: "China", region: "Asia" },
+      { code: "cx", name: "Christmas Island", region: "Territories" },
+      { code: "cc", name: "Cocos (Keeling) Islands", region: "Territories" },
+      { code: "co", name: "Colombia", region: "Americas" },
+      { code: "km", name: "Comoros", region: "Africa" },
+      { code: "cg", name: "Congo (Republic)", region: "Africa" },
+      { code: "cd", name: "Congo (Democratic Republic)", region: "Africa" },
+      { code: "ck", name: "Cook Islands", region: "Territories" },
+      { code: "cr", name: "Costa Rica", region: "Americas" },
+      { code: "ci", name: "Côte d'Ivoire", region: "Africa" },
+      { code: "hr", name: "Croatia", region: "Europe" },
+      { code: "cu", name: "Cuba", region: "Americas" },
+      { code: "cw", name: "Curaçao", region: "Territories" },
+      { code: "cy", name: "Cyprus", region: "Europe" },
+      { code: "cz", name: "Czechia", region: "Europe" },
+      { code: "dk", name: "Denmark", region: "Europe" },
+      { code: "dj", name: "Djibouti", region: "Africa" },
+      { code: "dm", name: "Dominica", region: "Americas" },
+      { code: "do", name: "Dominican Republic", region: "Americas" },
+      { code: "ec", name: "Ecuador", region: "Americas" },
+      { code: "eg", name: "Egypt", region: "Africa" },
+      { code: "sv", name: "El Salvador", region: "Americas" },
+      { code: "gq", name: "Equatorial Guinea", region: "Africa" },
+      { code: "er", name: "Eritrea", region: "Africa" },
+      { code: "ee", name: "Estonia", region: "Europe" },
+      { code: "sz", name: "Eswatini", region: "Africa" },
+      { code: "et", name: "Ethiopia", region: "Africa" },
+      { code: "fk", name: "Falkland Islands", region: "Territories" },
+      { code: "fo", name: "Faroe Islands", region: "Territories" },
+      { code: "fj", name: "Fiji", region: "Oceania" },
+      { code: "fi", name: "Finland", region: "Europe" },
+      { code: "fr", name: "France", region: "Europe" },
+      { code: "gf", name: "French Guiana", region: "Territories" },
+      { code: "pf", name: "French Polynesia", region: "Territories" },
+      { code: "tf", name: "French Southern Territories", region: "Territories" },
+      { code: "ga", name: "Gabon", region: "Africa" },
+      { code: "gm", name: "Gambia", region: "Africa" },
+      { code: "ge", name: "Georgia", region: "Asia" },
+      { code: "de", name: "Germany", region: "Europe" },
+      { code: "gh", name: "Ghana", region: "Africa" },
+      { code: "gi", name: "Gibraltar", region: "Territories" },
+      { code: "gr", name: "Greece", region: "Europe" },
+      { code: "gl", name: "Greenland", region: "Territories" },
+      { code: "gd", name: "Grenada", region: "Americas" },
+      { code: "gp", name: "Guadeloupe", region: "Territories" },
+      { code: "gu", name: "Guam", region: "Territories" },
+      { code: "gt", name: "Guatemala", region: "Americas" },
+      { code: "gg", name: "Guernsey", region: "Territories" },
+      { code: "gn", name: "Guinea", region: "Africa" },
+      { code: "gw", name: "Guinea-Bissau", region: "Africa" },
+      { code: "gy", name: "Guyana", region: "Americas" },
+      { code: "ht", name: "Haiti", region: "Americas" },
+      { code: "hm", name: "Heard Island and McDonald Islands", region: "Territories" },
+      { code: "va", name: "Vatican City (Holy See)", region: "Europe" },
+      { code: "hn", name: "Honduras", region: "Americas" },
+      { code: "hk", name: "Hong Kong", region: "Territories" },
+      { code: "hu", name: "Hungary", region: "Europe" },
+      { code: "is", name: "Iceland", region: "Europe" },
+      { code: "in", name: "India", region: "Asia" },
+      { code: "id", name: "Indonesia", region: "Asia" },
+      { code: "ir", name: "Iran", region: "Asia" },
+      { code: "iq", name: "Iraq", region: "Asia" },
+      { code: "ie", name: "Ireland", region: "Europe" },
+      { code: "im", name: "Isle of Man", region: "Territories" },
+      { code: "il", name: "Israel", region: "Asia" },
+      { code: "it", name: "Italy", region: "Europe" },
+      { code: "jm", name: "Jamaica", region: "Americas" },
+      { code: "jp", name: "Japan", region: "Asia" },
+      { code: "je", name: "Jersey", region: "Territories" },
+      { code: "jo", name: "Jordan", region: "Asia" },
+      { code: "kz", name: "Kazakhstan", region: "Asia" },
+      { code: "ke", name: "Kenya", region: "Africa" },
+      { code: "ki", name: "Kiribati", region: "Oceania" },
+      { code: "kp", name: "North Korea", region: "Asia" },
+      { code: "kr", name: "South Korea", region: "Asia" },
+      { code: "xk", name: "Kosovo", region: "Europe" },
+      { code: "kw", name: "Kuwait", region: "Asia" },
+      { code: "kg", name: "Kyrgyzstan", region: "Asia" },
+      { code: "la", name: "Laos", region: "Asia" },
+      { code: "lv", name: "Latvia", region: "Europe" },
+      { code: "lb", name: "Lebanon", region: "Asia" },
+      { code: "ls", name: "Lesotho", region: "Africa" },
+      { code: "lr", name: "Liberia", region: "Africa" },
+      { code: "ly", name: "Libya", region: "Africa" },
+      { code: "li", name: "Liechtenstein", region: "Europe" },
+      { code: "lt", name: "Lithuania", region: "Europe" },
+      { code: "lu", name: "Luxembourg", region: "Europe" },
+      { code: "mo", name: "Macao", region: "Territories" },
+      { code: "mg", name: "Madagascar", region: "Africa" },
+      { code: "mw", name: "Malawi", region: "Africa" },
+      { code: "my", name: "Malaysia", region: "Asia" },
+      { code: "mv", name: "Maldives", region: "Asia" },
+      { code: "ml", name: "Mali", region: "Africa" },
+      { code: "mt", name: "Malta", region: "Europe" },
+      { code: "mh", name: "Marshall Islands", region: "Oceania" },
+      { code: "mq", name: "Martinique", region: "Territories" },
+      { code: "mr", name: "Mauritania", region: "Africa" },
+      { code: "mu", name: "Mauritius", region: "Africa" },
+      { code: "yt", name: "Mayotte", region: "Territories" },
+      { code: "mx", name: "Mexico", region: "Americas" },
+      { code: "fm", name: "Micronesia", region: "Oceania" },
+      { code: "md", name: "Moldova", region: "Europe" },
+      { code: "mc", name: "Monaco", region: "Europe" },
+      { code: "mn", name: "Mongolia", region: "Asia" },
+      { code: "me", name: "Montenegro", region: "Europe" },
+      { code: "ms", name: "Montserrat", region: "Territories" },
+      { code: "ma", name: "Morocco", region: "Africa" },
+      { code: "mz", name: "Mozambique", region: "Africa" },
+      { code: "mm", name: "Myanmar", region: "Asia" },
+      { code: "na", name: "Namibia", region: "Africa" },
+      { code: "nr", name: "Nauru", region: "Oceania" },
+      { code: "np", name: "Nepal", region: "Asia" },
+      { code: "nl", name: "Netherlands", region: "Europe" },
+      { code: "nc", name: "New Caledonia", region: "Territories" },
+      { code: "nz", name: "New Zealand", region: "Oceania" },
+      { code: "ni", name: "Nicaragua", region: "Americas" },
+      { code: "ne", name: "Niger", region: "Africa" },
+      { code: "ng", name: "Nigeria", region: "Africa" },
+      { code: "nu", name: "Niue", region: "Territories" },
+      { code: "nf", name: "Norfolk Island", region: "Territories" },
+      { code: "mk", name: "North Macedonia", region: "Europe" },
+      { code: "mp", name: "Northern Mariana Islands", region: "Territories" },
+      { code: "no", name: "Norway", region: "Europe" },
+      { code: "om", name: "Oman", region: "Asia" },
+      { code: "pk", name: "Pakistan", region: "Asia" },
+      { code: "pw", name: "Palau", region: "Oceania" },
+      { code: "ps", name: "Palestine", region: "Asia" },
+      { code: "pa", name: "Panama", region: "Americas" },
+      { code: "pg", name: "Papua New Guinea", region: "Oceania" },
+      { code: "py", name: "Paraguay", region: "Americas" },
+      { code: "pe", name: "Peru", region: "Americas" },
+      { code: "ph", name: "Philippines", region: "Asia" },
+      { code: "pn", name: "Pitcairn Islands", region: "Territories" },
+      { code: "pl", name: "Poland", region: "Europe" },
+      { code: "pt", name: "Portugal", region: "Europe" },
+      { code: "pr", name: "Puerto Rico", region: "Territories" },
+      { code: "qa", name: "Qatar", region: "Asia" },
+      { code: "re", name: "Réunion", region: "Territories" },
+      { code: "ro", name: "Romania", region: "Europe" },
+      { code: "ru", name: "Russia", region: "Europe" },
+      { code: "rw", name: "Rwanda", region: "Africa" },
+      { code: "bl", name: "Saint Barthélemy", region: "Territories" },
+      { code: "sh", name: "Saint Helena, Ascension and Tristan da Cunha", region: "Territories" },
+      { code: "kn", name: "Saint Kitts and Nevis", region: "Americas" },
+      { code: "lc", name: "Saint Lucia", region: "Americas" },
+      { code: "mf", name: "Saint Martin", region: "Territories" },
+      { code: "pm", name: "Saint Pierre and Miquelon", region: "Territories" },
+      { code: "vc", name: "Saint Vincent and the Grenadines", region: "Americas" },
+      { code: "ws", name: "Samoa", region: "Oceania" },
+      { code: "sm", name: "San Marino", region: "Europe" },
+      { code: "st", name: "São Tomé and Príncipe", region: "Africa" },
+      { code: "sa", name: "Saudi Arabia", region: "Asia" },
+      { code: "sn", name: "Senegal", region: "Africa" },
+      { code: "rs", name: "Serbia", region: "Europe" },
+      { code: "sc", name: "Seychelles", region: "Africa" },
+      { code: "sl", name: "Sierra Leone", region: "Africa" },
+      { code: "sg", name: "Singapore", region: "Asia" },
+      { code: "sx", name: "Sint Maarten", region: "Territories" },
+      { code: "sk", name: "Slovakia", region: "Europe" },
+      { code: "si", name: "Slovenia", region: "Europe" },
+      { code: "sb", name: "Solomon Islands", region: "Oceania" },
+      { code: "so", name: "Somalia", region: "Africa" },
+      { code: "za", name: "South Africa", region: "Africa" },
+      { code: "gs", name: "South Georgia & South Sandwich Islands", region: "Territories" },
+      { code: "ss", name: "South Sudan", region: "Africa" },
+      { code: "es", name: "Spain", region: "Europe" },
+      { code: "lk", name: "Sri Lanka", region: "Asia" },
+      { code: "sd", name: "Sudan", region: "Africa" },
+      { code: "sr", name: "Suriname", region: "Americas" },
+      { code: "sj", name: "Svalbard and Jan Mayen", region: "Territories" },
+      { code: "se", name: "Sweden", region: "Europe" },
+      { code: "ch", name: "Switzerland", region: "Europe" },
+      { code: "sy", name: "Syria", region: "Asia" },
+      { code: "tw", name: "Taiwan", region: "Asia" },
+      { code: "tj", name: "Tajikistan", region: "Asia" },
+      { code: "tz", name: "Tanzania", region: "Africa" },
+      { code: "th", name: "Thailand", region: "Asia" },
+      { code: "tl", name: "Timor-Leste", region: "Asia" },
+      { code: "tg", name: "Togo", region: "Africa" },
+      { code: "tk", name: "Tokelau", region: "Territories" },
+      { code: "to", name: "Tonga", region: "Oceania" },
+      { code: "tt", name: "Trinidad and Tobago", region: "Americas" },
+      { code: "tn", name: "Tunisia", region: "Africa" },
+      { code: "tr", name: "Turkey", region: "Asia" },
+      { code: "tm", name: "Turkmenistan", region: "Asia" },
+      { code: "tc", name: "Turks and Caicos Islands", region: "Territories" },
+      { code: "tv", name: "Tuvalu", region: "Oceania" },
+      { code: "ug", name: "Uganda", region: "Africa" },
+      { code: "ua", name: "Ukraine", region: "Europe" },
+      { code: "ae", name: "United Arab Emirates", region: "Asia" },
+      { code: "gb", name: "United Kingdom", region: "Europe" },
+      { code: "us", name: "United States", region: "Americas" },
+      { code: "um", name: "U.S. Minor Outlying Islands", region: "Territories" },
+      { code: "uy", name: "Uruguay", region: "Americas" },
+      { code: "uz", name: "Uzbekistan", region: "Asia" },
+      { code: "vu", name: "Vanuatu", region: "Oceania" },
+      { code: "ve", name: "Venezuela", region: "Americas" },
+      { code: "vn", name: "Vietnam", region: "Asia" },
+      { code: "vg", name: "Virgin Islands (British)", region: "Territories" },
+      { code: "vi", name: "Virgin Islands (U.S.)", region: "Territories" },
+      { code: "wf", name: "Wallis and Futuna", region: "Territories" },
+      { code: "eh", name: "Western Sahara", region: "Africa" },
+      { code: "ye", name: "Yemen", region: "Asia" },
+      { code: "zm", name: "Zambia", region: "Africa" },
+      { code: "zw", name: "Zimbabwe", region: "Africa" }
+    ];
+
+    /**
+     * Vexillological Metadata Database (Official Ratios, Swatches & Design Notes)
+     * Fallback automatically computes exact SVG natural ratio upon image load.
+     */
+    const VEX_META = {
+      td: { ratio: "2:3", colors: ["#002664", "#FECB00", "#C60C30"], note: "Uses deeper indigo-blue (#002664) vs Romania's cobalt blue. Adopted 1959." },
+      ro: { ratio: "2:3", colors: ["#002B7F", "#FCD116", "#CE1126"], note: "Cobalt blue hoist stripe; nearly identical to Chad except blue shade." },
+      md: { ratio: "1:2", colors: ["#0046AE", "#FFD200", "#CC092F"], note: "1:2 ratio with central Moldovan eagle holding olive branch & scepter." },
+      ad: { ratio: "7:10", colors: ["#0018A8", "#FEDF00", "#D52B1E"], note: "Unique 7:10 proportion with central coat of arms & 'Virtus Unita Fortior'." },
+      no: { ratio: "8:11", colors: ["#BA0C2F", "#FFFFFF", "#00205B"], note: "Nordic cross proportions 6-1-2-1-6 vertically and 6-1-2-1-12 horizontally." },
+      se: { ratio: "5:8", colors: ["#006AA7", "#FECC02"], note: "Yellow Nordic cross on medium blue field; 5:8 proportion." },
+      fi: { ratio: "11:18", colors: ["#FFFFFF", "#002F6C"], note: "Ultra-marine blue cross on white field; broad 11:18 aspect ratio." },
+      dk: { ratio: "28:37", colors: ["#C8102E", "#FFFFFF"], note: "Dannebrog: oldest continuously used national flag in the world." },
+      is: { ratio: "18:25", colors: ["#02529C", "#FFFFFF", "#DC1E35"], note: "Fiery red cross fimbriated in white on sky-blue field." },
+      nl: { ratio: "2:3", colors: ["#AE1C28", "#FFFFFF", "#21468B"], note: "Oldest tricolor; bright vermilion red and deep cobalt blue." },
+      lu: { ratio: "3:5", colors: ["#EA141D", "#FFFFFF", "#51ADDA"], note: "Wider 3:5 ratio with distinct light sky-blue bottom stripe." },
+      fr: { ratio: "2:3", colors: ["#002395", "#FFFFFF", "#ED2939"], note: "Vertical tricolor; equal-width bands in 2:3 ratio." },
+      ru: { ratio: "2:3", colors: ["#FFFFFF", "#0039A6", "#D52B1E"], note: "Horizontal white-blue-red tricolor inspired by Dutch maritime ensign." },
+      mx: { ratio: "4:7", colors: ["#006847", "#FFFFFF", "#CE1126"], note: "Intricate central coat of arms: golden eagle perched on prickly pear cactus devouring a serpent." },
+      es: { ratio: "2:3", colors: ["#AA151B", "#F1BF00"], note: "Rojigualda (1:2:1 fess) with Pillars of Hercules ('Plus Ultra') & Bourbon shield." },
+      rs: { ratio: "2:3", colors: ["#C6363C", "#0C4076", "#FFFFFF"], note: "Inverted Slavic tricolor with crowned double-headed white eagle offset toward hoist." },
+      me: { ratio: "1:2", colors: ["#C40308", "#D3AE3B"], note: "Crimson field with golden border and Petrović-Njegoš double-headed eagle." },
+      us: { ratio: "10:19", colors: ["#B22234", "#FFFFFF", "#3C3B6E"], note: "13 stripes & 50 five-pointed stars arranged in 9 staggered horizontal rows." },
+      lr: { ratio: "10:19", colors: ["#BF0A30", "#FFFFFF", "#002868"], note: "11 stripes (for signatories of Liberian Declaration) & single white star in blue canton." },
+      my: { ratio: "1:2", colors: ["#CC0001", "#FFFFFF", "#010066", "#FFCC00"], note: "Jalur Gemilang: 14 stripes & 14-point Federal Star alongside Islamic crescent." },
+      pr: { ratio: "2:3", colors: ["#ED0000", "#FFFFFF", "#0050F0"], note: "Inverted color scheme of Cuba; light/medium blue chevron with single star." },
+      cu: { ratio: "1:2", colors: ["#002A8F", "#FFFFFF", "#CF142B"], note: "La Estrella Solitaria: 1:2 ratio with red equilateral triangle & 3 blue stripes." },
+      ch: { ratio: "1:1", colors: ["#DA291C", "#FFFFFF"], note: "One of only two square sovereign flags; cross arms are 1/6 longer than wide." },
+      va: { ratio: "1:1", colors: ["#FFE000", "#FFFFFF"], note: "Square proportion; crossed keys of Saint Peter beneath Papal Tiara." },
+      np: { ratio: "1.219:1", colors: ["#DC143C", "#003893", "#FFFFFF"], note: "Only non-quadrilateral national flag; dual pennants with moon & 12-rayed sun." },
+      jp: { ratio: "2:3", colors: ["#FFFFFF", "#BC002D"], note: "Nisshōki: crimson disc diameter is exactly 3/5 of the hoist height." },
+      au: { ratio: "1:2", colors: ["#00008B", "#FFFFFF", "#FF0000"], note: "Blue Ensign with 7-pointed Commonwealth Star & Southern Cross (Crux)." },
+      nz: { ratio: "1:2", colors: ["#012169", "#C8102E", "#FFFFFF"], note: "Four 5-pointed red stars with white fimbriation; omits Epsilon Crucis." },
+      id: { ratio: "2:3", colors: ["#FF0000", "#FFFFFF"], note: "Sang Saka Merah-Putih in 2:3 ratio; Monaco uses nearly identical colors in 4:5." },
+      mc: { ratio: "4:5", colors: ["#CE1126", "#FFFFFF"], note: "Square-ish 4:5 ratio; deeper crimson red than Indonesia's 2:3 flag." },
+      pl: { ratio: "5:8", colors: ["#FFFFFF", "#DC143C"], note: "White over crimson in 5:8 proportion." },
+      ie: { ratio: "1:2", colors: ["#169B62", "#FFFFFF", "#FF883E"], note: "Green-white-orange vertical tricolor in wide 1:2 ratio." },
+      ci: { ratio: "2:3", colors: ["#F77F00", "#FFFFFF", "#009E60"], note: "Orange at the hoist, green at the fly, and compact 2:3 aspect ratio." },
+      in: { ratio: "2:3", colors: ["#FF671F", "#FFFFFF", "#046A38", "#06038D"], note: "Tiranga featuring the 24-spoke navy blue Ashoka Chakra in the center." },
+      ne: { ratio: "6:7", colors: ["#E05206", "#FFFFFF", "#0DB02B"], note: "Rare 6:7 almost-square proportion with orange solar disc." }
+    };
+
+    /**
+     * Curated Matchup Presets for Instant One-Click Comparison
+     */
+    const PRESETS = [
+      {
+        title: "Chad vs Romania vs Moldova vs Andorra",
+        subtitle: "The ultimate blue-yellow-red tricolor showdown",
+        flags: ["td", "ro", "md", "ad"]
+      },
+      {
+        title: "Nordic Cross Proportions",
+        subtitle: "Norway, Sweden, Finland & Iceland cross geometry",
+        flags: ["no", "se", "fi", "is"]
+      },
+      {
+        title: "Tricolor Confusion (NL / LU / FR / RU)",
+        subtitle: "Red-white-blue maritime & European tricolor variations",
+        flags: ["nl", "lu", "fr", "ru"]
+      },
+      {
+        title: "Intricate Coats of Arms",
+        subtitle: "Zoom to 800% to inspect eagles, crowns & mottoes",
+        flags: ["mx", "es", "rs", "me"]
+      },
+      {
+        title: "Stars, Stripes & Cantons",
+        subtitle: "United States, Liberia, Malaysia & Puerto Rico",
+        flags: ["us", "lr", "my", "pr"]
+      },
+      {
+        title: "Unusual Aspect Ratios & Shapes",
+        subtitle: "Square Switzerland & Vatican, non-rectangular Nepal & 6:7 Niger",
+        flags: ["ch", "np", "va", "ne"]
+      },
+      {
+        title: "Southern Cross Rivalry",
+        subtitle: "Australia, New Zealand, Papua New Guinea & Brazil",
+        flags: ["au", "nz", "pg", "br"]
+      },
+      {
+        title: "Red & White Twins",
+        subtitle: "Indonesia (2:3), Monaco (4:5), Poland (5:8) & Singapore",
+        flags: ["id", "mc", "pl", "sg"]
+      }
+    ];
+
+    /**
+     * Global Application State
+     */
+    const state = {
+      layout: 'quad',       // 'quad' | 'focus' | 'side' | 'full'
+      syncZoom: true,       // Lockstep zoom & pan across all channels
+      activeChannel: 0,     // Currently focused channel index (0..3)
+      inspectorOpen: false,
+      selectorChannel: null,
+      regionFilter: 'All',
+      searchQuery: '',
+      channels: [
+        { code: 'td', zoom: 1, panX: 0, panY: 0, naturalRatio: '3:2' },
+        { code: 'ro', zoom: 1, panX: 0, panY: 0, naturalRatio: '3:2' },
+        { code: 'md', zoom: 1, panX: 0, panY: 0, naturalRatio: '2:1' },
+        { code: 'ad', zoom: 1, panX: 0, panY: 0, naturalRatio: '10:7' }
+      ]
+    };
+
+    // Helper: Find country object by ISO code
+    function getCountry(code) {
+      return COUNTRIES.find(c => c.code === code) || { code, name: code.toUpperCase(), region: 'World' };
+    }
+
+    // Helper: Format GCD Aspect Ratio from SVG natural dimensions
+    function computeAspectRatio(w, h) {
+      if (!w || !h) return null;
+      const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+      const rw = Math.round(w);
+      const rh = Math.round(h);
+      const divisor = gcd(rw, rh);
+      const ratioW = rw / divisor;
+      const ratioH = rh / divisor;
+      if (ratioW > 40 || ratioH > 40) {
+        return `${(rw / rh).toFixed(2)}:1`;
+      }
+      return `${ratioH}:${ratioW}`; // Traditional vexillology lists Height:Width
+    }
+
+    /**
+     * Initialize & Render the 4 Channel Monitors
+     */
+    function initChannels() {
+      const grid = document.getElementById('multiview-grid');
+      grid.innerHTML = '';
+
+      state.channels.forEach((ch, idx) => {
+        const country = getCountry(ch.code);
+        const meta = VEX_META[ch.code];
+        const ratioDisplay = meta ? meta.ratio : ch.naturalRatio;
+
+        const panel = document.createElement('div');
+        panel.id = `channel-${idx}`;
+        panel.dataset.index = idx;
+        panel.className = `channel-frame relative rounded-xl overflow-hidden bg-broadcast-panel border border-broadcast-border transition-all duration-150 flex flex-col ${idx === state.activeChannel ? 'channel-active ring-1 ring-sky-400/70 border-sky-500/60' : 'hover:border-slate-700'}`;
+
+        panel.innerHTML = `
+          <!-- Viewfinder Corner Brackets -->
+          <div class="bracket-tl"></div>
+          <div class="bracket-tr"></div>
+          <div class="bracket-bl"></div>
+          <div class="bracket-br"></div>
+
+          <!-- Top HUD Overlay -->
+          <div class="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+            
+            <!-- Left: Channel Badge + Country Selector Trigger + Quick Cycle -->
+            <div class="flex items-center gap-1 pointer-events-auto max-w-[78%]">
+              <span id="ch-badge-${idx}" class="px-2 py-1 rounded-md font-mono text-[11px] font-bold tracking-wider ${idx === state.activeChannel ? 'bg-sky-500 text-slate-950' : 'hud-pill text-slate-300'}">
+                CH 0${idx + 1}
+              </span>
+
+              <div class="flex items-center hud-pill rounded-lg overflow-hidden shadow-lg">
+                <button onclick="cycleCountry(${idx}, -1); event.stopPropagation();" title="Previous Country" class="px-1.5 py-1.5 text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+                  <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                </button>
+                
+                <button onclick="openSelectorModal(${idx}); event.stopPropagation();" title="Select Country or Territory" class="flex items-center gap-2 px-2 py-1 text-left hover:bg-white/10 transition-colors truncate">
+                  <img id="thumb-${idx}" src="https://flagcdn.com/${ch.code}.svg" alt="" class="w-4 h-3 object-cover rounded-[2px] shrink-0 shadow-sm" />
+                  <span id="name-top-${idx}" class="text-xs font-semibold text-white truncate max-w-[110px] sm:max-w-[150px]">${country.name}</span>
+                  <span id="iso-top-${idx}" class="font-mono text-[10px] text-sky-400 uppercase hidden sm:inline">${ch.code}</span>
+                  <i data-lucide="chevrons-up-down" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                </button>
+
+                <button onclick="cycleCountry(${idx}, 1); event.stopPropagation();" title="Next Country" class="px-1.5 py-1.5 text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Focus / Maximize Single Feed Button -->
+            <div class="flex items-center gap-1 pointer-events-auto">
+              <button onclick="toggleMaximizeChannel(${idx}); event.stopPropagation();" title="Maximize / Focus this Channel" class="hud-pill p-1.5 rounded-lg text-slate-300 hover:text-sky-400 hover:border-sky-500/40 transition-colors">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Vector Flag Stage -->
+          <div 
+            id="stage-${idx}" 
+            class="flag-stage-matte flex-1 w-full h-full flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing relative touch-none"
+          >
+            <img 
+              id="flag-img-${idx}"
+              src="https://flagcdn.com/${ch.code}.svg"
+              alt="${country.name} Flag"
+              draggable="false"
+              onload="handleFlagLoad(${idx}, this)"
+              onerror="handleFlagError(${idx}, this)"
+              class="flag-vector-img max-w-[76%] max-h-[68%] w-auto h-auto object-contain pointer-events-none"
+            />
+          </div>
+
+          <!-- Bottom HUD Telemetry & Zoom Controls -->
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+            
+            <!-- Bottom-Left: Telemetry Badge (Region & Aspect Ratio) -->
+            <div class="hud-pill px-2.5 py-1 rounded-lg flex items-center gap-2 text-[11px] font-mono pointer-events-auto">
+              <span id="region-badge-${idx}" class="text-slate-400 hidden md:inline">${country.region}</span>
+              <span class="text-slate-600 hidden md:inline">&bull;</span>
+              <span class="text-slate-300" title="Aspect Ratio (Height:Width)">RATIO <strong id="ratio-badge-${idx}" class="text-sky-400 font-semibold">${ratioDisplay}</strong></span>
+            </div>
+
+            <!-- Bottom-Right: Zoom Controls -->
+            <div class="hud-pill rounded-lg flex items-center divide-x divide-white/10 pointer-events-auto shadow-lg">
+              <button onclick="stepZoom(${idx}, -0.5); event.stopPropagation();" title="Zoom Out (-)" class="px-2 py-1 text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
+                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+              </button>
+              <span id="zoom-label-${idx}" class="px-2 py-1 font-mono text-[11px] font-semibold text-white min-w-[48px] text-center">
+                100%
+              </span>
+              <button onclick="stepZoom(${idx}, 0.5); event.stopPropagation();" title="Zoom In (+)" class="px-2 py-1 text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="resetChannelView(${idx}); event.stopPropagation();" title="Reset View" class="px-2 py-1 text-[10px] font-mono font-semibold text-slate-400 hover:text-sky-400 hover:bg-white/10 transition-colors">
+                1:1
+              </button>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(panel);
+        bindStageInteractions(idx);
+      });
+
+      applyLayoutStyles();
+      updateInspector();
+      lucide.createIcons();
+    }
+
+    /**
+     * Handle Flag SVG Load & Compute Natural Ratio if not in VEX_META
+     */
+    function handleFlagLoad(idx, imgEl) {
+      const code = state.channels[idx].code;
+      if (!VEX_META[code] && imgEl.naturalWidth && imgEl.naturalHeight) {
+        const computed = computeAspectRatio(imgEl.naturalWidth, imgEl.naturalHeight);
+        if (computed) {
+          state.channels[idx].naturalRatio = computed;
+          const badge = document.getElementById(`ratio-badge-${idx}`);
+          if (badge) badge.textContent = computed;
+          updateInspector();
+        }
+      }
+    }
+
+    function handleFlagError(idx, imgEl) {
+      imgEl.onerror = null;
+      imgEl.src = `https://placehold.co/600x400/12161f/38bdf8?text=${state.channels[idx].code.toUpperCase()}`;
+    }
+
+    /**
+     * Bind Mouse Wheel Zoom, Drag Pan, Double-Click Zoom & Touch Pinch/Pan
+     */
+    function bindStageInteractions(idx) {
+      const stage = document.getElementById(`stage-${idx}`);
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+      let initialPinchDist = null;
+      let initialPinchZoom = 1;
+
+      // Select channel on pointer down
+      stage.addEventListener('pointerdown', (e) => {
+        setActiveChannel(idx);
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        stage.setPointerCapture(e.pointerId);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!isDragging || initialPinchDist !== null) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        startX = e.clientX;
+        startY = e.clientY;
+
+        applyPanDelta(idx, dx, dy);
+      });
+
+      const endDrag = (e) => {
+        isDragging = false;
+        try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
+
+      // Mouse Wheel Zoom toward cursor
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        setActiveChannel(idx);
+
+        const rect = stage.getBoundingClientRect();
+        const cursorX = e.clientX - (rect.left + rect.width / 2);
+        const cursorY = e.clientY - (rect.top + rect.height / 2);
+
+        const zoomFactor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+        applyZoomAtPoint(idx, zoomFactor, cursorX, cursorY);
+      }, { passive: false });
+
+      // Double-Click to Toggle 300% Inspection Zoom or Reset
+      stage.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        setActiveChannel(idx);
+        const currentZoom = state.channels[idx].zoom;
+        if (currentZoom > 1.05) {
+          resetChannelView(idx);
+        } else {
+          const rect = stage.getBoundingClientRect();
+          const cursorX = e.clientX - (rect.left + rect.width / 2);
+          const cursorY = e.clientY - (rect.top + rect.height / 2);
+          applyZoomAtPoint(idx, 3.0, cursorX, cursorY);
+        }
+      });
+
+      // Multi-touch Pinch-to-Zoom support
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          initialPinchDist = Math.hypot(dx, dy);
+          initialPinchZoom = state.channels[idx].zoom;
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && initialPinchDist) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const targetZoom = Math.min(10, Math.max(0.5, initialPinchZoom * (dist / initialPinchDist)));
+          const ratio = targetZoom / state.channels[idx].zoom;
+          applyZoomAtPoint(idx, ratio, 0, 0);
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchend', () => {
+        initialPinchDist = null;
+      });
+    }
+
+    /**
+     * Transform Math: Zoom Toward Cursor + Sync Support
+     */
+    function applyZoomAtPoint(sourceIdx, factor, cursorX, cursorY) {
+      const targets = state.syncZoom ? [0, 1, 2, 3] : [sourceIdx];
+
+      targets.forEach(i => {
+        const ch = state.channels[i];
+        const prevZoom = ch.zoom;
+        const nextZoom = Math.min(10, Math.max(0.5, prevZoom * factor));
+        const actualFactor = nextZoom / prevZoom;
+
+        // Adjust pan so point under cursor stays anchored
+        ch.panX = cursorX - (cursorX - ch.panX) * actualFactor;
+        ch.panY = cursorY - (cursorY - ch.panY) * actualFactor;
+        ch.zoom = nextZoom;
+
+        // Snap back to center when returning to 100%
+        if (Math.abs(ch.zoom - 1) < 0.04) {
+          ch.zoom = 1;
+          ch.panX = 0;
+          ch.panY = 0;
+        }
+
+        renderChannelTransform(i);
+      });
+    }
+
+    function applyPanDelta(sourceIdx, dx, dy) {
+      const targets = state.syncZoom ? [0, 1, 2, 3] : [sourceIdx];
+      targets.forEach(i => {
+        const ch = state.channels[i];
+        ch.panX += dx;
+        ch.panY += dy;
+        renderChannelTransform(i);
+      });
+    }
+
+    function stepZoom(idx, delta) {
+      setActiveChannel(idx);
+      const ch = state.channels[idx];
+      const nextZoom = Math.min(10, Math.max(0.5, Math.round((ch.zoom + delta) * 10) / 10));
+      const factor = nextZoom / ch.zoom;
+      applyZoomAtPoint(idx, factor, 0, 0);
+    }
+
+    function resetChannelView(idx) {
+      const targets = state.syncZoom ? [0, 1, 2, 3] : [idx];
+      targets.forEach(i => {
+        state.channels[i].zoom = 1;
+        state.channels[i].panX = 0;
+        state.channels[i].panY = 0;
+        renderChannelTransform(i);
+      });
+    }
+
+    function resetAllViews() {
+      state.channels.forEach((ch, i) => {
+        ch.zoom = 1;
+        ch.panX = 0;
+        ch.panY = 0;
+        renderChannelTransform(i);
+      });
+    }
+
+    function renderChannelTransform(idx) {
+      const ch = state.channels[idx];
+      const img = document.getElementById(`flag-img-${idx}`);
+      const label = document.getElementById(`zoom-label-${idx}`);
+      if (img) {
+        img.style.transform = `translate3d(${ch.panX}px, ${ch.panY}px, 0) scale(${ch.zoom})`;
+      }
+      if (label) {
+        label.textContent = `${Math.round(ch.zoom * 100)}%`;
+        label.classList.toggle('text-sky-400', ch.zoom !== 1);
+        label.classList.toggle('text-white', ch.zoom === 1);
+      }
+    }
+
+    /**
+     * Channel Selection, Flag Swapping & Cycling
+     */
+    function setActiveChannel(idx) {
+      if (state.activeChannel === idx) return;
+      state.activeChannel = idx;
+
+      state.channels.forEach((_, i) => {
+        const el = document.getElementById(`channel-${i}`);
+        const badge = document.getElementById(`ch-badge-${i}`);
+        if (!el || !badge) return;
+
+        if (i === idx) {
+          el.classList.add('channel-active', 'ring-1', 'ring-sky-400/70', 'border-sky-500/60');
+          el.classList.remove('border-broadcast-border');
+          badge.className = 'px-2 py-1 rounded-md font-mono text-[11px] font-bold tracking-wider bg-sky-500 text-slate-950';
+        } else {
+          el.classList.remove('channel-active', 'ring-1', 'ring-sky-400/70', 'border-sky-500/60');
+          el.classList.add('border-broadcast-border');
+          badge.className = 'px-2 py-1 rounded-md font-mono text-[11px] font-bold tracking-wider hud-pill text-slate-300';
+        }
+      });
+
+      if (state.layout === 'focus' || state.layout === 'full') {
+        applyLayoutStyles();
+      }
+    }
+
+    function setChannelCountry(idx, code) {
+      const country = getCountry(code);
+      const meta = VEX_META[code];
+      state.channels[idx].code = code;
+
+      const img = document.getElementById(`flag-img-${idx}`);
+      const thumb = document.getElementById(`thumb-${idx}`);
+      const nameTop = document.getElementById(`name-top-${idx}`);
+      const isoTop = document.getElementById(`iso-top-${idx}`);
+      const regionBadge = document.getElementById(`region-badge-${idx}`);
+      const ratioBadge = document.getElementById(`ratio-badge-${idx}`);
+
+      if (img) {
+        img.src = `https://flagcdn.com/${code}.svg`;
+        img.alt = `${country.name} Flag`;
+      }
+      if (thumb) thumb.src = `https://flagcdn.com/${code}.svg`;
+      if (nameTop) nameTop.textContent = country.name;
+      if (isoTop) isoTop.textContent = code;
+      if (regionBadge) regionBadge.textContent = country.region;
+      if (ratioBadge) ratioBadge.textContent = meta ? meta.ratio : '3:2';
+
+      updateInspector();
+    }
+
+    function cycleCountry(idx, direction) {
+      setActiveChannel(idx);
+      const currentCode = state.channels[idx].code;
+      const currentPos = COUNTRIES.findIndex(c => c.code === currentCode);
+      const nextPos = (currentPos + direction + COUNTRIES.length) % COUNTRIES.length;
+      setChannelCountry(idx, COUNTRIES[nextPos].code);
+    }
+
+    /**
+     * Multiview Layout Engine ('quad', 'focus', 'side', 'full')
+     */
+    function setLayout(layoutMode) {
+      state.layout = layoutMode;
+
+      // Update Layout Buttons UI
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        btn.classList.remove('bg-sky-500/20', 'text-sky-300', 'border-sky-500/40');
+        btn.classList.add('text-slate-400', 'border-transparent');
+      });
+      const activeBtn = document.getElementById(`btn-layout-${layoutMode}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-sky-500/20', 'text-sky-300', 'border-sky-500/40');
+        activeBtn.classList.remove('text-slate-400', 'border-transparent');
+      }
+
+      // Update Top Live Badge
+      const badgeMap = {
+        quad: '4-CH FEED',
+        focus: '1+3 FOCUS',
+        side: '2-CH SPLIT',
+        full: '1-CH SOLO'
+      };
+      document.getElementById('feed-badge-text').textContent = badgeMap[layoutMode];
+
+      applyLayoutStyles();
+      updateInspector();
+    }
+
+    function applyLayoutStyles() {
+      const grid = document.getElementById('multiview-grid');
+      grid.className = `multiview-grid layout-${state.layout} flex-1`;
+
+      const isMobile = window.innerWidth <= 768;
+
+      state.channels.forEach((_, idx) => {
+        const panel = document.getElementById(`channel-${idx}`);
+        if (!panel) return;
+
+        // Reset inline grid placement
+        panel.style.display = 'flex';
+        panel.style.gridColumn = '';
+        panel.style.gridRow = '';
+        panel.style.order = '';
+
+        if (state.layout === 'quad') {
+          panel.style.order = idx;
+        } else if (state.layout === 'side') {
+          if (idx > 1) {
+            panel.style.display = 'none';
+          }
+        } else if (state.layout === 'full') {
+          if (idx !== state.activeChannel) {
+            panel.style.display = 'none';
+          }
+        } else if (state.layout === 'focus') {
+          if (idx === state.activeChannel) {
+            if (isMobile) {
+              panel.style.gridColumn = '1 / span 3';
+              panel.style.gridRow = '1 / span 1';
+            } else {
+              panel.style.gridColumn = '1 / span 1';
+              panel.style.gridRow = '1 / span 3';
+            }
+          } else {
+            // Stack remaining 3 channels neatly
+            const others = [0, 1, 2, 3].filter(i => i !== state.activeChannel);
+            const slot = others.indexOf(idx);
+            if (isMobile) {
+              panel.style.gridColumn = `${slot + 1} / span 1`;
+              panel.style.gridRow = '2 / span 1';
+            } else {
+              panel.style.gridColumn = '2 / span 1';
+              panel.style.gridRow = `${slot + 1} / span 1`;
+            }
+          }
+        }
+      });
+    }
+
+    function toggleMaximizeChannel(idx) {
+      setActiveChannel(idx);
+      if (state.layout === 'full') {
+        setLayout('quad');
+      } else {
+        setLayout('full');
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.layout === 'focus') applyLayoutStyles();
+    });
+
+    /**
+     * Sync Toggle
+     */
+    function toggleSync() {
+      state.syncZoom = !state.syncZoom;
+      const btn = document.getElementById('btn-sync');
+      const status = document.getElementById('sync-status');
+      const icon = document.getElementById('sync-icon');
+
+      if (state.syncZoom) {
+        btn.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 text-xs font-medium transition-all hover:bg-emerald-500/25';
+        status.textContent = 'ON';
+        icon.setAttribute('data-lucide', 'link');
+      } else {
+        btn.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-broadcast-border bg-broadcast-surface text-slate-400 hover:text-white text-xs font-medium transition-all';
+        status.textContent = 'OFF';
+        icon.setAttribute('data-lucide', 'unlink');
+      }
+      lucide.createIcons();
+    }
+
+    /**
+     * Presets Popover Menu
+     */
+    function initPresets() {
+      const list = document.getElementById('preset-list');
+      list.innerHTML = PRESETS.map((preset, index) => `
+        <button onclick="applyPreset(${index})" class="w-full text-left px-3.5 py-2.5 hover:bg-white/5 transition-colors flex items-center justify-between gap-3 group">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-100 group-hover:text-sky-400 transition-colors truncate">${preset.title}</div>
+            <div class="text-[11px] text-slate-400 truncate mt-0.5">${preset.subtitle}</div>
+          </div>
+          <div class="flex items-center -space-x-1.5 shrink-0">
+            ${preset.flags.map(code => `
+              <img src="https://flagcdn.com/${code}.svg" alt="${code}" class="w-6 h-4 object-cover rounded-[2px] ring-1 ring-broadcast-bg shadow" />
+            `).join('')}
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function togglePresetMenu() {
+      const menu = document.getElementById('preset-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    function applyPreset(presetIdx) {
+      const preset = PRESETS[presetIdx];
+      if (!preset) return;
+
+      preset.flags.forEach((code, chIdx) => {
+        setChannelCountry(chIdx, code);
+      });
+
+      resetAllViews();
+      if (state.layout === 'full' || state.layout === 'side') {
+        setLayout('quad');
+      }
+      document.getElementById('preset-menu').classList.add('hidden');
+    }
+
+    // Close preset dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const container = document.getElementById('preset-dropdown-container');
+      const menu = document.getElementById('preset-menu');
+      if (container && menu && !container.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    /**
+     * Vexillology Inspector Drawer
+     */
+    function toggleInspector() {
+      state.inspectorOpen = !state.inspectorOpen;
+      const drawer = document.getElementById('inspector-drawer');
+      const btn = document.getElementById('btn-inspector');
+
+      if (state.inspectorOpen) {
+        drawer.classList.remove('hidden');
+        btn.classList.add('border-sky-500/50', 'bg-sky-500/15', 'text-sky-300');
+        updateInspector();
+      } else {
+        drawer.classList.add('hidden');
+        btn.classList.remove('border-sky-500/50', 'bg-sky-500/15', 'text-sky-300');
+      }
+    }
+
+    function updateInspector() {
+      if (!state.inspectorOpen) return;
+      const container = document.getElementById('inspector-grid');
+
+      const visibleCount = state.layout === 'side' ? 2 : state.layout === 'full' ? 1 : 4;
+      const indices = state.layout === 'full' ? [state.activeChannel] : [0, 1, 2, 3].slice(0, visibleCount);
+
+      container.innerHTML = indices.map(idx => {
+        const ch = state.channels[idx];
+        const country = getCountry(ch.code);
+        const meta = VEX_META[ch.code];
+        const ratio = meta ? meta.ratio : ch.naturalRatio;
+        const swatches = meta ? meta.colors : [];
+        const note = meta ? meta.note : `Official vector feed for ${country.name} (${country.region}). Use Sync Zoom to compare proportions.`;
+
+        return `
+          <div class="p-3 flex flex-col justify-between gap-1.5 bg-broadcast-panel/50">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400">CH 0${idx + 1}</span>
+                <span class="font-semibold text-xs text-white truncate">${country.name}</span>
+              </div>
+              <span class="font-mono text-[10px] text-slate-400 shrink-0">${ratio}</span>
+            </div>
+            
+            <p class="text-[11px] text-slate-400 leading-snug line-clamp-2">${note}</p>
+
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center gap-1.5">
+                ${swatches.length > 0 
+                  ? swatches.map(hex => `<span title="${hex}" class="w-3.5 h-3.5 rounded-sm border border-white/20 shadow-inner" style="background-color:${hex}"></span>`).join('')
+                  : `<span class="text-[10px] font-mono text-slate-500">ISO: ${ch.code.toUpperCase()}</span>`
+                }
+              </div>
+              <span class="text-[10px] font-mono text-slate-500 uppercase">${country.region}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Country & Territory Searchable Modal
+     */
+    function openSelectorModal(channelIdx) {
+      state.selectorChannel = channelIdx;
+      setActiveChannel(channelIdx);
+
+      document.getElementById('modal-channel-badge').textContent = `CH 0${channelIdx + 1}`;
+      document.getElementById('selector-modal').classList.remove('hidden');
+
+      const input = document.getElementById('country-search-input');
+      input.value = '';
+      state.searchQuery = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      
+      renderCountryGrid();
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeSelectorModal() {
+      document.getElementById('selector-modal').classList.add('hidden');
+      state.selectorChannel = null;
+    }
+
+    function setRegionFilter(region) {
+      state.regionFilter = region;
+      document.querySelectorAll('.region-pill').forEach(pill => {
+        if (pill.dataset.region === region) {
+          pill.className = 'region-pill px-3 py-1 rounded-full text-xs font-semibold bg-sky-500 text-slate-950 whitespace-nowrap';
+        } else {
+          pill.className = 'region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap';
+        }
+      });
+      renderCountryGrid();
+    }
+
+    function filterCountries() {
+      const input = document.getElementById('country-search-input');
+      state.searchQuery = input.value.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', state.searchQuery.length === 0);
+      renderCountryGrid();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('country-search-input');
+      input.value = '';
+      state.searchQuery = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderCountryGrid();
+      input.focus();
+    }
+
+    function renderCountryGrid() {
+      const grid = document.getElementById('country-grid');
+      const countLabel = document.getElementById('selector-count');
+
+      const filtered = COUNTRIES.filter(c => {
+        const matchesRegion = state.regionFilter === 'All' || c.region === state.regionFilter;
+        const matchesQuery = !state.searchQuery || 
+          c.name.toLowerCase().includes(state.searchQuery) || 
+          c.code.toLowerCase().includes(state.searchQuery) ||
+          c.region.toLowerCase().includes(state.searchQuery);
+        return matchesRegion && matchesQuery;
+      });
+
+      countLabel.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'territory' : 'territories'}`;
+
+      const currentSelectedCode = state.selectorChannel !== null ? state.channels[state.selectorChannel].code : '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 text-center text-slate-400">
+            <p class="text-sm font-medium">No countries or territories matched "${state.searchQuery}"</p>
+            <button onclick="clearSearch(); setRegionFilter('All');" class="mt-2 text-xs text-sky-400 hover:underline">Reset filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const isCurrent = c.code === currentSelectedCode;
+        return `
+          <button 
+            onclick="selectCountryFromModal('${c.code}')" 
+            class="flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all ${isCurrent ? 'bg-sky-500/15 border-sky-500/60 ring-1 ring-sky-400/50' : 'bg-broadcast-bg/70 border-broadcast-border hover:border-slate-600 hover:bg-broadcast-surface'}"
+          >
+            <img 
+              src="https://flagcdn.com/${c.code}.svg" 
+              alt="${c.name}" 
+              loading="lazy"
+              class="w-9 h-6 object-cover rounded-[3px] shrink-0 shadow bg-slate-900"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-slate-100 truncate">${c.name}</div>
+              <div class="flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
+                <span class="text-sky-400 uppercase">${c.code}</span>
+                <span>&bull;</span>
+                <span class="truncate">${c.region}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCountryFromModal(code) {
+      if (state.selectorChannel !== null) {
+        setChannelCountry(state.selectorChannel, code);
+      }
+      closeSelectorModal();
+    }
+
+    /**
+     * Keyboard Shortcuts (Escape, R to Reset, +/- Zoom, 1-4 Channel Focus)
+     */
+    document.addEventListener('keydown', (e) => {
+      // Ignore shortcuts while typing in search input
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (e.key === 'Escape') closeSelectorModal();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        closeSelectorModal();
+        document.getElementById('preset-menu').classList.add('hidden');
+      } else if (e.key === 'r' || e.key === 'R') {
+        resetAllViews();
+      } else if (e.key === '=' || e.key === '+') {
+        stepZoom(state.activeChannel, 0.5);
+      } else if (e.key === '-' || e.key === '_') {
+        stepZoom(state.activeChannel, -0.5);
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
+        setActiveChannel(parseInt(e.key, 10) - 1);
+      }
+    });
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      initChannels();
+      initPresets();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

@@ -31,6 +31,7 @@ import Radio from './Radio';
 import BB8Monitor from './BB8Monitor';
 import BB9EPreview from './BB9EPreview';
 import BB8Resources from './BB8Resources';
+import FlagView from './FlagView';
 import LittleDroidFeature from './LittleDroidFeature';
 import { applyPageMetadata, normalizePagePath, resolvePagePath } from './PageMetadata';
 import { siteUpdates } from './data/siteUpdates';
@@ -325,6 +326,10 @@ function App() {
     currentPath === '/bb-8-resources'
   ) {
     return <BB8Resources />;
+  }
+
+  if (currentPath === '/flagview') {
+    return <FlagView />;
   }
 
   if (currentPath === '/radio' || currentPath === '/radio/') {
@@ -1519,6 +1524,7 @@ function App() {
             <a href="/radio" className="hover:text-brand transition-colors">RADIO</a>
             <a href="/bb8" className="hover:text-brand transition-colors">BB-8</a>
             <a href="/bb8-resources" className="hover:text-accent transition-colors">BB-8 RESOURCES</a>
+            <a href="/flagview" className="hover:text-brand transition-colors">FLAGVIEW</a>
             <a
               href="/whats-new"
               onClick={(e) => {

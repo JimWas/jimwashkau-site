@@ -125,6 +125,22 @@
       "destination": "/apps/index.html"
     },
     {
+      "source": "/flagview",
+      "destination": "/flagview/index.html"
+    },
+    {
+      "source": "/flagview/",
+      "destination": "/flagview/index.html"
+    },
+    {
+      "source": "/FlagView",
+      "destination": "/flagview/index.html"
+    },
+    {
+      "source": "/FlagView/",
+      "destination": "/flagview/index.html"
+    },
+    {
       "source": "/travelvid",
       "destination": "/travelvid/index.html"
     },

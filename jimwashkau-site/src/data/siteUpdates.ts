@@ -10,6 +10,19 @@ export type SiteUpdate = {
 export const siteUpdates: SiteUpdate[] = [
   {
     date: '2026-12-13',
+    title: 'FlagView multiview tool',
+    category: 'Tools',
+    summary: 'A four-channel flag comparison workspace with synchronized zoom, pan, and vexillology specs.',
+    href: '/flagview',
+    items: [
+      'Compare up to four countries or territories at once in crisp vector SVG.',
+      'Synchronize zoom and pan to inspect coats of arms, cantons, and proportions.',
+      'Switch between 2x2, 1+3 focus, side-by-side, and 1x1 layouts.',
+      'Browse 250 territories with search, region filters, and famous confusable matchups.',
+    ],
+  },
+  {
+    date: '2026-12-13',
     title: 'BB-8 & BB-9E Resources',
     category: 'Interactive',
     summary: 'A shareable resource vault for BB-8 and BB-9E with 140 audio clips across two packs.',
