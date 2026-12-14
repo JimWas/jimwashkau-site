@@ -4,9 +4,24 @@ export function normalizePagePath(path: string) {
   return path.replace(/\/+$/, '') || '/';
 }
 
+export function resolvePagePath(path: string) {
+  const normalized = normalizePagePath(path).toLowerCase();
+  const page = pages.find(
+    (entry) =>
+      entry.path.toLowerCase() === normalized ||
+      entry.aliases?.some((alias) => alias.toLowerCase() === normalized),
+  );
+  return page?.path ?? null;
+}
+
 export function applyPageMetadata(path: string) {
-  const normalized = normalizePagePath(path);
-  const page = pages.find(page => page.path === normalized || page.aliases?.includes(normalized)) || pages[0];
+  const normalized = normalizePagePath(path).toLowerCase();
+  const page =
+    pages.find(
+      (entry) =>
+        entry.path.toLowerCase() === normalized ||
+        entry.aliases?.some((alias) => alias.toLowerCase() === normalized),
+    ) || pages[0];
   const url = `https://www.jimwashkau.com${page.path === '/' ? '/' : page.path}`;
   const image = `https://www.jimwashkau.com${page.image}`;
   document.title = page.title;

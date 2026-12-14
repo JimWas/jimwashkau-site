@@ -32,7 +32,7 @@ import BB8Monitor from './BB8Monitor';
 import BB9EPreview from './BB9EPreview';
 import BB8Resources from './BB8Resources';
 import LittleDroidFeature from './LittleDroidFeature';
-import { applyPageMetadata, normalizePagePath } from './PageMetadata';
+import { applyPageMetadata, normalizePagePath, resolvePagePath } from './PageMetadata';
 import { siteUpdates } from './data/siteUpdates';
 
 const TRAVELVID_APP_STORE_URL = 'https://apps.apple.com/us/app/travelvid-recorder/id6754813702';
@@ -140,16 +140,28 @@ function parseMarkdown(content: string) {
 function App() {
   const [missions, setMissions] = useState<Mission[]>([]);
   const [selectedMission, setSelectedMission] = useState<Mission | null>(null);
-  const [currentPath, setCurrentPath] = useState(normalizePagePath(window.location.pathname));
+  const [currentPath, setCurrentPath] = useState(
+    () => resolvePagePath(window.location.pathname) ?? normalizePagePath(window.location.pathname),
+  );
   useEffect(() => { applyPageMetadata(currentPath); }, [currentPath]);
   const [liveLocation, setLiveLocation] = useState<LiveLocation | null>(null);
   const [liveLocationError, setLiveLocationError] = useState<string | null>(null);
 
   useEffect(() => {
-    const handlePopState = () => setCurrentPath(normalizePagePath(window.location.pathname));
+    const handlePopState = () =>
+      setCurrentPath(
+        resolvePagePath(window.location.pathname) ?? normalizePagePath(window.location.pathname),
+      );
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    const canonical = resolvePagePath(window.location.pathname);
+    if (canonical && canonical !== window.location.pathname) {
+      window.history.replaceState({}, '', `${canonical}${window.location.search}${window.location.hash}`);
+    }
+  }, [currentPath]);
 
   useEffect(() => {
     const loadMissions = async () => {

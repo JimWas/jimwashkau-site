@@ -13,6 +13,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 ### Changed
 
+- Made known routes resolve case-insensitively and canonicalize the address bar, so `/BB8` and `/BB8-Resources` reach the right pages.
 - Rebuilt Spark & Play from a two-player arcade into a one-person reference book with no scoreboard, names, or pass-and-play.
 
 ### Fixed
