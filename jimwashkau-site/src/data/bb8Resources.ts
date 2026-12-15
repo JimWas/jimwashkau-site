@@ -71,7 +71,7 @@ export const AUDIO_PACKS: SoundPack[] = [
     fileSize: 19248509,
     clips: 33,
     wavFiles: 66,
-    formats: '16-bit + 32-bit float',
+    formats: '16-bit + 32-bit float WAV',
     credit: 'Jen',
   },
   {

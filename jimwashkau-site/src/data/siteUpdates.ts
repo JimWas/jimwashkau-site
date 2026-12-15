@@ -9,6 +9,18 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-15',
+    title: 'ASCAS BB-8 pack & build guide',
+    category: 'Interactive',
+    summary: 'Expanded /bb8-resources with ASCAS BB-8 voices and a saved Instructables life-size build guide.',
+    href: '/bb8-resources',
+    items: [
+      'Added ASCAS BB-8 Voices: 16 MP3 clips with browser previews and a downloadable zip.',
+      'Added ASCAS’s DIY life-size phone-controlled BB-8 Instructables PDF for future reference.',
+      'Library now covers 156 clips across three packs, plus a Build Guides section.',
+    ],
+  },
+  {
     date: '2026-12-13',
     title: 'FlagView multiview tool',
     category: 'Tools',
@@ -25,13 +37,13 @@ export const siteUpdates: SiteUpdate[] = [
     date: '2026-12-13',
     title: 'BB-8 & BB-9E Resources',
     category: 'Interactive',
-    summary: 'A shareable resource vault for BB-8 and BB-9E with 140 audio clips across two packs.',
+    summary: 'A shareable resource vault for BB-8 and BB-9E with downloadable audio packs and browser previews.',
     href: '/bb8-resources',
     items: [
-      'Published 140 BB-8, BB-9E, and generated droid sounds across two downloadable packs.',
+      'Published BB-8, BB-9E, and generated droid sounds across downloadable packs.',
       'Added Jen’s BB-9E SFX v001: 33 unique sounds in both 16-bit and 32-bit float WAV formats.',
       'Added browser previews with pack, droid, type, and filename filters plus a full audio player.',
-      'Bundled both original WAV sets into downloadable ZIPs and built the page to grow further.',
+      'Bundled original WAV sets into downloadable ZIPs and built the page to grow further.',
     ],
   },
   {
