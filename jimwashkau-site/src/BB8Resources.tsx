@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Download,
   ExternalLink,
   FileAudio,
@@ -18,6 +19,7 @@ import {
 import { Analytics } from '@vercel/analytics/react';
 import {
   AUDIO_PACKS,
+  BUILD_GUIDES,
   CATEGORY_FILTERS,
   DROID_FILTERS,
   DROID_SOUNDS,
@@ -228,6 +230,14 @@ export default function BB8Resources() {
               <span className="hidden sm:inline">Audio packs</span>
               <span className="sm:hidden">Packs</span>
             </a>
+            <a
+              href="#guides"
+              className="inline-flex h-9 items-center gap-2 border border-white/15 px-3 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-zinc-300 transition-colors hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <BookOpen size={13} aria-hidden="true" />
+              <span className="hidden sm:inline">Build guides</span>
+              <span className="sm:hidden">Guides</span>
+            </a>
           </div>
         </div>
       </header>
@@ -242,7 +252,7 @@ export default function BB8Resources() {
             <div>
               <div className="inline-flex items-center gap-3 border border-accent/35 bg-accent/[0.07] px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.24em] text-accent">
                 <Music2 size={12} aria-hidden="true" />
-                Fan resource vault / Two audio packs
+                Fan resource vault / {AUDIO_PACKS.length} audio packs
               </div>
               <h1 className="mt-6 max-w-3xl text-[clamp(42px,9vw,76px)] font-black uppercase leading-[0.88] tracking-tight">
                 A library
@@ -252,9 +262,9 @@ export default function BB8Resources() {
                 <span className="text-brand">droids.</span>
               </h1>
               <p className="mt-7 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-                BB-8 and BB-9E sounds and files to download, remix, and build with.
-                {TOTAL_SOUNDS} clips across two packs, starting with the Star Wars
-                Battlefront II export and Jen&apos;s BB-9E set.
+                BB-8 and BB-9E sounds, build guides, and files to download, remix, and
+                build with. {TOTAL_SOUNDS} clips across {AUDIO_PACKS.length} packs,
+                plus ASCAS&apos;s life-size BB-8 Instructables guide.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <button
@@ -367,8 +377,8 @@ export default function BB8Resources() {
             <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-white/10 md:grid-cols-4">
               {[
                 { label: 'Audio clips', value: String(TOTAL_SOUNDS), detail: 'Every file indexed' },
-                { label: 'Audio packs', value: String(AUDIO_PACKS.length).padStart(2, '0'), detail: 'Battlefront + Jen' },
-                { label: 'Droids', value: '02', detail: 'BB-8 + BB-9E' },
+                { label: 'Audio packs', value: String(AUDIO_PACKS.length).padStart(2, '0'), detail: 'Battlefront + Jen + ASCAS' },
+                { label: 'Build guides', value: String(BUILD_GUIDES.length).padStart(2, '0'), detail: 'Saved Instructables PDF' },
                 { label: 'Preview format', value: 'MP3', detail: 'All browser ready' },
               ].map((stat) => (
                 <div key={stat.label} className="px-4 py-4 sm:px-6">
@@ -393,16 +403,16 @@ export default function BB8Resources() {
                   The downloads
                 </p>
                 <h2 className="mt-4 text-4xl font-black uppercase leading-none tracking-tight md:text-6xl">
-                  Two audio packs
+                  {AUDIO_PACKS.length} audio packs
                 </h2>
               </div>
               <p className="max-w-md text-sm leading-relaxed text-zinc-400">
-                Two audio sources, one library. Grab the original WAV packs or preview
-                every clip below before you download.
+                Three audio sources, one library. Grab the download packs or preview every
+                clip below before you download.
               </p>
             </div>
 
-            <div className="mt-8 grid gap-4 lg:grid-cols-2">
+            <div className="mt-8 grid gap-4 lg:grid-cols-3">
               {AUDIO_PACKS.map((pack) => (
                 <article key={pack.id} className="flex flex-col border border-white/15 bg-[#04070d]">
                   <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3">
@@ -414,7 +424,7 @@ export default function BB8Resources() {
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <h3 className="text-3xl font-black uppercase leading-none tracking-tight">
+                    <h3 className="text-2xl font-black uppercase leading-none tracking-tight xl:text-3xl">
                       {pack.title}
                     </h3>
                     <p className="mt-4 text-sm leading-relaxed text-zinc-400">{pack.description}</p>
@@ -422,7 +432,7 @@ export default function BB8Resources() {
                     <div className="mt-6 grid grid-cols-3 gap-px border border-white/10 bg-white/10">
                       {[
                         [String(pack.clips), 'clips'],
-                        [String(pack.wavFiles), 'WAV files'],
+                        [String(pack.wavFiles), pack.formats.includes('WAV') ? 'WAV files' : 'files'],
                         [formatBytes(pack.fileSize), 'download'],
                       ].map(([value, label]) => (
                         <div key={label} className="bg-[#04070d] px-3 py-3">
@@ -442,7 +452,7 @@ export default function BB8Resources() {
                       </p>
                     ) : null}
 
-                    <div className="mt-auto flex flex-col gap-2 pt-6 sm:flex-row">
+                    <div className="mt-auto flex flex-col gap-2 pt-6">
                       <a
                         href={pack.file}
                         download={pack.fileName}
@@ -526,7 +536,8 @@ export default function BB8Resources() {
                 <p className="mt-3 text-sm leading-relaxed text-zinc-400">
                   Pack 01 is fan-made audio exported from the Frostbite engine in{' '}
                   <span className="text-zinc-200">Star Wars Battlefront II</span>. Pack 02 is
-                  Jen&apos;s BB-9E SFX v001, shared with thanks to Jen.
+                  Jen&apos;s BB-9E SFX v001. Pack 03 is ASCAS&apos;s BB-8 voice set from the
+                  life-size droid project.
                 </p>
                 <p className="mt-4 text-sm leading-relaxed text-zinc-500">
                   Star Wars, Battlefront, BB-8, and BB-9E are trademarks of Lucasfilm Ltd. and
@@ -535,6 +546,100 @@ export default function BB8Resources() {
                   work that uses these files.
                 </p>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="guides" className="scroll-mt-20 border-b border-white/10 bg-[#03060b] py-20 md:py-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.28em] text-accent">
+                  Build references
+                </p>
+                <h2 className="mt-4 text-4xl font-black uppercase leading-none tracking-tight md:text-6xl">
+                  Build guides
+                </h2>
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-zinc-400">
+                Saved build docs for future reference — download the PDF locally so the guide
+                stays available even if the original page moves.
+              </p>
+            </div>
+
+            <div className="mt-8 grid gap-4">
+              {BUILD_GUIDES.map((guide) => (
+                <article
+                  key={guide.id}
+                  className="grid border border-white/15 bg-[#04070d] lg:grid-cols-[1.2fr_0.8fr]"
+                >
+                  <div className="p-6 sm:p-8">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent">
+                        Guide {guide.number}
+                      </span>
+                      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
+                        {guide.source}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-3xl font-black uppercase leading-none tracking-tight md:text-4xl">
+                      {guide.title}
+                    </h3>
+                    <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
+                      {guide.description}
+                    </p>
+                    {guide.credit ? (
+                      <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-cyan-300/80">
+                        Shared with thanks to {guide.credit}
+                      </p>
+                    ) : null}
+                    <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                      <a
+                        href={guide.file}
+                        download={guide.fileName}
+                        className="inline-flex items-center justify-center gap-2 border border-accent bg-accent px-4 py-3 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-black transition-colors hover:bg-white"
+                      >
+                        <Download size={13} aria-hidden="true" />
+                        Download {guide.format}
+                      </a>
+                      {guide.externalUrl ? (
+                        <a
+                          href={guide.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 border border-white/15 px-4 py-3 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-zinc-300 transition-colors hover:border-white hover:text-white"
+                        >
+                          Open on Instructables
+                          <ExternalLink size={12} aria-hidden="true" />
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="border-t border-white/10 p-6 sm:p-8 lg:border-l lg:border-t-0">
+                    <div className="flex items-center justify-between">
+                      <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-500">
+                        Guide details
+                      </p>
+                      <BookOpen size={16} className="text-accent" aria-hidden="true" />
+                    </div>
+                    <div className="mt-4 divide-y divide-white/10 border-y border-white/10">
+                      {[
+                        ['Steps', String(guide.steps)],
+                        ['Format', guide.format],
+                        ['Size', formatBytes(guide.fileSize)],
+                        ['Credit', guide.credit ?? '—'],
+                      ].map(([label, value]) => (
+                        <div key={label} className="flex items-center justify-between gap-4 py-3">
+                          <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">
+                            {label}
+                          </span>
+                          <span className="text-right text-xs font-bold text-zinc-300">{value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
@@ -768,7 +873,8 @@ export default function BB8Resources() {
 
             <p className="mt-4 flex items-center gap-2 font-mono text-[8px] uppercase tracking-[0.14em] text-zinc-600">
               <Sparkles size={11} className="text-accent/70" aria-hidden="true" />
-              WAV originals live in the download pack. Downloads here are MP3 previews.
+              Battlefront and Jen packs ship WAV originals. ASCAS clips are MP3 in both the
+              preview library and the download zip.
             </p>
           </div>
         </section>
@@ -785,8 +891,9 @@ export default function BB8Resources() {
                 </h2>
                 <p className="mt-5 max-w-xl text-sm leading-relaxed text-zinc-400 sm:text-base">
                   This page is built to hold every BB-8 and BB-9E resource: models, textures,
-                  project files, audio, and anything else worth sharing. The audio pack is the
-                  first entry. More droid material will land here over time.
+                  project files, audio, build guides, and anything else worth sharing. Audio
+                  packs and the ASCAS Instructables guide are live. More droid material will
+                  land here over time.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <a
@@ -819,6 +926,7 @@ export default function BB8Resources() {
                 <div className="mt-4 divide-y divide-white/10 border-y border-white/10">
                   {[
                     ['Audio packs', `${AUDIO_PACKS.length} packs · ${TOTAL_SOUNDS} clips`],
+                    ['Build guides', `${BUILD_GUIDES.length} PDF · ASCAS Instructables`],
                     ['Next up', 'Models, textures, and project files'],
                     ['Attribution', 'Fan-made · not affiliated'],
                   ].map(([label, value]) => (
@@ -853,6 +961,9 @@ export default function BB8Resources() {
               <a href="/apps" className="transition-colors hover:text-brand">Apps</a>
               <a href="#packs" className="transition-colors hover:text-accent">
                 Audio packs
+              </a>
+              <a href="#guides" className="transition-colors hover:text-accent">
+                Build guides
               </a>
             </div>
           </div>

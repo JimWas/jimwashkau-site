@@ -1,5 +1,5 @@
-export type SoundPackId = 'battlefront' | 'jens';
-export type SoundCategory = 'Emotes' | 'Happy' | 'Sad' | 'Abilities' | 'Alerts' | 'Chatty' | 'Extras' | 'Movement' | 'Custom';
+export type SoundPackId = 'battlefront' | 'jens' | 'ascas';
+export type SoundCategory = 'Emotes' | 'Happy' | 'Sad' | 'Abilities' | 'Alerts' | 'Chatty' | 'Extras' | 'Movement' | 'Custom' | 'Voices';
 
 export interface SoundPack {
   id: SoundPackId;
@@ -15,6 +15,21 @@ export interface SoundPack {
   wavFiles: number;
   formats: string;
   credit?: string;
+}
+
+export interface BuildGuide {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+  source: string;
+  file: string;
+  fileName: string;
+  fileSize: number;
+  steps: number;
+  format: string;
+  credit?: string;
+  externalUrl?: string;
 }
 
 export interface DroidSound {
@@ -56,12 +71,45 @@ export const AUDIO_PACKS: SoundPack[] = [
     fileSize: 19248509,
     clips: 33,
     wavFiles: 66,
-    formats: '16-bit + 32-bit float',
+    formats: '16-bit + 32-bit float WAV',
     credit: 'Jen',
+  },
+  {
+    id: 'ascas',
+    number: '03',
+    title: 'ASCAS BB-8 Voices',
+    shortTitle: 'ASCAS Voices',
+    description: 'Sixteen classic BB-8 voice clips from the ASCAS life-size droid project — short chirps, replies, and chatter for builds.',
+    source: 'ASCAS BB-8 Sounds',
+    file: '/bb8-resources/BB8-Sounds-ASCAS.zip',
+    fileName: 'BB8-Sounds-ASCAS.zip',
+    fileSize: 349601,
+    clips: 16,
+    wavFiles: 16,
+    formats: 'MP3',
+    credit: 'ASCAS',
   },
 ];
 
-export const TOTAL_SOUNDS = 140;
+export const BUILD_GUIDES: BuildGuide[] = [
+  {
+    id: 'ascas-instructables',
+    number: '01',
+    title: 'DIY Life-Size Phone Controlled BB-8',
+    description:
+      'ASCAS’s 47-step Instructables build guide for a phone-controlled life-size BB-8 droid, saved here for future reference.',
+    source: 'Instructables',
+    file: '/bb8-resources/DIY-Life-Size-Phone-Controlled-BB8-Instructables.pdf',
+    fileName: 'DIY-Life-Size-Phone-Controlled-BB8-Instructables.pdf',
+    fileSize: 39128637,
+    steps: 47,
+    format: 'PDF',
+    credit: 'ASCAS',
+    externalUrl: 'https://www.instructables.com/DIY-Life-Size-Phone-Controlled-BB8-Droid/',
+  },
+];
+
+export const TOTAL_SOUNDS = 156;
 
 export const DROID_SOUNDS: DroidSound[] = [
   {
@@ -1604,13 +1652,190 @@ export const DROID_SOUNDS: DroidSound[] = [
     duration: 0.65,
     bytes: 11564,
   },
+  {
+    id: 'ascas-bb8-voice-01',
+    label: 'Voice 01',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-01.mp3',
+    original: 'BB8 Voice #1.mp3',
+    duration: 1.73,
+    bytes: 28737,
+  },
+  {
+    id: 'ascas-bb8-voice-02',
+    label: 'Voice 02',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-02.mp3',
+    original: 'BB8 Voice #2.mp3',
+    duration: 3.74,
+    bytes: 60920,
+  },
+  {
+    id: 'ascas-bb8-voice-03',
+    label: 'Voice 03',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-03.mp3',
+    original: 'BB8 Voice #3.mp3',
+    duration: 1.5,
+    bytes: 24976,
+  },
+  {
+    id: 'ascas-bb8-voice-04',
+    label: 'Voice 04',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-04.mp3',
+    original: 'BB8 Voice #4.mp3',
+    duration: 1.89,
+    bytes: 31245,
+  },
+  {
+    id: 'ascas-bb8-voice-05',
+    label: 'Voice 05',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-05.mp3',
+    original: 'BB8 Voice #5.mp3',
+    duration: 4.24,
+    bytes: 68861,
+  },
+  {
+    id: 'ascas-bb8-voice-06',
+    label: 'Voice 06',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-06.mp3',
+    original: 'BB8 Voice #6.mp3',
+    duration: 1.42,
+    bytes: 23722,
+  },
+  {
+    id: 'ascas-bb8-voice-07',
+    label: 'Voice 07',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-07.mp3',
+    original: 'BB8 Voice #7.mp3',
+    duration: 2.02,
+    bytes: 33335,
+  },
+  {
+    id: 'ascas-bb8-voice-08',
+    label: 'Voice 08',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-08.mp3',
+    original: 'BB8 Voice #8.mp3',
+    duration: 0.9,
+    bytes: 15363,
+  },
+  {
+    id: 'ascas-bb8-voice-09',
+    label: 'Voice 09',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-09.mp3',
+    original: 'BB8 Voice #9.mp3',
+    duration: 1.0,
+    bytes: 17034,
+  },
+  {
+    id: 'ascas-bb8-voice-10',
+    label: 'Voice 10',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-10.mp3',
+    original: 'BB8 Voice #10.mp3',
+    duration: 1.24,
+    bytes: 20796,
+  },
+  {
+    id: 'ascas-bb8-voice-11',
+    label: 'Voice 11',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-11.mp3',
+    original: 'BB8 Voice #11.mp3',
+    duration: 0.66,
+    bytes: 11601,
+  },
+  {
+    id: 'ascas-bb8-voice-12',
+    label: 'Voice 12',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-12.mp3',
+    original: 'BB8 Voice #12.mp3',
+    duration: 0.77,
+    bytes: 13273,
+  },
+  {
+    id: 'ascas-bb8-voice-13',
+    label: 'Voice 13',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-13.mp3',
+    original: 'BB8 Voice #13.mp3',
+    duration: 0.58,
+    bytes: 10347,
+  },
+  {
+    id: 'ascas-bb8-voice-14',
+    label: 'Voice 14',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-14.mp3',
+    original: 'BB8 Voice #14.mp3',
+    duration: 0.74,
+    bytes: 12855,
+  },
+  {
+    id: 'ascas-bb8-voice-15',
+    label: 'Voice 15',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-15.mp3',
+    original: 'BB8 Voice #15.mp3',
+    duration: 1.0,
+    bytes: 17034,
+  },
+  {
+    id: 'ascas-bb8-voice-16',
+    label: 'Voice 16',
+    droid: 'BB-8',
+    category: 'Voices',
+    pack: 'ascas',
+    file: '/bb8-resources/audio/ascas-bb8-voice-16.mp3',
+    original: 'BB8 Voice #16.mp3',
+    duration: 0.58,
+    bytes: 10347,
+  },
 ];
 
 export const DROID_FILTERS = ['All', 'BB-8', 'BB-9E', 'Generated'] as const;
-export const CATEGORY_FILTERS = ['All', 'Emotes', 'Happy', 'Sad', 'Abilities', 'Alerts', 'Chatty', 'Extras', 'Movement', 'Custom'] as const;
+export const CATEGORY_FILTERS = ['All', 'Emotes', 'Happy', 'Sad', 'Abilities', 'Alerts', 'Chatty', 'Extras', 'Movement', 'Custom', 'Voices'] as const;
 export const PACK_FILTERS = [
   { id: 'all', label: 'All packs' },
   { id: 'battlefront', label: 'Battlefront II' },
   { id: 'jens', label: "Jen's BB-9E" },
+  { id: 'ascas', label: 'ASCAS Voices' },
 ] as const;
 
