@@ -14,11 +14,12 @@ const rulesSource=(await readFile(new URL('../src/BB8PlaydateRules.ts',import.me
 const {greetingFor,handshakeFor,ritualFor}=await import(asModule(rulesSource));
 const modelSource=(await readFile(new URL('../src/BB8SpaceBuddyModels.tsx',import.meta.url),'utf8')).replace("import './BB8SpaceBuddies.css';",'');
 const {SpaceBuddyAvatar}=await import(asModule(`import React from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};\n${modelSource}`));
-const newIds=['sojourner','spirit','curiosity','philae','insight','huygens','vikram','pragyan'];
-test('all eight new missions join the original three without replacing them',()=>{
- assert.equal(Object.keys(buddyNames).length,11);
+const newIds=['sojourner','spirit','curiosity','philae','insight','huygens','vikram','pragyan','clippy'];
+test('the newer buddies join the original three without replacing them',()=>{
+ assert.equal(Object.keys(buddyNames).length,12);
  for(const id of ['percy','oppy','ginny',...newIds]) {assert.ok(buddyNames[id]);assert.ok(buddyProfiles[id].mission);}
- assert.equal(new Set(newIds.map(id=>buddyProfiles[id].mission)).size,8);
+ assert.equal(new Set(newIds.map(id=>buddyProfiles[id].mission)).size,9);
+ assert.equal(buddyProfiles.clippy.kind,'paperclip');
 });
 test('every buddy can visit automatically and the last visitor is not immediately repeated',()=>{
  for(const previous of [null,...Object.keys(buddyNames)]) {
@@ -36,14 +37,20 @@ test('both droids have individual greetings, rituals, and beeps for every new bu
   assert.ok(!greeting.detail.includes('Percy'));assert.ok(!ritual.detail.includes('Percy'));
  }
 });
-test('all eight distinct models render awake and asleep without duplicate SVG identifiers',()=>{
+test('every newer buddy model renders awake and asleep without duplicate SVG identifiers',()=>{
  const drawings=new Set();
  for(const id of newIds){
   const awake=renderToStaticMarkup(React.createElement(SpaceBuddyAvatar,{id}));
   const asleep=renderToStaticMarkup(React.createElement(SpaceBuddyAvatar,{id,sleeping:true}));
   assert.match(awake,/<svg/);assert.match(awake,/role="img"/);assert.notEqual(awake,asleep);
   assert.ok(!awake.includes('NaN'));assert.ok(!awake.includes('undefined'));assert.ok(!awake.includes('id="'));
+  if (id === 'clippy') {
+   assert.match(awake, /M68 162V86/);
+   assert.match(awake, /x="150" y="122"/);
+   assert.doesNotMatch(asleep, /x="150" y="122"/);
+   assert.match(asleep, /M68 162V86/);
+  }
   drawings.add(awake);
  }
- assert.equal(drawings.size,8);
+ assert.equal(drawings.size,9);
 });

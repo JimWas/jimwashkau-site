@@ -21,10 +21,19 @@ export function SpaceBuddyArt({id,sleeping=false}:{id:NewBuddyId;sleeping?:boole
   {id==='huygens'&&<><g className={`space-huygens-chute ${sleeping?'is-folded':''}`}><path d="M36 48a64 40 0 0 1 128 0q-16-12-32 0-16-12-32 0-16-12-32 0-16-12-32 0Z" fill="#d1b7ad" stroke="#e9dbc2" strokeWidth="2"/><path d="M36 48 80 111m84-63-44 63M68 48l22 63m42-63-22 63" stroke="#d8d8bd" strokeWidth="1.5" fill="none"/></g><ellipse cx="100" cy="148" rx="59" ry="15" fill="#c0b9a3" stroke="#e4d8b5" strokeWidth="3"/><path d="M43 144q8-47 57-47t57 47Z" fill="#d1ac83" stroke="#e9dbb7" strokeWidth="3"/><ellipse cx="100" cy="144" rx="57" ry="13" fill="#b59d7d"/><path d="M100 98V78m-5 0h10" stroke="#cad0b6" strokeWidth="3"/><Eyes y={124} small sleeping={sleeping}/></>}
   {id==='vikram'&&<><Legs four/><path d="M64 55h72l10 55-46 17-45-17Z" fill="#d1b580" stroke="#e7d8b4" strokeWidth="3"/><Panel x={100} y={56} w={72} h={19}/><path d="M77 49V27m0 4-19-8" stroke="#bdc9ad" strokeWidth="4"/><ellipse cx="56" cy="22" rx="13" ry="4" fill="#d8d7b8"/><Eyes y={86} small sleeping={sleeping}/><path d="M87 123 77 157h46l-10-34Z" fill="#a4b6a3" stroke="#dfd7b6" strokeWidth="2"/><path d="m88 132 24 0m-27 10h30m-33 10h36" stroke="#d7d6b4" strokeWidth="2"/></>}
   {id==='pragyan'&&<><g transform="rotate(-10 52 86)"><Panel x={51} y={67} w={59} h={65}/></g><Wheels small/><path d="M58 99h89l11 31-27 10H64Z" fill="#d6b982" stroke="#e8dab7" strokeWidth="3"/><rect x="74" y="70" width="70" height="42" rx="13" fill="#d9c391" stroke="#efe1bc" strokeWidth="3"/><Eyes x={109} y={87} small sleeping={sleeping}/><path d="M131 70V45" stroke="#c1c9ab" strokeWidth="3"/></>}
+  {id==='clippy'&&<g aria-label="Clippy, a helpful paperclip pal">
+    <path d="M68 162V86Q68 42 102 42t34 44v58q0 18-18 18t-18-18V96q0-12 12-12t12 12v36" fill="none" stroke="#efe6cc" strokeWidth="18" strokeLinecap="round"/>
+    <path d="M68 162V86Q68 42 102 42t34 44v58q0 18-18 18t-18-18V96q0-12 12-12t12 12v36" fill="none" stroke="#c6b48e" strokeWidth="4" strokeLinecap="round"/>
+    <path d="M84 50q12-10 18 2M114 48q14-12 20 3" fill="none" stroke="#b7a57e" strokeWidth="3" strokeLinecap="round"/>
+    <Eyes x={104} y={64} small sleeping={sleeping}/>
+    {sleeping
+      ? <path d="M136 112q18 12 10 20" fill="none" stroke="#efe6cc" strokeWidth="8" strokeLinecap="round"/>
+      : <g><path d="M136 98q30 4 26 30" fill="none" stroke="#efe6cc" strokeWidth="8" strokeLinecap="round"/><rect x="150" y="122" width="30" height="22" rx="3" fill="#f6efd8" stroke="#d5c7a4" strokeWidth="2"/><path d="M165 130q-6-6-3-8 3-2 3 2 2-4 4-2 2 3-4 8" fill="#d07a62"/></g>}
+  </g>}
  </g>;
 }
 export function SpaceBuddyAvatar({id,sleeping=false}:{id:NewBuddyId;sleeping?:boolean}) {
- return <svg viewBox="0 0 200 180" role="img" aria-label={`${id === 'insight' ? 'InSight' : id[0].toUpperCase()+id.slice(1)}, a little space buddy`}><SpaceBuddyArt id={id} sleeping={sleeping}/></svg>;
+ return <svg viewBox="0 0 200 180" role="img" aria-label={`${id === 'insight' ? 'InSight' : id[0].toUpperCase()+id.slice(1)}, ${id === 'clippy' ? 'a helpful paperclip pal' : 'a little space buddy'}`}><SpaceBuddyArt id={id} sleeping={sleeping}/></svg>;
 }
 
 export function SpaceBuddyRitual({id}:{id:NewBuddyId}) {
@@ -38,5 +47,6 @@ export function SpaceBuddyRitual({id}:{id:NewBuddyId}) {
   {id==='huygens'&&<><ellipse rx="30" ry="8" fill="#b3c1af"/><path d="m-21-6 14-18L5-10l11-13L28-4Z" fill="#d4bcb1" stroke="#e6d7be" strokeWidth="2"/><path d="m-13 0 6-15m13 15 7-15" stroke="#e5d5bc" strokeWidth="1.5"/></>}
   {id==='vikram'&&<><path d="m-29 5 17-25h31L31 5Z" fill="#b8bf9f" stroke="#e5d6b1" strokeWidth="2"/><path d="M-18-10H23M-23 0H28" stroke="#d8d5b1" strokeWidth="2"/></>}
   {id==='pragyan'&&[-22,0,22].map((x)=><path key={x} transform={`translate(${x} 0)`} d="M1-14a11 11 0 1 0 8 17A11 11 0 0 1 1-14Z" fill="#d9ceaa" stroke="#e9dcb7" strokeWidth="1.5"/>)}
+  {id==='clippy'&&<g aria-label="A little helper card with one paper heart"><rect x="-18" y="-28" width="36" height="26" rx="3" fill="#f6efd8" stroke="#d5c7a4" strokeWidth="2"/><path d="M0-14q-7-7-4-9 4-2 4 2 2-4 4-2 2 3-4 9" fill="#d07a62"/></g>}
  </g>;
 }
