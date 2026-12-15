@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Heart, Moon, Sparkles, Sun } from 'lucide-react';
 import './BB9EPreview.css';
-import { BB9EDefs, BB9EBody, BB9EHead } from './BB9EModel';
+import { BB9EDefs, BB9EBody, BB9EHead } from 'little-droid/BB9EModel';
 
 type Pose = 'shy' | 'hello' | 'sleepy' | 'proud';
 const poses: { id: Pose; label: string; title: string; note: string }[] = [

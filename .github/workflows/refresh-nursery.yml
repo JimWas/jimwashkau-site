@@ -1,0 +1,29 @@
+name: Refresh nursery
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record littleDroid main
+        run: |
+          sha=$(git ls-remote https://github.com/JimWas/littleDroid.git refs/heads/main | awk '{print $1}')
+          test -n "$sha"
+          printf '%s\n' "$sha" > jimwashkau-site/nursery-revision.txt
+          git add jimwashkau-site/nursery-revision.txt
+          if git diff --cached --quiet; then
+            echo "Nursery revision unchanged"
+            exit 0
+          fi
+          git config user.name "nursery-refresh"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the nursery from littleDroid ${sha:0:7}"
+          git push

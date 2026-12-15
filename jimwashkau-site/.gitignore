@@ -29,3 +29,6 @@ dist-ssr
 
 # Build-generated social preview images
 /public/social/
+
+# Nursery source is cloned from littleDroid during dev and build.
+vendor/littleDroid

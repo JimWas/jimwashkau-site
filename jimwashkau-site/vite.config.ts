@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -39,4 +40,10 @@ export default defineConfig({
     },
   ],
   assetsInclude: ['**/*.md'],
+  resolve: {
+    alias: {
+      'little-droid': fileURLToPath(new URL('./vendor/littleDroid/src', import.meta.url)),
+    },
+    dedupe: ['react', 'react-dom', 'lucide-react'],
+  },
 })

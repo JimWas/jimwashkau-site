@@ -28,7 +28,7 @@ import Blog from './Blog';
 import Writing from './Writing';
 import HoustonLocalsGuide from './HoustonLocalsGuide';
 import Radio from './Radio';
-import BB8Monitor from './BB8Monitor';
+import BB8Monitor from 'little-droid/BB8Monitor';
 import BB9EPreview from './BB9EPreview';
 import BB8Resources from './BB8Resources';
 import FlagView from './FlagView';

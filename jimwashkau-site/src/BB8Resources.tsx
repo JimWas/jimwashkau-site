@@ -26,8 +26,8 @@ import {
   type DroidSound,
   type SoundPackId,
 } from './data/bb8Resources';
-import bb8Portrait from './assets/bb8-portraits/bb8-cozy-portrait.svg';
-import bb9ePortrait from './assets/bb9e-portraits/cozy.svg';
+import bb8Portrait from 'little-droid/assets/bb8-portraits/bb8-cozy-portrait.svg';
+import bb9ePortrait from 'little-droid/assets/bb9e-portraits/cozy.svg';
 import './BB8Resources.css';
 
 type DroidFilter = (typeof DROID_FILTERS)[number];

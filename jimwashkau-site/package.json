@@ -4,19 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "node scripts/prepare-social-cards.mjs && tsc -b && vite build && node scripts/build-page-previews.mjs",
+    "dev": "node scripts/sync-nursery.mjs && vite",
+    "build": "node scripts/sync-nursery.mjs && node scripts/prepare-social-cards.mjs && tsc -b && vite build && node scripts/build-page-previews.mjs",
     "lint": "eslint .",
     "test:radio": "node --test scripts/test-radio.mjs",
     "preview": "vite preview",
-    "test:previews": "node --test scripts/test-page-previews.mjs",
-    "test:world": "node --experimental-strip-types --test scripts/test-nursery-world.mjs",
-    "test:surprises": "node --test scripts/test-surprises.mjs",
-    "test:buddies": "node --test scripts/test-space-buddies.mjs",
-    "test:sounds": "node --test scripts/test-droid-sounds.mjs",
-    "test:sound-studio": "node --test scripts/test-sound-studio.mjs",
-    "test:idle": "node --test scripts/test-idle-behaviors.mjs",
-    "test:room": "node --experimental-strip-types --test scripts/test-room-layout.mjs"
+    "test:previews": "node --test scripts/test-page-previews.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",
