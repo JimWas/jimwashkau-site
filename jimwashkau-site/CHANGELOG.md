@@ -2,6 +2,13 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-15
+
+### Added
+
+- Added ASCAS BB-8 Voices as a third `/bb8-resources` audio pack with 16 browser-previewable MP3 clips and a downloadable zip.
+- Added ASCAS’s DIY life-size phone-controlled BB-8 Instructables build guide as a downloadable PDF on `/bb8-resources`.
+
 ## 2026-12-13
 
 ### Added
