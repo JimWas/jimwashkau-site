@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-16
+
+### Added
+
+- Added `/pdf-signature`, a client-side cursive PDF signing tool with drag-and-drop upload, six signature fonts, placement, ink and size controls, and signed PDF export.
+
 ## 2026-12-15
 
 ### Added

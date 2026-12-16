@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CursiveSign — Type & Sign PDFs in Cursive</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter for UI + Realistic Cursive & Handwriting Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@500;700&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF.js (Rendering) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- PDF-Lib (Modifying & Saving PDFs) -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- Top Navigation & Action Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">CursiveSign</h1>
+                    <p class="text-[11px] text-slate-500 font-medium hidden sm:block mt-0.5">Instant Client-Side PDF Signatures</p>
+                </div>
+            </div>
+
+            <!-- Document Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <input type="file" id="pdf-upload" accept="application/pdf" class="hidden">
+                <button onclick="document.getElementById('pdf-upload').click()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] transition cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4 text-slate-600"></i>
+                    <span class="hidden sm:inline">Upload PDF</span>
+                    <span class="sm:hidden">Upload</span>
+                </button>
+
+                <button id="download-btn" disabled onclick="exportSignedPDF()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none shadow-sm active:scale-[0.99] transition cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Save Signed PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Secondary Signature Styling Toolbar (Visible when PDF is loaded) -->
+        <div id="toolbar" class="hidden bg-slate-50/90 backdrop-blur border-t border-slate-200 px-4 py-2.5">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- Left: Active Signature Input & Font Controls -->
+                <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+                    <div class="relative flex-1 max-w-xs min-w-[170px]">
+                        <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                            <i data-lucide="type" class="w-4 h-4 text-slate-400"></i>
+                        </div>
+                        <input type="text" id="sig-text-input" value="Alex Morgan" placeholder="Type signature text..." 
+                            class="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition shadow-2xs">
+                    </div>
+
+                    <!-- Cursive Font Selector -->
+                    <select id="sig-font-select" aria-label="Cursive Font Style"
+                        class="px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-2xs">
+                        <option value="'Great Vibes', cursive" style="font-family: 'Great Vibes', cursive; font-size: 18px;">Great Vibes (Formal)</option>
+                        <option value="'Dancing Script', cursive" style="font-family: 'Dancing Script', cursive; font-size: 16px;">Dancing Script (Classic)</option>
+                        <option value="'Alex Brush', cursive" style="font-family: 'Alex Brush', cursive; font-size: 18px;">Alex Brush (Elegant)</option>
+                        <option value="'Allura', cursive" style="font-family: 'Allura', cursive; font-size: 18px;">Allura (Flowing)</option>
+                        <option value="'Sacramento', cursive" style="font-family: 'Sacramento', cursive; font-size: 18px;">Sacramento (Monoline)</option>
+                        <option value="'Caveat', cursive" style="font-family: 'Caveat', cursive; font-size: 17px;">Caveat (Quick Note)</option>
+                    </select>
+
+                    <!-- Size Controls -->
+                    <div class="flex items-center bg-white border border-slate-300 rounded-xl p-0.5 shadow-2xs">
+                        <button onclick="adjustFontSize(-4)" title="Decrease Size" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <span id="sig-size-display" class="px-2 text-xs font-semibold text-slate-700 min-w-[42px] text-center select-none">36px</span>
+                        <button onclick="adjustFontSize(4)" title="Increase Size" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Realistic Ink Color Swatches -->
+                    <div class="flex items-center gap-1.5 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 shadow-2xs" role="group" aria-label="Ink Color">
+                        <button onclick="setInkColor('#0f2c67')" data-color="#0f2c67" title="Classic Fountain Blue"
+                            class="ink-swatch w-5 h-5 rounded-full bg-[#0f2c67] ring-2 ring-offset-2 ring-indigo-500 transition cursor-pointer"></button>
+                        <button onclick="setInkColor('#111827')" data-color="#111827" title="Rich Carbon Black"
+                            class="ink-swatch w-5 h-5 rounded-full bg-[#111827] hover:scale-110 transition cursor-pointer"></button>
+                        <button onclick="setInkColor('#374151')" data-color="#374151" title="Graphite Dark Gray"
+                            class="ink-swatch w-5 h-5 rounded-full bg-[#374151] hover:scale-110 transition cursor-pointer"></button>
+                        <button onclick="setInkColor('#1e40af')" data-color="#1e40af" title="Ballpoint Royal Blue"
+                            class="ink-swatch w-5 h-5 rounded-full bg-[#1e40af] hover:scale-110 transition cursor-pointer"></button>
+                    </div>
+                </div>
+
+                <!-- Right: Zoom & Page Navigation -->
+                <div class="flex items-center gap-2">
+                    <!-- Zoom -->
+                    <div class="flex items-center bg-white border border-slate-300 rounded-xl p-0.5 shadow-2xs">
+                        <button onclick="changeZoom(-0.15)" title="Zoom Out" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+                            <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <span id="zoom-display" class="px-2 text-xs font-semibold text-slate-700 min-w-[46px] text-center select-none">100%</span>
+                        <button onclick="changeZoom(0.15)" title="Zoom In" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg transition cursor-pointer">
+                            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Page Navigation -->
+                    <div id="page-nav" class="flex items-center bg-white border border-slate-300 rounded-xl p-0.5 shadow-2xs">
+                        <button id="prev-page-btn" onclick="scrollToPage(currentPage - 1)" title="Previous Page" class="p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 rounded-lg transition cursor-pointer">
+                            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <span id="page-indicator" class="px-2.5 text-xs font-semibold text-slate-700 select-none">Page 1 of 1</span>
+                        <button id="next-page-btn" onclick="scrollToPage(currentPage + 1)" title="Next Page" class="p-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-30 rounded-lg transition cursor-pointer">
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col items-center justify-start p-4 sm:p-6 overflow-x-hidden">
+        
+        <!-- Empty / Dropzone State -->
+        <div id="empty-state" class="w-full max-w-xl my-auto py-10">
+            <div id="drop-zone" class="bg-white border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-3xl p-8 sm:p-12 text-center shadow-sm transition-all cursor-pointer group">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-5 group-hover:scale-105 transition-transform">
+                    <i data-lucide="file-signature" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Upload a PDF to Sign</h2>
+                <p class="text-sm text-slate-500 max-w-md mx-auto mb-7 leading-relaxed">
+                    Drag & drop your PDF document here, or choose a file. Click anywhere on any page to type in realistic cursive ink and export instantly. 100% private—files never leave your browser.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="event.stopPropagation(); document.getElementById('pdf-upload').click()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition cursor-pointer">
+                        <i data-lucide="folder-open" class="w-4 h-4"></i>
+                        <span>Choose PDF File</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); loadSamplePDF()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+                        <span>Try Sample Agreement PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Helper Banner when Document is Open -->
+        <div id="helper-banner" class="hidden w-full max-w-4xl mb-4 bg-indigo-50/90 border border-indigo-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-indigo-900">
+            <div class="flex items-center gap-2">
+                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                <span><strong>Tip:</strong> Click anywhere on the document to stamp your cursive signature. Drag any signature to reposition, or click it to edit/delete.</span>
+            </div>
+            <button onclick="document.getElementById('helper-banner').classList.add('hidden')" class="text-indigo-500 hover:text-indigo-800 p-1 rounded-lg cursor-pointer" aria-label="Dismiss tip">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- PDF Pages Container -->
+        <div id="pdf-viewer-container" class="hidden w-full flex flex-col items-center gap-6 pb-16">
+            <!-- Pages will be injected dynamically here -->
+        </div>
+
+    </main>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5">
+        <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">PDF exported successfully!</span>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Configure PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // Application State
+        let pdfBytes = null;          // Raw Uint8Array of the loaded PDF
+        let pdfJsDoc = null;          // PDF.js document instance
+        let currentZoom = 1.0;        // User zoom multiplier
+        let currentPage = 1;          // Currently viewed page
+        let totalPages = 0;
+        let pageDimensions = [];      // Store original PDF page dimensions { width, height } in PDF points
+
+        // Signature Overlays State
+        // Each item: { id, pageNum, xRatio, yRatio, text, font, size, color }
+        // Note: xRatio and yRatio are normalized (0 to 1) relative to page width/height so zooming keeps exact placement!
+        let signatures = [];
+        let selectedSigId = null;
+
+        // Default Styling State
+        let activeStyle = {
+            text: 'Alex Morgan',
+            font: "'Great Vibes', cursive",
+            size: 36, // Base font size at 100% scale (approx 612pt wide US Letter)
+            color: '#0f2c67' // Classic Fountain Blue
+        };
+
+        // DOM Elements
+        const uploadInput = document.getElementById('pdf-upload');
+        const dropZone = document.getElementById('drop-zone');
+        const emptyState = document.getElementById('empty-state');
+        const toolbar = document.getElementById('toolbar');
+        const helperBanner = document.getElementById('helper-banner');
+        const viewerContainer = document.getElementById('pdf-viewer-container');
+        const downloadBtn = document.getElementById('download-btn');
+        const sigTextInput = document.getElementById('sig-text-input');
+        const sigFontSelect = document.getElementById('sig-font-select');
+        const sigSizeDisplay = document.getElementById('sig-size-display');
+        const zoomDisplay = document.getElementById('zoom-display');
+        const pageIndicator = document.getElementById('page-indicator');
+
+        // Toast Helper
+        let toastTimeout;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.textContent = message;
+            iconEl.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle-2');
+            iconEl.className = isError ? 'w-4 h-4 text-rose-400' : 'w-4 h-4 text-emerald-400';
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        // File Upload & Drag-and-Drop Handlers
+        uploadInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        dropZone.addEventListener('click', () => uploadInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-indigo-500', 'bg-indigo-50/40');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/40');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50/40');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                const file = e.dataTransfer.files[0];
+                if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                    handleFile(file);
+                } else {
+                    showToast('Please upload a valid PDF file.', true);
+                }
+            }
+        });
+
+        async function handleFile(file) {
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                pdfBytes = new Uint8Array(arrayBuffer);
+                await loadPDFDocument(pdfBytes);
+                showToast(`Loaded "${file.name}"`);
+            } catch (err) {
+                console.error(err);
+                showToast('Could not read the PDF file.', true);
+            }
+        }
+
+        // Generate a Sample Multi-Page PDF using pdf-lib so user can test immediately
+        async function loadSamplePDF() {
+            try {
+                const { PDFDocument, StandardFonts, rgb } = PDFLib;
+                const doc = await PDFDocument.create();
+                const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
+                const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+
+                // Page 1: Service Agreement
+                const page1 = doc.addPage([612, 792]); // US Letter
+                page1.drawRectangle({ x: 50, y: 715, width: 512, height: 32, color: rgb(0.95, 0.96, 0.99) });
+                page1.drawText('CONSULTING & CREATIVE SERVICES AGREEMENT', { x: 62, y: 726, size: 13, font: fontBold, color: rgb(0.15, 0.2, 0.45) });
+
+                const bodyLines = [
+                    'Date: December 16, 2026',
+                    'Client: Horizon Digital Ventures LLC',
+                    'Consultant: Independent Creative Studio',
+                    '',
+                    '1. SCOPE OF SERVICES',
+                    'Consultant agrees to provide design, prototyping, and advisory services as mutually',
+                    'agreed upon in writing. All deliverables remain confidential until final sign-off.',
+                    '',
+                    '2. COMPENSATION & TERMS',
+                    'Invoices are payable within fifteen (15) days of receipt. Both parties acknowledge',
+                    'that electronic and cursive digital signatures applied below carry full legal weight.',
+                    '',
+                    '3. AUTHORIZATION & ACCEPTANCE',
+                    'Please sign and date on the designated signature lines below to execute this agreement.'
+                ];
+
+                let yPos = 675;
+                bodyLines.forEach(line => {
+                    const isHeading = /^[1-3]\./.test(line);
+                    page1.drawText(line, {
+                        x: 55,
+                        y: yPos,
+                        size: isHeading ? 11 : 10.5,
+                        font: isHeading ? fontBold : fontRegular,
+                        color: rgb(0.18, 0.2, 0.25)
+                    });
+                    yPos -= isHeading ? 22 : 18;
+                });
+
+                // Signature Lines on Page 1
+                page1.drawLine({ start: { x: 55, y: 240 }, end: { x: 280, y: 240 }, thickness: 1, color: rgb(0.4, 0.45, 0.5) });
+                page1.drawText('Authorized Signature (Click above line to sign)', { x: 55, y: 225, size: 9, font: fontRegular, color: rgb(0.45, 0.48, 0.55) });
+
+                page1.drawLine({ start: { x: 330, y: 240 }, end: { x: 540, y: 240 }, thickness: 1, color: rgb(0.4, 0.45, 0.5) });
+                page1.drawText('Printed Name / Initials', { x: 330, y: 225, size: 9, font: fontRegular, color: rgb(0.45, 0.48, 0.55) });
+
+                // Page 2: Exhibit A
+                const page2 = doc.addPage([612, 792]);
+                page2.drawText('EXHIBIT A — DELIVERABLES ACKNOWLEDGMENT', { x: 55, y: 725, size: 13, font: fontBold, color: rgb(0.15, 0.2, 0.45) });
+                page2.drawText('Initial below to confirm receipt of Phase 1 milestone assets.', { x: 55, y: 695, size: 10.5, font: fontRegular, color: rgb(0.2, 0.22, 0.28) });
+                page2.drawLine({ start: { x: 55, y: 580 }, end: { x: 260, y: 580 }, thickness: 1, color: rgb(0.4, 0.45, 0.5) });
+                page2.drawText('Client Approval Signature', { x: 55, y: 565, size: 9, font: fontRegular, color: rgb(0.45, 0.48, 0.55) });
+
+                pdfBytes = await doc.save();
+                await loadPDFDocument(pdfBytes);
+                showToast('Sample Agreement PDF loaded! Click any line to sign.');
+            } catch (err) {
+                console.error(err);
+                showToast('Error generating sample PDF.', true);
+            }
+        }
+
+        // Load PDF with PDF.js and initialize workspace
+        async function loadPDFDocument(bytes) {
+            // Reset state
+            signatures = [];
+            selectedSigId = null;
+            currentPage = 1;
+            pageDimensions = [];
+
+            // Clone bytes for PDF.js since it detaches the buffer
+            const loadingTask = pdfjsLib.getDocument({ data: bytes.slice(0) });
+            pdfJsDoc = await loadingTask.promise;
+            totalPages = pdfJsDoc.numPages;
+
+            // Calculate responsive default zoom so page fits nicely on mobile or desktop
+            const firstPage = await pdfJsDoc.getPage(1);
+            const unscaledViewport = firstPage.getViewport({ scale: 1.0 });
+            const availableWidth = Math.min(window.innerWidth - 32, 820);
+            currentZoom = Math.min(1.25, Math.max(0.45, availableWidth / unscaledViewport.width));
+
+            // Show workspace UI
+            emptyState.classList.add('hidden');
+            toolbar.classList.remove('hidden');
+            helperBanner.classList.remove('hidden');
+            viewerContainer.classList.remove('hidden');
+            downloadBtn.disabled = false;
+
+            updateZoomDisplay();
+            updatePageIndicator();
+            await renderAllPages();
+        }
+
+        // Render all PDF pages to high-DPI canvases with interactive overlay layers
+        async function renderAllPages() {
+            viewerContainer.innerHTML = '';
+            pageDimensions = [];
+            const dpr = window.devicePixelRatio || 1;
+
+            for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                const page = await pdfJsDoc.getPage(pageNum);
+                const baseViewport = page.getViewport({ scale: 1.0 });
+                pageDimensions[pageNum] = { width: baseViewport.width, height: baseViewport.height };
+
+                const scaledViewport = page.getViewport({ scale: currentZoom });
+
+                // Page Wrapper
+                const pageWrapper = document.createElement('div');
+                pageWrapper.id = `page-wrapper-${pageNum}`;
+                pageWrapper.dataset.pageNum = pageNum;
+                pageWrapper.className = 'relative bg-white shadow-md rounded-sm overflow-hidden border border-slate-300/80 select-none transition-shadow';
+                pageWrapper.style.width = `${scaledViewport.width}px`;
+                pageWrapper.style.height = `${scaledViewport.height}px`;
+
+                // Page Number Badge
+                const badge = document.createElement('div');
+                badge.className = 'absolute top-2.5 right-2.5 z-10 bg-slate-900/60 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-full pointer-events-none';
+                badge.textContent = `${pageNum} / ${totalPages}`;
+                pageWrapper.appendChild(badge);
+
+                // PDF Canvas
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.floor(scaledViewport.width * dpr);
+                canvas.height = Math.floor(scaledViewport.height * dpr);
+                canvas.style.width = `${scaledViewport.width}px`;
+                canvas.style.height = `${scaledViewport.height}px`;
+                canvas.className = 'block pointer-events-none';
+                pageWrapper.appendChild(canvas);
+
+                const ctx = canvas.getContext('2d');
+                ctx.scale(dpr, dpr);
+                await page.render({ canvasContext: ctx, viewport: scaledViewport }).promise;
+
+                // Interactive Overlay Layer for Signatures
+                const overlayLayer = document.createElement('div');
+                overlayLayer.id = `overlay-layer-${pageNum}`;
+                overlayLayer.className = 'absolute inset-0 cursor-crosshair z-20';
+                overlayLayer.title = 'Click anywhere to place cursive signature';
+
+                // Click to place a new signature
+                overlayLayer.addEventListener('click', (e) => {
+                    // Only trigger if clicking directly on the background layer, not an existing signature
+                    if (e.target !== overlayLayer) return;
+
+                    const textToPlace = sigTextInput.value.trim();
+                    if (!textToPlace) {
+                        sigTextInput.focus();
+                        showToast('Type your signature text in the top bar first!', true);
+                        return;
+                    }
+
+                    const rect = overlayLayer.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    const clickY = e.clientY - rect.top;
+
+                    const xRatio = clickX / rect.width;
+                    const yRatio = clickY / rect.height;
+
+                    const newSig = {
+                        id: 'sig_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                        pageNum,
+                        xRatio,
+                        yRatio,
+                        text: textToPlace,
+                        font: activeStyle.font,
+                        size: activeStyle.size,
+                        color: activeStyle.color
+                    };
+
+                    signatures.push(newSig);
+                    selectedSigId = newSig.id;
+                    renderSignaturesForPage(pageNum);
+                });
+
+                pageWrapper.appendChild(overlayLayer);
+                viewerContainer.appendChild(pageWrapper);
+
+                // Render existing signatures on this page
+                renderSignaturesForPage(pageNum);
+            }
+
+            setupScrollObserver();
+        }
+
+        // Render interactive draggable signature elements onto a specific page's overlay layer
+        function renderSignaturesForPage(pageNum) {
+            const overlayLayer = document.getElementById(`overlay-layer-${pageNum}`);
+            if (!overlayLayer) return;
+
+            overlayLayer.innerHTML = '';
+            const layerWidth = overlayLayer.clientWidth || parseFloat(overlayLayer.style.width) || (pageDimensions[pageNum].width * currentZoom);
+            const scaleFactor = layerWidth / pageDimensions[pageNum].width;
+
+            const pageSigs = signatures.filter(s => s.pageNum === pageNum);
+
+            pageSigs.forEach(sig => {
+                const isSelected = sig.id === selectedSigId;
+
+                const el = document.createElement('div');
+                el.dataset.sigId = sig.id;
+                el.style.left = `${sig.xRatio * 100}%`;
+                el.style.top = `${sig.yRatio * 100}%`;
+                el.style.transform = 'translate(-50%, -55%)';
+                el.className = `group absolute cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-lg transition-shadow whitespace-nowrap ${
+                    isSelected 
+                        ? 'ring-2 ring-indigo-500 bg-indigo-50/20 shadow-sm z-30' 
+                        : 'hover:ring-1 hover:ring-indigo-400/70 hover:bg-white/30 z-20'
+                }`;
+
+                // Cursive Text Span
+                const textSpan = document.createElement('span');
+                textSpan.textContent = sig.text;
+                textSpan.style.fontFamily = sig.font;
+                textSpan.style.fontSize = `${sig.size * scaleFactor}px`;
+                textSpan.style.color = sig.color;
+                textSpan.style.lineHeight = '1.15';
+                textSpan.className = 'block pointer-events-none select-none';
+                el.appendChild(textSpan);
+
+                // Delete Button Badge
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = 'Remove signature';
+                delBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+                delBtn.className = `absolute -top-2.5 -right-2.5 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-sm hover:bg-rose-700 transition cursor-pointer ${
+                    isSelected ? 'opacity-100 scale-100' : 'opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100'
+                }`;
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    signatures = signatures.filter(s => s.id !== sig.id);
+                    if (selectedSigId === sig.id) selectedSigId = null;
+                    renderSignaturesForPage(pageNum);
+                });
+                el.appendChild(delBtn);
+
+                // Select & Drag Interaction (Mouse + Touch)
+                setupDraggable(el, sig, overlayLayer);
+
+                overlayLayer.appendChild(el);
+            });
+        }
+
+        // Unified Mouse & Touch Dragging for Signature Elements
+        function setupDraggable(el, sig, overlayLayer) {
+            let isDragging = false;
+            let startX, startY, initialXRatio, initialYRatio;
+
+            const onStart = (clientX, clientY) => {
+                isDragging = true;
+                selectedSigId = sig.id;
+                syncToolbarToSelectedSignature(sig);
+                // Re-highlight selection across pages
+                for (let p = 1; p <= totalPages; p++) {
+                    if (p !== sig.pageNum) renderSignaturesForPage(p);
+                }
+
+                startX = clientX;
+                startY = clientY;
+                initialXRatio = sig.xRatio;
+                initialYRatio = sig.yRatio;
+                el.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50/20', 'z-30');
+            };
+
+            const onMove = (clientX, clientY) => {
+                if (!isDragging) return;
+                const rect = overlayLayer.getBoundingClientRect();
+                const deltaXRatio = (clientX - startX) / rect.width;
+                const deltaYRatio = (clientY - startY) / rect.height;
+
+                sig.xRatio = Math.min(0.98, Math.max(0.02, initialXRatio + deltaXRatio));
+                sig.yRatio = Math.min(0.98, Math.max(0.02, initialYRatio + deltaYRatio));
+
+                el.style.left = `${sig.xRatio * 100}%`;
+                el.style.top = `${sig.yRatio * 100}%`;
+            };
+
+            const onEnd = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                renderSignaturesForPage(sig.pageNum);
+            };
+
+            // Mouse Events
+            el.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return;
+                e.stopPropagation();
+                onStart(e.clientX, e.clientY);
+
+                const handleMouseMove = (moveEvent) => onMove(moveEvent.clientX, moveEvent.clientY);
+                const handleMouseUp = () => {
+                    window.removeEventListener('mousemove', handleMouseMove);
+                    window.removeEventListener('mouseup', handleMouseUp);
+                    onEnd();
+                };
+                window.addEventListener('mousemove', handleMouseMove);
+                window.addEventListener('mouseup', handleMouseUp);
+            });
+
+            // Touch Events
+            el.addEventListener('touchstart', (e) => {
+                if (e.target.closest('button')) return;
+                e.stopPropagation();
+                const touch = e.touches[0];
+                onStart(touch.clientX, touch.clientY);
+            }, { passive: true });
+
+            el.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                const touch = e.touches[0];
+                onMove(touch.clientX, touch.clientY);
+            }, { passive: false });
+
+            el.addEventListener('touchend', () => onEnd());
+        }
+
+        // Sync Toolbar Controls when clicking an existing signature
+        function syncToolbarToSelectedSignature(sig) {
+            activeStyle.text = sig.text;
+            activeStyle.font = sig.font;
+            activeStyle.size = sig.size;
+            activeStyle.color = sig.color;
+
+            sigTextInput.value = sig.text;
+            sigFontSelect.value = sig.font;
+            sigSizeDisplay.textContent = `${sig.size}px`;
+            updateColorSwatchesUI(sig.color);
+        }
+
+        // Live Update Selected Signature when Toolbar Controls Change
+        sigTextInput.addEventListener('input', (e) => {
+            activeStyle.text = e.target.value;
+            if (selectedSigId) {
+                const sig = signatures.find(s => s.id === selectedSigId);
+                if (sig && e.target.value.trim()) {
+                    sig.text = e.target.value;
+                    renderSignaturesForPage(sig.pageNum);
+                }
+            }
+        });
+
+        sigFontSelect.addEventListener('change', (e) => {
+            activeStyle.font = e.target.value;
+            if (selectedSigId) {
+                const sig = signatures.find(s => s.id === selectedSigId);
+                if (sig) {
+                    sig.font = e.target.value;
+                    renderSignaturesForPage(sig.pageNum);
+                }
+            }
+        });
+
+        function adjustFontSize(delta) {
+            const newSize = Math.min(96, Math.max(16, activeStyle.size + delta));
+            activeStyle.size = newSize;
+            sigSizeDisplay.textContent = `${newSize}px`;
+
+            if (selectedSigId) {
+                const sig = signatures.find(s => s.id === selectedSigId);
+                if (sig) {
+                    sig.size = newSize;
+                    renderSignaturesForPage(sig.pageNum);
+                }
+            }
+        }
+
+        function setInkColor(hex) {
+            activeStyle.color = hex;
+            updateColorSwatchesUI(hex);
+
+            if (selectedSigId) {
+                const sig = signatures.find(s => s.id === selectedSigId);
+                if (sig) {
+                    sig.color = hex;
+                    renderSignaturesForPage(sig.pageNum);
+                }
+            }
+        }
+
+        function updateColorSwatchesUI(activeHex) {
+            document.querySelectorAll('.ink-swatch').forEach(btn => {
+                if (btn.dataset.color === activeHex) {
+                    btn.classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-500');
+                }
+            });
+        }
+
+        // Zoom Handling
+        async function changeZoom(delta) {
+            if (!pdfJsDoc) return;
+            currentZoom = Math.min(2.2, Math.max(0.4, +(currentZoom + delta).toFixed(2)));
+            updateZoomDisplay();
+            await renderAllPages();
+        }
+
+        function updateZoomDisplay() {
+            zoomDisplay.textContent = `${Math.round(currentZoom * 100)}%`;
+        }
+
+        // Multi-Page Navigation
+        function scrollToPage(pageNum) {
+            if (pageNum < 1 || pageNum > totalPages) return;
+            currentPage = pageNum;
+            updatePageIndicator();
+            const target = document.getElementById(`page-wrapper-${pageNum}`);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function updatePageIndicator() {
+            pageIndicator.textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prev-page-btn').disabled = currentPage <= 1;
+            document.getElementById('next-page-btn').disabled = currentPage >= totalPages;
+        }
+
+        function setupScrollObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        currentPage = parseInt(entry.target.dataset.pageNum, 10);
+                        updatePageIndicator();
+                    }
+                });
+            }, { threshold: 0.45 });
+
+            for (let p = 1; p <= totalPages; p++) {
+                const el = document.getElementById(`page-wrapper-${p}`);
+                if (el) observer.observe(el);
+            }
+        }
+
+        // Keyboard shortcut: Delete / Backspace removes selected signature (when not typing in input)
+        window.addEventListener('keydown', (e) => {
+            if ((e.key === 'Delete' || e.key === 'Backspace') && document.activeElement !== sigTextInput && selectedSigId) {
+                const sig = signatures.find(s => s.id === selectedSigId);
+                if (sig) {
+                    const pNum = sig.pageNum;
+                    signatures = signatures.filter(s => s.id !== selectedSigId);
+                    selectedSigId = null;
+                    renderSignaturesForPage(pNum);
+                }
+            }
+        });
+
+        /**
+         * High-DPI Rasterization of Cursive Signature Text -> Transparent PNG
+         * Renders the exact Google Font onto an offscreen 4x retina canvas so pdf-lib
+         * embeds razor-sharp cursive ink onto the actual PDF document.
+         */
+        async function renderSignatureToHighDPICanvas(sig) {
+            await document.fonts.ready;
+            const supersample = 4; // 4x resolution for crisp print-ready edges
+            const fontSize = sig.size * supersample;
+
+            const measureCanvas = document.createElement('canvas');
+            const mCtx = measureCanvas.getContext('2d');
+            mCtx.font = `${fontSize}px ${sig.font}`;
+            const metrics = mCtx.measureText(sig.text);
+
+            // Generous padding so cursive ascenders, descenders, and flourishes never clip
+            const padX = fontSize * 0.45;
+            const padY = fontSize * 0.55;
+            const textWidth = Math.ceil(metrics.width);
+            const canvasWidth = Math.max(10, textWidth + padX * 2);
+            const canvasHeight = Math.max(10, Math.ceil(fontSize * 1.4 + padY * 2));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
+
+            const ctx = canvas.getContext('2d');
+            ctx.font = `${fontSize}px ${sig.font}`;
+            ctx.fillStyle = sig.color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Slight ink anti-aliasing & stroke richness
+            ctx.fillText(sig.text, canvasWidth / 2, canvasHeight / 2);
+
+            return {
+                dataUrl: canvas.toDataURL('image/png'),
+                pdfWidth: canvasWidth / supersample,
+                pdfHeight: canvasHeight / supersample
+            };
+        }
+
+        // Export & Download Final Signed PDF using pdf-lib
+        async function exportSignedPDF() {
+            if (!pdfBytes) return;
+
+            const btnOriginalHTML = downloadBtn.innerHTML;
+            downloadBtn.disabled = true;
+            downloadBtn.innerHTML = `<svg class="animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Embedding...</span>`;
+
+            try {
+                const { PDFDocument } = PDFLib;
+                const pdfDoc = await PDFDocument.load(pdfBytes);
+                const pages = pdfDoc.getPages();
+
+                for (const sig of signatures) {
+                    const pageIndex = sig.pageNum - 1;
+                    if (pageIndex < 0 || pageIndex >= pages.length) continue;
+
+                    const page = pages[pageIndex];
+                    const { width: pageWidth, height: pageHeight } = page.getSize();
+
+                    // Render crisp cursive PNG
+                    const { dataUrl, pdfWidth, pdfHeight } = await renderSignatureToHighDPICanvas(sig);
+                    const pngBytes = await fetch(dataUrl).then(res => res.arrayBuffer());
+                    const pngImage = await pdfDoc.embedPng(pngBytes);
+
+                    // Convert normalized screen coordinates (top-left origin) to PDF coordinates (bottom-left origin)
+                    const centerX = sig.xRatio * pageWidth;
+                    const centerY = pageHeight - (sig.yRatio * pageHeight);
+
+                    page.drawImage(pngImage, {
+                        x: centerX - pdfWidth / 2,
+                        y: centerY - pdfHeight / 2,
+                        width: pdfWidth,
+                        height: pdfHeight
+                    });
+                }
+
+                const signedPdfBytes = await pdfDoc.save();
+                const blob = new Blob([signedPdfBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `signed-document-${Date.now()}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast(signatures.length > 0 
+                    ? `Saved PDF with ${signatures.length} cursive signature${signatures.length > 1 ? 's' : ''}!` 
+                    : 'Saved PDF document!');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to export PDF. Please try again.', true);
+            } finally {
+                downloadBtn.disabled = false;
+                downloadBtn.innerHTML = btnOriginalHTML;
+            }
+        }
+    </script>
+</body>
+</html>

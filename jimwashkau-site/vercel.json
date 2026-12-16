@@ -413,6 +413,30 @@
       "destination": "/bills/index.html"
     },
     {
+      "source": "/pdf-signature",
+      "destination": "/pdf-signature/index.html"
+    },
+    {
+      "source": "/pdf-signature/",
+      "destination": "/pdf-signature/index.html"
+    },
+    {
+      "source": "/pdf-signature-tool",
+      "destination": "/pdf-signature/index.html"
+    },
+    {
+      "source": "/pdf-signature-tool/",
+      "destination": "/pdf-signature/index.html"
+    },
+    {
+      "source": "/cursivesign",
+      "destination": "/pdf-signature/index.html"
+    },
+    {
+      "source": "/cursivesign/",
+      "destination": "/pdf-signature/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

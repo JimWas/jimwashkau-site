@@ -92,6 +92,7 @@ The app uses a lightweight client side route switch in `src/App.tsx`.
 - `/jw-ios-mcp`: JW iOS MCP research
 - `/bb8-resources`, `/BB8-Resources`: BB-8 and BB-9E resource library with Battlefront II and Jen’s BB-9E audio packs
 - `/flagview`, `/FlagView`: Full-screen multiview flag comparison tool
+- `/pdf-signature`, `/cursivesign`: Type, place, and download a signed PDF entirely in the browser.
 - `/writing`: Questions and writing samples
 - `/spark-play`, `/spark`, `/date-night`, `/icebreakers`: A one-person dating reference with prompt decks and follow-ups
 - `/dating`: Short redirect to `/spark-play`

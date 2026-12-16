@@ -9,6 +9,19 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-16',
+    title: 'PDF Instant Signature Tool',
+    category: 'Tools',
+    summary: 'Type a cursive signature and sign any PDF in your browser. Instant, private, client-side.',
+    href: '/pdf-signature',
+    items: [
+      'Upload a PDF, click anywhere to place a cursive signature, and download the signed file.',
+      'Six handwriting fonts, size controls, four ink colors, zoom, and page navigation.',
+      'Try the bundled sample agreement, then export a signed copy.',
+      '100% client-side — PDFs never leave your browser.',
+    ],
+  },
+  {
     date: '2026-12-15',
     title: 'ASCAS BB-8 pack & build guide',
     category: 'Interactive',
