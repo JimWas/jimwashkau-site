@@ -33,6 +33,7 @@ import BB9EPreview from './BB9EPreview';
 import BB8Resources from './BB8Resources';
 import FlagView from './FlagView';
 import PdfSignature from './PdfSignature';
+import SunoMp3 from './SunoMp3';
 import LittleDroidFeature from './LittleDroidFeature';
 import { applyPageMetadata, normalizePagePath, resolvePagePath } from './PageMetadata';
 import { siteUpdates } from './data/siteUpdates';
@@ -335,6 +336,10 @@ function App() {
 
   if (currentPath === '/pdf-signature') {
     return <PdfSignature />;
+  }
+
+  if (currentPath === '/suno-mp3') {
+    return <SunoMp3 />;
   }
 
   if (currentPath === '/radio' || currentPath === '/radio/') {
@@ -1531,6 +1536,7 @@ function App() {
             <a href="/bb8-resources" className="hover:text-accent transition-colors">BB-8 RESOURCES</a>
             <a href="/flagview" className="hover:text-brand transition-colors">FLAGVIEW</a>
             <a href="/pdf-signature" className="hover:text-brand transition-colors">PDF SIGNATURE</a>
+            <a href="/suno-mp3" className="hover:text-accent transition-colors">SUNO MP3</a>
             <a
               href="/whats-new"
               onClick={(e) => {

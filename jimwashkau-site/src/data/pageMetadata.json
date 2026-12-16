@@ -94,6 +94,21 @@
     "image": "/social/pdf-signature-9012fedf9201.png"
   },
   {
+    "path": "/suno-mp3",
+    "title": "Suno MP3 Downloader | Save Suno Songs as MP3",
+    "description": "A private Chrome extension that finds Suno tracks, decrypts the stream in your browser, and saves tagged MP3s with cover art and lyrics. Free download for Chrome.",
+    "headline": "KEEP THE MUSIC. TAKE IT WITH YOU.",
+    "label": "Suno MP3 Downloader",
+    "mark": "MP3",
+    "aliases": [
+      "/suno-mp3-downloader",
+      "/sunodl",
+      "/suno-downloader"
+    ],
+    "socialImage": "public/suno-mp3/social-source.png",
+    "image": "/social/suno-mp3-60edd9daf4e4.png"
+  },
+  {
     "path": "/spark-play",
     "title": "Spark & Play | The Date Book",
     "description": "A one-phone dating field guide for dates with women: 106 conversation prompts, eight decks, and guided follow-ups to keep a first date moving.",

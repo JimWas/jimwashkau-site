@@ -6,6 +6,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 ### Added
 
+- Added `/suno-mp3`, a social-ready landing page and direct download for the Suno MP3 Downloader Chrome extension, with custom social card, Create-page workflow, privacy notes, preview limitations, and install guide.
 - Added `/pdf-signature`, a client-side cursive PDF signing tool with drag-and-drop upload, six signature fonts, placement, ink and size controls, and signed PDF export.
 
 ## 2026-12-15

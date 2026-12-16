@@ -10,6 +10,20 @@ export type SiteUpdate = {
 export const siteUpdates: SiteUpdate[] = [
   {
     date: '2026-12-16',
+    title: 'Suno MP3 Downloader',
+    category: 'Tools',
+    summary:
+      'A private Chrome extension that finds Suno tracks, decrypts the stream in your browser, and saves tagged MP3s with cover art and lyrics.',
+    href: '/suno-mp3',
+    items: [
+      'Finds tracks from Create, Library, and song pages—including My Songs rows before they are played.',
+      'Decrypts playback rights locally and converts to a tagged 192 kbps MP3 with cover art and lyrics.',
+      'Labels preview-only rows so a 60-second clip never looks like the full song.',
+      'Free ZIP download for Chrome 116+; no account or cloud converter.',
+    ],
+  },
+  {
+    date: '2026-12-16',
     title: 'PDF Instant Signature Tool',
     category: 'Tools',
     summary: 'Type a cursive signature and sign any PDF in your browser. Instant, private, client-side.',

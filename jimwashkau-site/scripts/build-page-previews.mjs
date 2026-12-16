@@ -21,6 +21,34 @@ function withCrawlableExtras(page) {
       rootHtml: renderHoustonGuidePage(),
     };
   }
+  if (page.path === '/suno-mp3') {
+    const data = {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'Suno MP3 Downloader',
+      applicationCategory: 'BrowserApplication',
+      applicationSubCategory: 'Chrome Extension',
+      operatingSystem: 'Chrome 116+ on macOS, Windows, and Linux',
+      softwareVersion: '1.1.0',
+      url: `${siteOrigin}${page.path}`,
+      downloadUrl: `${siteOrigin}/downloads/suno-mp3-downloader-v1.1.0.zip`,
+      image: `${siteOrigin}${page.image}`,
+      description: page.description,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      featureList: [
+        'Find songs from Suno Create, Library, and playback requests',
+        'Decrypt Mango streams locally with WebCrypto',
+        'Convert to a tagged 192 kbps MP3 with FFmpeg.wasm',
+        'Embed title, artist, cover art, lyrics, and Suno tags',
+        'Label preview-only rows and locked previews honestly',
+      ],
+      author: { '@type': 'Person', name: 'Jim Washkau', url: siteOrigin },
+    };
+    return {
+      ...page,
+      headHtml: `<script type="application/ld+json" id="suno-mp3-jsonld">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`,
+    };
+  }
   return page;
 }
 for(const page of pages) {

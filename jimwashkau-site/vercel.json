@@ -437,6 +437,38 @@
       "destination": "/pdf-signature/index.html"
     },
     {
+      "source": "/suno-mp3",
+      "destination": "/suno-mp3/index.html"
+    },
+    {
+      "source": "/suno-mp3/",
+      "destination": "/suno-mp3/index.html"
+    },
+    {
+      "source": "/suno-mp3-downloader",
+      "destination": "/suno-mp3/index.html"
+    },
+    {
+      "source": "/suno-mp3-downloader/",
+      "destination": "/suno-mp3/index.html"
+    },
+    {
+      "source": "/sunodl",
+      "destination": "/suno-mp3/index.html"
+    },
+    {
+      "source": "/sunodl/",
+      "destination": "/suno-mp3/index.html"
+    },
+    {
+      "source": "/suno-downloader",
+      "destination": "/suno-mp3/index.html"
+    },
+    {
+      "source": "/suno-downloader/",
+      "destination": "/suno-mp3/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
