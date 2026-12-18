@@ -9,6 +9,19 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-18',
+    title: 'Stryker tracks & radio station log',
+    category: 'Music',
+    summary:
+      'Six Stryker recordings join JimWashkau Radio, and /radio now keeps a public station update log.',
+    href: '/radio',
+    items: [
+      'Added Stryker for President (four cuts) and Stryker Light (two cuts) to the shared schedule.',
+      'The station now plays 117 tracks across about 8 hours 4 minutes.',
+      'Added a Station log section on /radio that lists songs added over time.',
+    ],
+  },
+  {
     date: '2026-12-16',
     title: 'Suno MP3 Downloader',
     category: 'Tools',

@@ -2,6 +2,14 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-18
+
+### Added
+
+- Added six Stryker recordings to JimWashkau Radio (`Stryker for President` ×4 and `Stryker Light` ×2), bringing the station to 117 tracks (~8 hours 4 minutes).
+- Added a Station log / update section on `/radio` (`src/data/radioUpdates.ts`) that tracks songs added and other rotation changes.
+- Pinned the radio audio base to JimWashkauRadio commit `41d7a8a` and synced `radioPlaylist.json`.
+
 ## 2026-12-16
 
 ### Added

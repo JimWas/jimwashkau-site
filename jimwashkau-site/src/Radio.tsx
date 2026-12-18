@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Pause, Play, Radio as RadioIcon, RotateCw, SkipForward, Volume2 } from 'lucide-react';
 import { getRadioPosition, radioAudioBase, radioTracks } from './data/radioSchedule';
+import { radioUpdates } from './data/radioUpdates';
 
 function time(value: number) {
   return `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
+}
+
+function formatDate(date: string) {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(`${date}T12:00:00`));
 }
 
 export default function Radio() {
@@ -148,6 +157,42 @@ export default function Radio() {
         <section className="pt-10" aria-label="Upcoming tracks">
           <h2 className="text-lg font-bold mb-4">Coming Up</h2>
           {Array.from({ length: 5 }, (_, step) => radioTracks[(position.index + step + 1) % radioTracks.length]).map((next, index) => <div key={next.file} className="flex items-center gap-5 py-4 border-b border-white/10"><span className="text-brand text-sm tabular-nums">{String(index + 1).padStart(2, '0')}</span><span className="flex-1 min-w-0 break-words">{next.title.replaceAll('_', ' ')}</span><span className="text-white/40 text-sm tabular-nums">{time(next.duration)}</span></div>)}
+        </section>
+        <section className="pt-16 border-t border-white/15 mt-16" aria-labelledby="station-updates-title">
+          <p className="text-brand text-sm font-bold uppercase tracking-[0.2em]">Station log</p>
+          <h2 id="station-updates-title" className="text-3xl md:text-4xl font-bold mt-3 mb-3">Updates</h2>
+          <p className="text-white/50 max-w-2xl mb-10">
+            Songs added to the rotation and other station changes. Everyone hears the same schedule.
+          </p>
+          <div className="space-y-10">
+            {radioUpdates.map((update) => (
+              <article key={`${update.date}-${update.title}`} className="border-b border-white/10 pb-10 last:border-b-0 last:pb-0">
+                <p className="text-sm text-white/40 tabular-nums">{formatDate(update.date)}</p>
+                <h3 className="text-xl md:text-2xl font-bold mt-2">{update.title}</h3>
+                <p className="text-white/60 mt-2 max-w-2xl">{update.summary}</p>
+                {update.tracksAdded && update.tracksAdded.length > 0 && (
+                  <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                    {update.tracksAdded.map((title) => (
+                      <li key={title} className="text-sm text-white/80 border-l border-brand/60 pl-4 py-1">
+                        {title}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <ul className="mt-5 space-y-2">
+                  {update.items.map((item) => (
+                    <li key={item} className="text-sm text-white/45">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <p className="mt-10 text-sm text-white/35">
+            Site-wide changes also appear on{' '}
+            <a href="/whats-new" className="text-white/55 underline underline-offset-4 hover:text-brand">What&apos;s New</a>.
+          </p>
         </section>
         <footer className="mt-12 text-sm text-white/40">Original recordings by Jim Washkau. All rights reserved.</footer>
         <audio ref={audio} preload="none" onLoadedMetadata={() => { if (audio.current) audio.current.volume = volume; void startAudio(); }} onPlaying={() => { if (playing.current) { setStatus(personalPosition.current ? 'Playing' : 'On air'); setError(''); } else audio.current?.pause(); }} onWaiting={() => { if (playing.current) setStatus('Buffering'); }} onEnded={() => { if (personalPosition.current) skip(); else synchronize(); }} onError={() => { setError('The music connection was interrupted. Try reconnecting.'); stop(); }} />
