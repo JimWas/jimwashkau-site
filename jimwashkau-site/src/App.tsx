@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import { X, Calendar, ChevronRight, Camera, Shield, Cpu, Smartphone, Heart, ExternalLink, ArrowRight, Check, HeartPulse, Vibrate, Video, Rocket, Languages, Mic2, Volume2, WifiOff, FileText, PenLine, ScanLine, LockKeyhole, Compass, Gauge, MapPin } from 'lucide-react';
 import { Analytics } from '@vercel/analytics/react';
 import Support from './Support';
+import DroidWiki from './DroidWiki';
 import Privacy from './Privacy';
 import Terms from './Terms';
 import Bills from './Bills';
@@ -315,6 +316,10 @@ function App() {
 
   if (currentPath === '/space-drinks') {
     return <SpaceDrinks />;
+  }
+
+  if (currentPath === '/bb8/wiki' || currentPath === '/bb9/wiki' || currentPath === '/droid-wiki') {
+    return <DroidWiki />;
   }
 
   if (currentPath === '/bb8' || currentPath === '/bb8/' || currentPath === '/bb-8' || currentPath === '/bbb' || currentPath === '/bbb/' || currentPath === '/bb9' || currentPath === '/bb9-e') {

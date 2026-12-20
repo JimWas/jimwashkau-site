@@ -1,0 +1,240 @@
+.droid-wiki {
+  min-height: 100vh;
+  background: #14181f;
+  color: #ebe6dc;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  padding: 24px 20px 64px;
+}
+
+.droid-wiki-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.droid-wiki-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 24px;
+}
+
+.droid-wiki-topbar a {
+  color: #ff9f43;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.droid-wiki-topbar a:hover {
+  text-decoration: underline;
+}
+
+.droid-wiki-badge {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9aa5b1;
+}
+
+.droid-wiki-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .droid-wiki-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.droid-wiki-article h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.droid-wiki-lead {
+  color: #c5bfb2;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
+.droid-wiki-toc {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 26px;
+  display: inline-block;
+  min-width: 240px;
+}
+
+.droid-wiki-toc h2 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9aa5b1;
+}
+
+.droid-wiki-toc ol {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.droid-wiki-toc a {
+  color: #a8cdbb;
+  text-decoration: none;
+}
+
+.droid-wiki-toc a:hover {
+  text-decoration: underline;
+}
+
+.droid-wiki-section {
+  margin-bottom: 32px;
+}
+
+.droid-wiki-section h2 {
+  font-size: 21px;
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.droid-wiki-section p {
+  color: #cfc9bc;
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0 0 12px;
+}
+
+.droid-wiki-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.droid-wiki-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.droid-wiki-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #ff9f43;
+}
+
+.droid-wiki-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #c5bfb2;
+  line-height: 1.5;
+}
+
+.droid-wiki-search {
+  width: 100%;
+  max-width: 380px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.28);
+  color: #ebe6dc;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.droid-wiki-group {
+  margin-bottom: 22px;
+}
+
+.droid-wiki-group h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #a8cdbb;
+}
+
+.droid-wiki-activity-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.droid-wiki-activity {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.droid-wiki-activity strong {
+  display: block;
+  font-size: 13px;
+  color: #f3efe6;
+  margin-bottom: 3px;
+}
+
+.droid-wiki-activity span {
+  display: block;
+  font-size: 12px;
+  color: #b5aea0;
+  line-height: 1.45;
+}
+
+.droid-wiki-infobox {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+.droid-wiki-infobox-header {
+  background: rgba(255, 159, 67, 0.16);
+  border-bottom: 1px solid rgba(255, 159, 67, 0.28);
+  padding: 12px 14px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: #ffcf96;
+}
+
+.droid-wiki-infobox table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.droid-wiki-infobox th,
+.droid-wiki-infobox td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+  vertical-align: top;
+}
+
+.droid-wiki-infobox th {
+  color: #9aa5b1;
+  font-weight: 600;
+  width: 38%;
+}
+
+.droid-wiki-infobox td a {
+  color: #ff9f43;
+  text-decoration: none;
+}
+
+.droid-wiki-infobox td a:hover {
+  text-decoration: underline;
+}
