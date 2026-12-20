@@ -31,4 +31,3 @@ dist-ssr
 /public/social/
 
 # Nursery source is cloned from littleDroid during dev and build.
-vendor/littleDroid
