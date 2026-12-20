@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NurseryBuddies } from 'little-droid/BB8Buddies';
-import { buddyNames } from 'little-droid/BB8BuddyCatalog';
+import { buddyNames, buddyProfiles, type BuddyId } from 'little-droid/BB8BuddyCatalog';
 import { littleActivities } from 'little-droid/BB8LittleActivities';
 import './DroidWiki.css';
 
@@ -126,15 +126,26 @@ export default function DroidWiki() {
                 cardboard spaceship launches.
               </p>
               <div className="droid-wiki-cards">
-                {buddyList.map(([id, name]) => (
-                  <div key={id} className="droid-wiki-card">
-                    <div className="droid-wiki-buddy-stage">
-                      <NurseryBuddies visiting={[id]} sleeping={false} />
+                {buddyList.map(([id, name]) => {
+                  const profile = buddyProfiles[id as BuddyId];
+                  const viewBox =
+                    profile.kind === 'helicopter'
+                      ? '620 90 250 210'
+                      : profile.side === 'left'
+                        ? '14 394 244 244'
+                        : '702 394 244 244';
+                  return (
+                    <div key={id} className="droid-wiki-card">
+                      <div className="droid-wiki-buddy-stage">
+                        <svg viewBox={viewBox} role="img" aria-label={name}>
+                          <NurseryBuddies visiting={[id]} sleeping={false} />
+                        </svg>
+                      </div>
+                      <h3>{name}</h3>
+                      <p>{profile.mission}. {profile.note}</p>
                     </div>
-                    <h3>{name}</h3>
-                    <p>Nursery friend (`{id}`) who visits for playdates, stories, and quiet company.</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
 
