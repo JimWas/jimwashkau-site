@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSVP // MORSE — Tactical Telemetry Trainer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron (NASA-style display) & Share Tech Mono (1337 terminal) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        mono: ['"Share Tech Mono"', 'monospace'],
+                    },
+                    colors: {
+                        crt: {
+                            bg: '#030804',
+                            panel: 'rgba(5, 16, 8, 0.88)',
+                            green: '#00ff41',
+                            dim: '#008f11',
+                            dark: '#003b07',
+                            amber: '#ffb000',
+                            err: '#ff3333',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Core CRT & Terminal Aesthetics */
+        :root {
+            --crt-green: #00ff41;
+            --crt-dim: #008f11;
+            --crt-amber: #ffb000;
+            --crt-err: #ff3333;
+        }
+
+        body {
+            background-color: #030804;
+            color: var(--crt-green);
+            font-family: 'Share Tech Mono', monospace;
+            overflow-x: hidden;
+        }
+
+        /* Subtle CRT Scanline Overlay */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            );
+            background-size: 100% 4px;
+            opacity: 0.55;
+        }
+
+        /* Radial CRT Vignette */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 49;
+            background: radial-gradient(circle at center, transparent 58%, rgba(0, 0, 0, 0.72) 100%);
+        }
+
+        /* Phosphor Text Glow */
+        .glow-green {
+            text-shadow: 0 0 8px rgba(0, 255, 65, 0.65), 0 0 20px rgba(0, 255, 65, 0.25);
+        }
+        .glow-amber {
+            text-shadow: 0 0 8px rgba(255, 176, 0, 0.7), 0 0 18px rgba(255, 176, 0, 0.25);
+        }
+        .glow-err {
+            text-shadow: 0 0 8px rgba(255, 51, 51, 0.75);
+        }
+
+        /* Terminal Panel Border & Glow */
+        .hud-panel {
+            background: rgba(4, 14, 7, 0.86);
+            border: 1px solid rgba(0, 255, 65, 0.28);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.06), inset 0 0 20px rgba(0, 143, 17, 0.08);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Blinking Terminal Cursor */
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        /* Active CW Signal Lamp */
+        .signal-lamp {
+            transition: background-color 0.03s linear, box-shadow 0.03s linear;
+        }
+        .signal-lamp.tx-on {
+            background-color: #00ff41 !important;
+            box-shadow: 0 0 14px #00ff41, 0 0 28px rgba(0, 255, 65, 0.75) !important;
+        }
+
+        /* Big Focal Strobe / Signal Orb for FLASH SIGNAL mode */
+        .signal-orb {
+            transition: background-color 0.02s linear, box-shadow 0.02s linear, transform 0.03s linear;
+        }
+        .signal-orb.tx-on {
+            background-color: #00ff41 !important;
+            box-shadow: 0 0 28px #00ff41, 0 0 65px rgba(0, 255, 65, 0.85), inset 0 0 18px #ffffff !important;
+            transform: scale(1.06);
+        }
+
+        /* Live Token Strip Chips */
+        .token-chip {
+            transition: all 0.08s ease;
+        }
+        .token-chip.active {
+            background-color: #00ff41 !important;
+            color: #030804 !important;
+            border-color: #00ff41 !important;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.85);
+            font-weight: 700;
+            transform: translateY(-1px);
+        }
+        .token-chip.done {
+            color: #00ff41;
+            border-color: rgba(0, 255, 65, 0.45);
+            background-color: rgba(0, 59, 7, 0.55);
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(0, 143, 17, 0.35);
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            background: #00ff41;
+            border: 1px solid #030804;
+            box-shadow: 0 0 8px #00ff41;
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            background: #00ff41;
+            border: 1px solid #030804;
+            box-shadow: 0 0 8px #00ff41;
+            cursor: pointer;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030804;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #008f11;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00ff41;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-crt-green selection:text-black">
+
+    <!-- Matrix Digital Rain Canvas Background -->
+    <canvas id="matrixCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-25"></canvas>
+    
+    <!-- CRT Scanline & Vignette Overlays -->
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+
+    <!-- Main Application Shell -->
+    <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col gap-3 sm:gap-4 min-h-screen">
+        
+        <!-- Top Mission-Control Telemetry Header -->
+        <header class="hud-panel rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-3 h-3 rounded-full bg-crt-green shadow-[0_0_10px_#00ff41] animate-pulse"></div>
+                <div>
+                    <h1 class="font-display font-black text-lg sm:text-xl tracking-widest glow-green flex items-center gap-2">
+                        RSVP // MORSE
+                        <span class="text-[10px] sm:text-xs font-mono font-normal px-2 py-0.5 rounded bg-crt-dark border border-crt-green/40 text-crt-green">v2.6-CW</span>
+                    </h1>
+                    <p class="text-[11px] text-crt-dim tracking-wider uppercase">Rapid Serial Visual Presentation &bull; Tactical Signal Trainer</p>
+                </div>
+            </div>
+
+            <!-- Telemetry Readouts & Quick Toggles -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+                <div class="hidden md:flex items-center gap-3 px-3 py-1.5 rounded bg-black/50 border border-crt-dim/40 text-crt-dim">
+                    <span>SYS.LINK: <strong class="text-crt-green">ONLINE</strong></span>
+                    <span class="text-crt-dark">|</span>
+                    <span>FREQ: <strong id="headerFreq" class="text-crt-amber">700Hz</strong></span>
+                    <span class="text-crt-dark">|</span>
+                    <span>WPM: <strong id="headerWpm" class="text-crt-green">15</strong></span>
+                </div>
+                
+                <button id="toggleRainBtn" class="px-3 py-1.5 rounded border border-crt-green/40 bg-crt-dark/60 hover:bg-crt-green/20 transition text-xs tracking-wider cursor-pointer" title="Toggle Matrix Rain Background">
+                    RAIN: <span id="rainStatus" class="text-crt-green font-bold">ON</span>
+                </button>
+                <button id="toggleAudioBtn" class="px-3 py-1.5 rounded border border-crt-amber/50 bg-black/60 hover:bg-crt-amber/20 transition text-xs tracking-wider cursor-pointer" title="Toggle Web Audio CW Tone">
+                    AUDIO: <span id="audioStatus" class="text-crt-amber font-bold">ON</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Primary Mission Grid -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 flex-1">
+            
+            <!-- LEFT / MAIN: RSVP Flasher Stage + Transport Controls (8 cols on lg) -->
+            <section class="lg:col-span-8 flex flex-col gap-3 sm:gap-4">
+                
+                <!-- Prominent Custom Word / Sentence Terminal Input -->
+                <div class="hud-panel rounded-lg p-3 sm:p-4 flex flex-col gap-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+                        <label for="messageInput" class="font-display tracking-widest text-crt-green flex items-center gap-2">
+                            <span class="text-crt-amber">&gt;_</span> RSVP TEXT TRANSMITTER
+                        </label>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-crt-dim mr-0.5 hidden sm:inline">PRESETS:</span>
+                            <button type="button" data-preset="HELLO WORLD" class="preset-btn px-2 py-0.5 rounded border border-crt-dim/50 bg-black/50 text-[10px] text-crt-green hover:border-crt-green hover:bg-crt-green/15 transition cursor-pointer">HELLO WORLD</button>
+                            <button type="button" data-preset="SOS" class="preset-btn px-2 py-0.5 rounded border border-crt-amber/50 bg-black/50 text-[10px] text-crt-amber hover:border-crt-amber hover:bg-crt-amber/15 transition cursor-pointer">SOS</button>
+                            <button type="button" data-preset="NASA" class="preset-btn px-2 py-0.5 rounded border border-crt-dim/50 bg-black/50 text-[10px] text-crt-green hover:border-crt-green hover:bg-crt-green/15 transition cursor-pointer">NASA</button>
+                            <button type="button" data-preset="MATRIX" class="preset-btn px-2 py-0.5 rounded border border-crt-dim/50 bg-black/50 text-[10px] text-crt-green hover:border-crt-green hover:bg-crt-green/15 transition cursor-pointer">MATRIX</button>
+                        </div>
+                    </div>
+                    <form id="messageForm" class="flex items-center gap-2">
+                        <input id="messageInput" type="text" autocomplete="off" spellcheck="false"
+                            value="HELLO WORLD"
+                            placeholder="TYPE WORD OR SENTENCE..."
+                            class="flex-1 bg-black/75 border border-crt-green/50 rounded px-3.5 py-2.5 text-sm sm:text-base text-crt-green placeholder:text-crt-dim/70 focus:outline-none focus:border-crt-green focus:shadow-[0_0_12px_rgba(0,255,65,0.3)] uppercase tracking-wider font-mono">
+                        <button type="submit" class="px-4 sm:px-5 py-2.5 rounded bg-crt-green/20 border border-crt-green text-crt-green font-display text-xs tracking-widest hover:bg-crt-green hover:text-black transition cursor-pointer whitespace-nowrap">
+                            LOAD &amp; TX
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Mode Selector Bar -->
+                <div class="hud-panel rounded-lg p-2 flex flex-wrap gap-1.5 sm:gap-2">
+                    <button data-mode="both" class="mode-btn flex-1 min-w-[115px] py-2 px-2 rounded text-[11px] sm:text-xs font-display tracking-wider transition border border-crt-green bg-crt-green/20 text-crt-green glow-green cursor-pointer">
+                        BOTH (CHAR + MORSE)
+                    </button>
+                    <button data-mode="morse-only" class="mode-btn flex-1 min-w-[115px] py-2 px-2 rounded text-[11px] sm:text-xs font-display tracking-wider transition border border-crt-dim/40 bg-black/40 text-crt-dim hover:text-crt-green cursor-pointer">
+                        MORSE ONLY
+                    </button>
+                    <button data-mode="flash-signal" class="mode-btn flex-1 min-w-[115px] py-2 px-2 rounded text-[11px] sm:text-xs font-display tracking-wider transition border border-crt-dim/40 bg-black/40 text-crt-dim hover:text-crt-green cursor-pointer">
+                        FLASH SIGNAL
+                    </button>
+                </div>
+
+                <!-- RSVP Flasher Stage (Main Focal Point) -->
+                <div class="hud-panel rounded-lg p-4 sm:p-6 relative overflow-hidden flex flex-col items-center justify-between min-h-[290px] sm:min-h-[340px]">
+                    
+                    <!-- NASA Corner Reticle Brackets -->
+                    <div class="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-crt-green/70 pointer-events-none"></div>
+                    <div class="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-crt-green/70 pointer-events-none"></div>
+                    <div class="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-crt-green/70 pointer-events-none"></div>
+                    <div class="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-crt-green/70 pointer-events-none"></div>
+
+                    <!-- Subtle Crosshair Axis Guides -->
+                    <div class="absolute inset-x-8 top-1/2 -translate-y-1/2 h-px bg-crt-green/10 pointer-events-none"></div>
+                    <div class="absolute inset-y-8 left-1/2 -translate-x-1/2 w-px bg-crt-green/10 pointer-events-none"></div>
+
+                    <!-- Top Stage Metadata -->
+                    <div class="w-full flex items-center justify-between text-[11px] sm:text-xs text-crt-dim z-10">
+                        <span id="stageStatus">STATUS: <strong class="text-crt-amber">STANDBY</strong></span>
+                        <span id="stageCounter">ITEM: <strong class="text-crt-green">0 / 0</strong></span>
+                    </div>
+
+                    <!-- Central Focal Display (Zero-Saccade Target) -->
+                    <div class="flex flex-col items-center justify-center my-auto py-4 z-10 w-full text-center select-none">
+                        <!-- Big Glowing Signal Orb (Prominent in FLASH SIGNAL mode) -->
+                        <div id="signalOrb" class="signal-orb hidden w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-crt-dark border-2 border-crt-green/70 mb-3 shadow-[inset_0_0_15px_rgba(0,255,65,0.2)]"></div>
+
+                        <!-- Primary Large Character Display -->
+                        <div id="rsvpChar" class="font-display font-black text-6xl sm:text-8xl tracking-widest glow-green min-h-[76px] sm:min-h-[104px] flex items-center justify-center transition-opacity duration-75">
+                            --
+                        </div>
+                        
+                        <!-- Secondary Morse Symbol Display -->
+                        <div id="rsvpMorse" class="font-mono text-3xl sm:text-5xl tracking-[0.28em] text-crt-amber glow-amber min-h-[44px] sm:min-h-[58px] mt-1 flex items-center justify-center transition-opacity duration-75">
+                            · · —
+                        </div>
+
+                        <!-- Strobe Bar synced with dits/dahs -->
+                        <div id="strobeBarWrap" class="hidden w-48 sm:w-64 h-2.5 mt-3 bg-black/80 border border-crt-green/40 rounded-full overflow-hidden">
+                            <div id="strobeBar" class="h-full w-0 bg-crt-green shadow-[0_0_14px_#00ff41] transition-all duration-75"></div>
+                        </div>
+
+                        <!-- Hint / Sub-label -->
+                        <div id="rsvpSub" class="text-xs text-crt-dim mt-2 h-4 tracking-widest uppercase">
+                            PRESS PLAY OR [SPACE] TO ENGAGE
+                        </div>
+                    </div>
+
+                    <!-- Signal Lamp & Progress Bar -->
+                    <div class="w-full flex flex-col gap-2 z-10">
+                        <div class="flex items-center justify-between text-[10px] sm:text-xs text-crt-dim">
+                            <div class="flex items-center gap-2">
+                                <span id="txLamp" class="signal-lamp w-3 h-3 rounded-full bg-crt-dark border border-crt-green/50 inline-block"></span>
+                                <span>CW CARRIER</span>
+                            </div>
+                            <span id="timingLabel">DIT: 80ms</span>
+                        </div>
+                        <div class="w-full h-2 bg-black/70 border border-crt-dim/40 rounded overflow-hidden">
+                            <div id="progressBar" class="h-full bg-crt-green shadow-[0_0_8px_#00ff41] transition-all duration-100" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Token Progress Strip (Shows full sentence with active highlight) -->
+                <div class="hud-panel rounded-lg p-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between text-[10px] sm:text-xs text-crt-dim">
+                        <span class="font-display tracking-widest text-crt-green/90">LIVE STREAM BUFFER</span>
+                        <span id="bufferMeta">0 TOKENS</span>
+                    </div>
+                    <div id="tokenStrip" class="flex flex-wrap gap-1.5 min-h-[32px] items-center">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Transport Controls & Reveal Button -->
+                <div class="hud-panel rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="playPauseBtn" class="px-5 py-2.5 rounded bg-crt-green/20 border border-crt-green text-crt-green font-display text-xs sm:text-sm tracking-widest hover:bg-crt-green hover:text-black transition cursor-pointer shadow-[0_0_10px_rgba(0,255,65,0.2)]">
+                            &#9654; PLAY
+                        </button>
+                        <button id="stopBtn" class="px-3.5 py-2.5 rounded bg-black/50 border border-crt-err/60 text-crt-err text-xs font-display tracking-wider hover:bg-crt-err hover:text-black transition cursor-pointer" title="Stop Playback">
+                            &#9632; STOP
+                        </button>
+                        <button id="restartBtn" class="px-3 py-2.5 rounded bg-black/50 border border-crt-dim/50 text-crt-green text-xs hover:border-crt-green transition cursor-pointer" title="Restart Sequence">
+                            &#8634; RESTART
+                        </button>
+                        <button id="prevBtn" class="px-3 py-2.5 rounded bg-black/50 border border-crt-dim/50 text-crt-green text-xs hover:border-crt-green transition cursor-pointer" title="Previous (Left Arrow)">
+                            &#9664;
+                        </button>
+                        <button id="nextBtn" class="px-3 py-2.5 rounded bg-black/50 border border-crt-dim/50 text-crt-green text-xs hover:border-crt-green transition cursor-pointer" title="Next (Right Arrow)">
+                            &#9654;
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="revealBtn" class="px-3.5 py-2.5 rounded bg-crt-amber/15 border border-crt-amber/60 text-crt-amber text-xs font-display tracking-wider hover:bg-crt-amber hover:text-black transition cursor-pointer">
+                            REVEAL [R]
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Quiz / Drill Terminal Log -->
+                <div class="hud-panel rounded-lg p-3 sm:p-4 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-crt-dim/30 pb-2">
+                        <h2 class="font-display text-xs sm:text-sm tracking-widest text-crt-green">
+                            &gt;_ TERMINAL DRILL LOG
+                        </h2>
+                        <div class="flex items-center gap-4 text-xs">
+                            <span>STREAK: <strong id="quizStreak" class="text-crt-amber">0</strong></span>
+                            <span>ACC: <strong id="quizAcc" class="text-crt-green">100%</strong></span>
+                            <span>SCORE: <strong id="quizScore" class="text-crt-green">0/0</strong></span>
+                        </div>
+                    </div>
+
+                    <form id="quizForm" class="flex items-center gap-2">
+                        <span class="text-crt-amber text-sm font-bold">&gt;</span>
+                        <input id="quizInput" type="text" autocomplete="off" spellcheck="false"
+                            placeholder="TYPE DECODED CHAR &amp; HIT [ENTER]..."
+                            class="flex-1 bg-black/60 border border-crt-dim/50 rounded px-3 py-2 text-sm text-crt-green placeholder:text-crt-dim/70 focus:outline-none focus:border-crt-green focus:shadow-[0_0_8px_rgba(0,255,65,0.25)] uppercase">
+                        <button type="submit" class="px-4 py-2 rounded bg-crt-dark border border-crt-green/50 text-xs font-display tracking-wider hover:bg-crt-green hover:text-black transition cursor-pointer">
+                            TX
+                        </button>
+                    </form>
+
+                    <div id="drillLog" class="bg-black/50 border border-crt-dim/30 rounded p-2.5 h-24 overflow-y-auto text-xs space-y-1 font-mono">
+                        <div class="text-crt-dim">[SYS] RSVP // MORSE terminal initialized. Ready for decode drills.<span class="cursor-blink">_</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT: Controls, Dataset & Settings Panel (4 cols on lg) -->
+            <aside class="lg:col-span-4 flex flex-col gap-3 sm:gap-4">
+                
+                <!-- Signal & Timing Parameters -->
+                <div class="hud-panel rounded-lg p-4 flex flex-col gap-4">
+                    <h2 class="font-display text-xs sm:text-sm tracking-widest border-b border-crt-dim/30 pb-2">
+                        SIGNAL PARAMETERS
+                    </h2>
+
+                    <!-- WPM Speed Slider -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-crt-dim">SPEED (PARIS WPM)</span>
+                            <span id="wpmVal" class="text-crt-green font-bold">15 WPM</span>
+                        </div>
+                        <input id="wpmSlider" type="range" min="5" max="40" value="15" step="1" class="w-full">
+                        <div class="flex justify-between text-[10px] text-crt-dim">
+                            <span>5 (Slow)</span>
+                            <span>20 (Ham)</span>
+                            <span>40 (Pro)</span>
+                        </div>
+                    </div>
+
+                    <!-- Audio Pitch Frequency Slider -->
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-crt-dim">CW TONE FREQ</span>
+                            <span id="freqVal" class="text-crt-amber font-bold">700 Hz</span>
+                        </div>
+                        <input id="freqSlider" type="range" min="450" max="1000" value="700" step="10" class="w-full">
+                    </div>
+
+                    <!-- Loop & Shuffle Toggles -->
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="loopBtn" class="py-2 px-3 rounded border border-crt-green/60 bg-crt-green/15 text-xs tracking-wider cursor-pointer transition">
+                            LOOP: <span id="loopStatus" class="font-bold">ON</span>
+                        </button>
+                        <button id="shuffleBtn" class="py-2 px-3 rounded border border-crt-dim/50 bg-black/50 text-xs tracking-wider cursor-pointer transition">
+                        SHUFFLE: <span id="shuffleStatus" class="font-bold">OFF</span>
+                    </button>
+                </div>
+                </div>
+
+                <!-- Quick Keyboard Telemetry Guide -->
+                <div class="hud-panel rounded-lg p-4 text-[11px] text-crt-dim space-y-1.5">
+                    <div class="font-display text-xs text-crt-green tracking-widest mb-2">KEYBINDS</div>
+                    <div class="flex justify-between"><span>PLAY / PAUSE</span><span class="text-crt-green">[SPACE]</span></div>
+                    <div class="flex justify-between"><span>STEP PREV / NEXT</span><span class="text-crt-green">[&#8592;] / [&#8594;]</span></div>
+                    <div class="flex justify-between"><span>REVEAL ANSWER</span><span class="text-crt-amber">[R]</span></div>
+                    <div class="flex justify-between"><span>SUBMIT DRILL</span><span class="text-crt-green">[ENTER]</span></div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Collapsible Morse Reference Cheat Sheet -->
+        <section class="hud-panel rounded-lg overflow-hidden">
+            <button id="toggleSheetBtn" class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-display tracking-widest hover:bg-crt-green/10 transition cursor-pointer">
+                <span>REFERENCE MATRIX (A–Z / 0–9)</span>
+                <span id="sheetChevron" class="text-crt-amber">[ HIDE &#9650; ]</span>
+            </button>
+            <div id="cheatSheet" class="p-3 sm:p-4 border-t border-crt-dim/30 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-9 lg:grid-cols-12 gap-1.5 text-center">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        /* =========================================================
+           1. MORSE CODE DICTIONARY & DATASETS
+           ========================================================= */
+        const MORSE_MAP = {
+            'A': '.-',   'B': '-...', 'C': '-.-.', 'D': '-..',  'E': '.',    'F': '..-.',
+            'G': '--.',  'H': '....', 'I': '..',   'J': '.---', 'K': '-.-',  'L': '.-..',
+            'M': '--',   'N': '-.',   'O': '---',  'P': '.--.', 'Q': '--.-', 'R': '.-.',
+            'S': '...',  'T': '-',    'U': '..-',  'V': '...-', 'W': '.--',  'X': '-..-',
+            'Y': '-.--', 'Z': '--..',
+            '0': '-----','1': '.----','2': '..---','3': '...--','4': '....-',
+            '5': '.....','6': '-....','7': '--...','8': '---..','9': '----.',
+            'SOS': '...---...', 'CQ': '-.-. --.-', 'AR': '.-.-.', 'SK': '...-.-'
+        };
+
+        const DATASETS = {
+            koch1: ['K', 'M', 'R', 'S', 'U', 'A', 'P', 'T', 'L', 'O'],
+            alpha: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
+            numbers: '0123456789'.split(''),
+            prosigns: ['SOS', 'CQ', 'AR', 'SK']
+        };
+
+        // Pretty visual formatting: dots -> · and dashes -> —
+        function formatMorse(raw) {
+            return raw.replace(/\./g, '·').replace(/-/g, '—');
+        }
+
+        /* =========================================================
+           2. APPLICATION STATE
+           ========================================================= */
+        const state = {
+            mode: 'both',           // 'both' | 'morse-only' | 'flash-signal'
+            datasetKey: 'custom',
+            queue: ['H', 'E', 'L', 'L', 'O', ' ', 'W', 'O', 'R', 'L', 'D'],
+            currentIndex: 0,
+            isPlaying: false,
+            loop: true,
+            shuffle: false,
+            wpm: 15,
+            freq: 700,
+            audioEnabled: true,
+            rainEnabled: true,
+            revealed: false,
+            runId: 0,               // Incremented to cleanly cancel async playback
+            timers: [],
+            // Quiz metrics
+            attempts: 0,
+            correct: 0,
+            streak: 0
+        };
+
+        /* =========================================================
+           3. DOM REFERENCES
+           ========================================================= */
+        const el = {
+            messageForm: document.getElementById('messageForm'),
+            messageInput: document.getElementById('messageInput'),
+            tokenStrip: document.getElementById('tokenStrip'),
+            bufferMeta: document.getElementById('bufferMeta'),
+            signalOrb: document.getElementById('signalOrb'),
+            strobeBarWrap: document.getElementById('strobeBarWrap'),
+            strobeBar: document.getElementById('strobeBar'),
+            rsvpChar: document.getElementById('rsvpChar'),
+            rsvpMorse: document.getElementById('rsvpMorse'),
+            rsvpSub: document.getElementById('rsvpSub'),
+            stageStatus: document.getElementById('stageStatus'),
+            stageCounter: document.getElementById('stageCounter'),
+            txLamp: document.getElementById('txLamp'),
+            timingLabel: document.getElementById('timingLabel'),
+            progressBar: document.getElementById('progressBar'),
+            playPauseBtn: document.getElementById('playPauseBtn'),
+            stopBtn: document.getElementById('stopBtn'),
+            restartBtn: document.getElementById('restartBtn'),
+            prevBtn: document.getElementById('prevBtn'),
+            nextBtn: document.getElementById('nextBtn'),
+            revealBtn: document.getElementById('revealBtn'),
+            wpmSlider: document.getElementById('wpmSlider'),
+            wpmVal: document.getElementById('wpmVal'),
+            headerWpm: document.getElementById('headerWpm'),
+            freqSlider: document.getElementById('freqSlider'),
+            freqVal: document.getElementById('freqVal'),
+            headerFreq: document.getElementById('headerFreq'),
+            loopBtn: document.getElementById('loopBtn'),
+            loopStatus: document.getElementById('loopStatus'),
+            shuffleBtn: document.getElementById('shuffleBtn'),
+            shuffleStatus: document.getElementById('shuffleStatus'),
+            datasetSelect: document.getElementById('datasetSelect'),
+            customInputWrap: document.getElementById('customInputWrap'),
+            customText: document.getElementById('customText'),
+            loadCustomBtn: document.getElementById('loadCustomBtn'),
+            toggleAudioBtn: document.getElementById('toggleAudioBtn'),
+            audioStatus: document.getElementById('audioStatus'),
+            toggleRainBtn: document.getElementById('toggleRainBtn'),
+            rainStatus: document.getElementById('rainStatus'),
+            quizForm: document.getElementById('quizForm'),
+            quizInput: document.getElementById('quizInput'),
+            drillLog: document.getElementById('drillLog'),
+            quizStreak: document.getElementById('quizStreak'),
+            quizAcc: document.getElementById('quizAcc'),
+            quizScore: document.getElementById('quizScore'),
+            cheatSheet: document.getElementById('cheatSheet'),
+            toggleSheetBtn: document.getElementById('toggleSheetBtn'),
+            sheetChevron: document.getElementById('sheetChevron'),
+            matrixCanvas: document.getElementById('matrixCanvas')
+        };
+
+        /* =========================================================
+           4. WEB AUDIO API (CW TONE SYNTHESIZER)
+           ========================================================= */
+        let audioCtx = null;
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(durationMs) {
+            if (!state.audioEnabled) return;
+            try {
+                ensureAudioCtx();
+                const now = audioCtx.currentTime;
+                const dur = durationMs / 1000;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(state.freq, now);
+
+                // Soft attack/release to prevent harsh clicks
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.22, now + 0.008);
+                gain.gain.setValueAtTime(0.22, Math.max(now + 0.01, now + dur - 0.008));
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + dur + 0.015);
+            } catch (err) {
+                // Ignore audio errors if blocked before interaction
+            }
+        }
+
+        /* =========================================================
+           5. RSVP TIMING & ENGINE (STANDARD PARIS WPM)
+           ========================================================= */
+        function getDitMs() {
+            return Math.round(1200 / state.wpm);
+        }
+
+        function clearAllTimers() {
+            state.runId++;
+            state.timers.forEach(id => clearTimeout(id));
+            state.timers = [];
+            setSignalVisual(false);
+        }
+
+        function setSignalVisual(on) {
+            el.txLamp.classList.toggle('tx-on', on);
+            if (el.signalOrb) el.signalOrb.classList.toggle('tx-on', on);
+            if (el.strobeBar) el.strobeBar.style.width = on ? '100%' : '0%';
+        }
+
+        function sleep(ms, myRunId) {
+            return new Promise(resolve => {
+                const id = setTimeout(() => {
+                    resolve(state.isPlaying && state.runId === myRunId);
+                }, ms);
+                state.timers.push(id);
+            });
+        }
+
+        function renderTokenStrip() {
+            el.bufferMeta.textContent = `${state.queue.length} TOKENS`;
+            el.tokenStrip.innerHTML = state.queue.map((tok, idx) => {
+                const label = tok === ' ' ? '[SPACE]' : tok;
+                let cls = 'token-chip px-2 py-0.5 rounded border text-xs font-mono cursor-pointer border-crt-dim/40 bg-black/50 text-crt-dim hover:border-crt-green';
+                if (idx === state.currentIndex) cls += ' active';
+                else if (idx < state.currentIndex) cls += ' done';
+                return `<button type="button" data-idx="${idx}" class="${cls}">${label}</button>`;
+            }).join('');
+
+            el.tokenStrip.querySelectorAll('.token-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    state.currentIndex = idx;
+                    state.revealed = false;
+                    displayCurrentItem(false);
+                    if (state.isPlaying) {
+                        clearAllTimers();
+                        runLoopAsync(state.runId);
+                    }
+                });
+            });
+        }
+
+        function loadCustomMessage(text, autoPlay = false) {
+            stopPlayback();
+            const cleaned = (text || 'HELLO WORLD').toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+            state.queue = cleaned ? cleaned.split('') : [' '];
+            state.currentIndex = 0;
+            state.revealed = false;
+            if (el.messageInput) el.messageInput.value = cleaned || 'HELLO WORLD';
+            renderTokenStrip();
+            displayCurrentItem(false);
+            if (autoPlay) startPlayback();
+        }
+
+        function renderCheatSheet() {
+            const keys = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('');
+            el.cheatSheet.innerHTML = keys.map(k => `
+                <div data-key="${k}" class="ref-cell rounded border border-crt-dim/30 bg-black/50 py-1.5 px-1 transition-all duration-100">
+                    <div class="font-display text-xs font-bold text-crt-green">${k}</div>
+                    <div class="text-[11px] text-crt-amber tracking-wider">${formatMorse(MORSE_MAP[k])}</div>
+                </div>
+            `).join('');
+        }
+
+        function highlightRefCell(char) {
+            document.querySelectorAll('.ref-cell').forEach(cell => {
+                cell.classList.remove('border-crt-green', 'bg-crt-green/25', 'shadow-[0_0_10px_#00ff41]');
+            });
+            const upper = (char || '').toUpperCase();
+            if (upper.length === 1) {
+                const target = document.querySelector(`.ref-cell[data-key="${upper}"]`);
+                if (target) {
+                    target.classList.add('border-crt-green', 'bg-crt-green/25', 'shadow-[0_0_10px_#00ff41]');
+                }
+            }
+        }
+
+        function getRawMorseForItem(item) {
+            if (MORSE_MAP[item]) return MORSE_MAP[item];
+            // Fallback for multi-character words in WORD STREAM
+            return item.split('').map(c => MORSE_MAP[c] || '').filter(Boolean).join(' ');
+        }
+
+        function updateHeaderAndMeta() {
+            const dit = getDitMs();
+            el.timingLabel.textContent = `DIT: ${dit}ms`;
+            el.wpmVal.textContent = `${state.wpm} WPM`;
+            el.headerWpm.textContent = state.wpm;
+            el.freqVal.textContent = `${state.freq} Hz`;
+            el.headerFreq.textContent = `${state.freq}Hz`;
+            el.stageCounter.innerHTML = `ITEM: <strong class="text-crt-green">${state.queue.length ? state.currentIndex + 1 : 0} / ${state.queue.length}</strong>`;
+            const pct = state.queue.length ? ((state.currentIndex + 1) / state.queue.length) * 100 : 0;
+            el.progressBar.style.width = `${pct}%`;
+            renderTokenStrip();
+        }
+
+        function displayCurrentItem(forceReveal = false) {
+            const item = state.queue[state.currentIndex];
+            if (item === undefined) return;
+
+            const isSpace = item === ' ';
+            const rawMorse = isSpace ? '' : getRawMorseForItem(item);
+            const prettyMorse = isSpace ? '[SPACE]' : formatMorse(rawMorse);
+            const showChar = forceReveal || state.revealed || state.mode !== 'morse-only';
+
+            // Toggle FLASH SIGNAL orb & strobe bar visibility
+            const isFlashMode = state.mode === 'flash-signal';
+            el.signalOrb.classList.toggle('hidden', !isFlashMode);
+            el.strobeBarWrap.classList.toggle('hidden', !isFlashMode);
+
+            if (isSpace) {
+                el.rsvpChar.textContent = '␣';
+                el.rsvpChar.classList.add('opacity-40');
+                el.rsvpMorse.textContent = '[WORD GAP]';
+                el.rsvpMorse.classList.remove('opacity-20');
+                el.rsvpSub.textContent = state.isPlaying ? 'INTER-WORD PAUSE' : 'SPACE TOKEN';
+                highlightRefCell(null);
+            } else if (state.mode === 'morse-only' && !showChar) {
+                el.rsvpChar.textContent = '?';
+                el.rsvpChar.classList.add('opacity-40');
+                el.rsvpMorse.textContent = prettyMorse;
+                el.rsvpMorse.classList.remove('opacity-20');
+                el.rsvpSub.textContent = 'DECODE MORSE // PRESS [R] TO REVEAL';
+                highlightRefCell(null);
+            } else {
+                el.rsvpChar.textContent = item;
+                el.rsvpChar.classList.remove('opacity-40');
+                el.rsvpMorse.textContent = prettyMorse;
+                el.rsvpMorse.classList.remove('opacity-20');
+                el.rsvpSub.textContent = state.isPlaying ? 'TRANSMITTING CW STREAM...' : 'READY';
+                highlightRefCell(item);
+            }
+
+            updateHeaderAndMeta();
+        }
+
+        async function playItemAsync(myRunId) {
+            const item = state.queue[state.currentIndex];
+            if (item === undefined) return false;
+
+            state.revealed = false;
+            displayCurrentItem(false);
+
+            const dit = getDitMs();
+            if (item === ' ') {
+                return await sleep(dit * 5, myRunId);
+            }
+
+            const rawMorse = getRawMorseForItem(item);
+            for (let i = 0; i < rawMorse.length; i++) {
+                if (!state.isPlaying || state.runId !== myRunId) return false;
+                const sym = rawMorse[i];
+                if (sym === '.' || sym === '-') {
+                    const dur = sym === '.' ? dit : dit * 3;
+                    setSignalVisual(true);
+                    playTone(dur);
+                    if (!(await sleep(dur, myRunId))) return false;
+                    setSignalVisual(false);
+                    if (!(await sleep(dit, myRunId))) return false;
+                } else if (sym === ' ') {
+                    if (!(await sleep(dit * 2, myRunId))) return false;
+                }
+            }
+
+            // Brief pause between characters
+            return await sleep(Math.max(180, dit * 3), myRunId);
+        }
+
+        async function runLoopAsync(myRunId) {
+            while (state.isPlaying && state.runId === myRunId) {
+                const ok = await playItemAsync(myRunId);
+                if (!ok || !state.isPlaying || state.runId !== myRunId) break;
+
+                if (state.currentIndex < state.queue.length - 1) {
+                    state.currentIndex++;
+                } else if (state.loop) {
+                    state.currentIndex = 0;
+                    if (state.shuffle) shuffleQueue();
+                } else {
+                    stopPlayback();
+                    el.rsvpSub.textContent = 'TRANSMISSION COMPLETE';
+                    break;
+                }
+            }
+        }
+
+        function startPlayback() {
+            ensureAudioCtx();
+            if (!state.queue.length) return;
+            clearAllTimers();
+            state.isPlaying = true;
+            el.playPauseBtn.innerHTML = '&#10074;&#10074; PAUSE';
+            el.stageStatus.innerHTML = 'STATUS: <strong class="text-crt-green glow-green">TX ACTIVE</strong>';
+            runLoopAsync(state.runId);
+        }
+
+        function stopPlayback() {
+            state.isPlaying = false;
+            clearAllTimers();
+            el.playPauseBtn.innerHTML = '&#9654; PLAY';
+            el.stageStatus.innerHTML = 'STATUS: <strong class="text-crt-amber">STANDBY</strong>';
+        }
+
+        function togglePlayback() {
+            if (state.isPlaying) stopPlayback();
+            else startPlayback();
+        }
+
+        function shuffleQueue() {
+            for (let i = state.queue.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [state.queue[i], state.queue[j]] = [state.queue[j], state.queue[i]];
+            }
+        }
+
+        function loadDataset() {
+            const key = el.datasetSelect.value;
+            state.datasetKey = key;
+
+            if (key === 'custom') {
+                el.customInputWrap.classList.remove('hidden');
+                el.customInputWrap.classList.add('flex');
+                const raw = (el.customText.value || 'HOUSTON WE HAVE A PROBLEM').toUpperCase().trim();
+                if (state.mode === 'word-stream') {
+                    state.queue = raw.split(/\s+/).filter(Boolean);
+                } else {
+                    state.queue = raw.replace(/[^A-Z0-9]/g, '').split('').filter(Boolean);
+                }
+            } else {
+                el.customInputWrap.classList.add('hidden');
+                el.customInputWrap.classList.remove('flex');
+                state.queue = [...DATASETS[key]];
+            }
+
+            if (state.shuffle) shuffleQueue();
+            state.currentIndex = 0;
+            state.revealed = false;
+            displayCurrentItem(false);
+        }
+
+        function appendLog(html) {
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            el.drillLog.appendChild(div);
+            el.drillLog.scrollTop = el.drillLog.scrollHeight;
+        }
+
+        /* =========================================================
+           6. EVENT LISTENERS
+           ========================================================= */
+        el.playPauseBtn.addEventListener('click', togglePlayback);
+
+        el.stopBtn.addEventListener('click', () => {
+            stopPlayback();
+            state.currentIndex = 0;
+            state.revealed = false;
+            displayCurrentItem(false);
+        });
+
+        el.messageForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            loadCustomMessage(el.messageInput.value, true);
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                loadCustomMessage(btn.dataset.preset, true);
+            });
+        });
+
+        el.restartBtn.addEventListener('click', () => {
+            stopPlayback();
+            state.currentIndex = 0;
+            state.revealed = false;
+            displayCurrentItem(false);
+        });
+
+        el.prevBtn.addEventListener('click', () => {
+            const wasPlaying = state.isPlaying;
+            clearAllTimers();
+            state.currentIndex = (state.currentIndex - 1 + state.queue.length) % state.queue.length;
+            state.revealed = false;
+            displayCurrentItem(false);
+            if (wasPlaying) runLoopAsync(state.runId);
+        });
+
+        el.nextBtn.addEventListener('click', () => {
+            const wasPlaying = state.isPlaying;
+            clearAllTimers();
+            state.currentIndex = (state.currentIndex + 1) % state.queue.length;
+            state.revealed = false;
+            displayCurrentItem(false);
+            if (wasPlaying) runLoopAsync(state.runId);
+        });
+
+        el.revealBtn.addEventListener('click', () => {
+            state.revealed = !state.revealed;
+            displayCurrentItem(state.revealed);
+        });
+
+        // Mode buttons
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => {
+                    b.classList.remove('border-crt-green', 'bg-crt-green/20', 'text-crt-green', 'glow-green');
+                    b.classList.add('border-crt-dim/40', 'bg-black/40', 'text-crt-dim');
+                });
+                btn.classList.add('border-crt-green', 'bg-crt-green/20', 'text-crt-green', 'glow-green');
+                btn.classList.remove('border-crt-dim/40', 'bg-black/40', 'text-crt-dim');
+                state.mode = btn.dataset.mode;
+                if (state.datasetKey === 'custom') loadDataset();
+                state.revealed = false;
+                displayCurrentItem(false);
+            });
+        });
+
+        // Sliders
+        el.wpmSlider.addEventListener('input', (e) => {
+            state.wpm = Number(e.target.value);
+            updateHeaderAndMeta();
+        });
+
+        el.freqSlider.addEventListener('input', (e) => {
+            state.freq = Number(e.target.value);
+            updateHeaderAndMeta();
+        });
+
+        // Toggles
+        el.loopBtn.addEventListener('click', () => {
+            state.loop = !state.loop;
+            el.loopStatus.textContent = state.loop ? 'ON' : 'OFF';
+            el.loopBtn.classList.toggle('border-crt-green/60', state.loop);
+            el.loopBtn.classList.toggle('bg-crt-green/15', state.loop);
+        });
+
+        el.shuffleBtn.addEventListener('click', () => {
+            state.shuffle = !state.shuffle;
+            el.shuffleStatus.textContent = state.shuffle ? 'ON' : 'OFF';
+            el.shuffleBtn.classList.toggle('border-crt-green/60', state.shuffle);
+            el.shuffleBtn.classList.toggle('bg-crt-green/15', state.shuffle);
+            if (state.shuffle) shuffleQueue();
+            state.currentIndex = 0;
+            displayCurrentItem(false);
+        });
+
+        el.toggleAudioBtn.addEventListener('click', () => {
+            state.audioEnabled = !state.audioEnabled;
+            el.audioStatus.textContent = state.audioEnabled ? 'ON' : 'OFF';
+            el.audioStatus.className = state.audioEnabled ? 'text-crt-amber font-bold' : 'text-crt-dim font-bold';
+        });
+
+        el.toggleRainBtn.addEventListener('click', () => {
+            state.rainEnabled = !state.rainEnabled;
+            el.rainStatus.textContent = state.rainEnabled ? 'ON' : 'OFF';
+            el.matrixCanvas.style.opacity = state.rainEnabled ? '0.25' : '0';
+        });
+
+        // Collapsible cheat sheet
+        let sheetOpen = true;
+        el.toggleSheetBtn.addEventListener('click', () => {
+            sheetOpen = !sheetOpen;
+            el.cheatSheet.classList.toggle('hidden', !sheetOpen);
+            el.sheetChevron.innerHTML = sheetOpen ? '[ HIDE &#9650; ]' : '[ SHOW &#9660; ]';
+        });
+
+        // Interactive Drill Form
+        el.quizForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const guess = el.quizInput.value.trim().toUpperCase();
+            if (!guess) return;
+            const target = (state.queue[state.currentIndex] || '').toUpperCase();
+            state.attempts++;
+
+            if (guess === target) {
+                state.correct++;
+                state.streak++;
+                appendLog(`<span class="text-crt-green">[OK]</span> Decoded <strong>${target}</strong> (${formatMorse(getRawMorseForItem(target))})`);
+                state.revealed = true;
+                displayCurrentItem(true);
+            } else {
+                state.streak = 0;
+                appendLog(`<span class="text-crt-err glow-err">[ERR]</span> Input: <strong>${guess}</strong> &ne; Expected: <strong class="text-crt-amber">${target}</strong> (${formatMorse(getRawMorseForItem(target))})`);
+            }
+
+            el.quizInput.value = '';
+            const acc = Math.round((state.correct / state.attempts) * 100);
+            el.quizStreak.textContent = state.streak;
+            el.quizAcc.textContent = `${acc}%`;
+            el.quizScore.textContent = `${state.correct}/${state.attempts}`;
+        });
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlayback();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                el.nextBtn.click();
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                el.prevBtn.click();
+            } else if (e.key.toLowerCase() === 'r') {
+                e.preventDefault();
+                el.revealBtn.click();
+            }
+        });
+
+        /* =========================================================
+           7. MATRIX DIGITAL RAIN CANVAS
+           ========================================================= */
+        const ctx = el.matrixCanvas.getContext('2d');
+        const matrixChars = '01·—ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const fontSize = 14;
+        let drops = [];
+
+        function resizeMatrix() {
+            el.matrixCanvas.width = window.innerWidth;
+            el.matrixCanvas.height = window.innerHeight;
+            const columns = Math.floor(el.matrixCanvas.width / fontSize);
+            drops = Array(columns).fill(1);
+        }
+
+        function drawMatrix() {
+            if (state.rainEnabled) {
+                ctx.fillStyle = 'rgba(3, 8, 4, 0.08)';
+                ctx.fillRect(0, 0, el.matrixCanvas.width, el.matrixCanvas.height);
+                ctx.fillStyle = '#00ff41';
+                ctx.font = `${fontSize}px "Share Tech Mono", monospace`;
+
+                for (let i = 0; i < drops.length; i++) {
+                    const ch = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                    ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > el.matrixCanvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            requestAnimationFrame(drawMatrix);
+        }
+
+        window.addEventListener('resize', resizeMatrix);
+
+        /* =========================================================
+           8. INITIALIZATION
+           ========================================================= */
+        window.onload = () => {
+            renderCheatSheet();
+            loadCustomMessage('HELLO WORLD', false);
+            resizeMatrix();
+            drawMatrix();
+        };
+    </script>
+</body>
+</html>

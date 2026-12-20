@@ -469,6 +469,14 @@
       "destination": "/suno-mp3/index.html"
     },
     {
+      "source": "/RapidMorseCode",
+      "destination": "/RapidMorseCode/index.html"
+    },
+    {
+      "source": "/RapidMorseCode/",
+      "destination": "/RapidMorseCode/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
