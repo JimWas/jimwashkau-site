@@ -270,20 +270,22 @@
   display: block;
 }
 
-.droid-wiki-buddy-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.droid-wiki-buddy-stage {
+  height: 110px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  position: relative;
 }
 
-.droid-wiki-buddy-chip {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 13px;
-  color: #ffcf96;
-  font-weight: 500;
+.droid-wiki-buddy-stage svg,
+.droid-wiki-buddy-stage img {
+  max-height: 92px;
+  max-width: 100%;
+  object-fit: contain;
 }
 
 .droid-wiki-details {

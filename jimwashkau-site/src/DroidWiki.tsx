@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { NurseryBuddies } from 'little-droid/BB8Buddies';
 import { buddyNames } from 'little-droid/BB8BuddyCatalog';
 import { littleActivities } from 'little-droid/BB8LittleActivities';
 import './DroidWiki.css';
@@ -124,9 +125,15 @@ export default function DroidWiki() {
                 Space buddies and plush friends drop by the nursery for playdates, turn-taking, shared naps, and
                 cardboard spaceship launches.
               </p>
-              <div className="droid-wiki-buddy-chips">
+              <div className="droid-wiki-cards">
                 {buddyList.map(([id, name]) => (
-                  <span key={id} className="droid-wiki-buddy-chip">{name}</span>
+                  <div key={id} className="droid-wiki-card">
+                    <div className="droid-wiki-buddy-stage">
+                      <NurseryBuddies visiting={[id]} sleeping={false} />
+                    </div>
+                    <h3>{name}</h3>
+                    <p>Nursery friend (`{id}`) who visits for playdates, stories, and quiet company.</p>
+                  </div>
                 ))}
               </div>
             </section>
