@@ -30,6 +30,15 @@ function groupActivities(items: readonly typeof littleActivities[number][]): Act
     .map(([name, list]) => ({ name, items: list }));
 }
 
+const GALLERY_PHOTOS = [
+  { src: '/wall-photos/desert-dune-companions.jpg', alt: 'BB-8 and companion in the desert dunes' },
+  { src: '/wall-photos/mission-control-with-bb-8.jpg', alt: 'Mission control with BB-8' },
+  { src: '/wall-photos/nostalgic-nasa-portrait-with-bb-8.jpg', alt: 'Nostalgic NASA portrait with BB-8' },
+  { src: '/wall-photos/paris-terrace-with-bb-8-and-bicycle.jpg', alt: 'Paris terrace with BB-8 and bicycle' },
+  { src: '/wall-photos/sunset-droid-portrait-at-launch-tower.jpg', alt: 'Sunset droid portrait at launch tower' },
+  { src: '/wall-photos/walking-the-dunes-with-bb-8.jpg', alt: 'Walking the dunes with BB-8' },
+];
+
 export default function DroidWiki() {
   const [query, setQuery] = useState('');
   const buddyList = useMemo(() => Object.entries(buddyNames), []);
@@ -82,6 +91,7 @@ export default function DroidWiki() {
               <h2>Meet the Droids</h2>
               <div className="droid-wiki-cards">
                 <div className="droid-wiki-card">
+                  <img className="droid-wiki-card-img" src="/wall-photos/bb8jw.jpg" alt="BB-8" />
                   <h3>BB-8</h3>
                   <p>
                     Bright, bouncy, and endlessly curious. BB-8 has a higher, cheerful beep-boop voice, loves
@@ -89,6 +99,7 @@ export default function DroidWiki() {
                   </p>
                 </div>
                 <div className="droid-wiki-card">
+                  <img className="droid-wiki-card-img" src="/wall-photos/bb9.jpg" alt="BB-9E" />
                   <h3>BB-9E</h3>
                   <p>
                     Shy, observant, and secretly very sweet. BB-9E speaks in warm, low tones, watches over the
@@ -98,18 +109,24 @@ export default function DroidWiki() {
               </div>
             </section>
 
+            <section id="gallery" className="droid-wiki-section">
+              <h2>Photo Gallery</h2>
+              <div className="droid-wiki-gallery">
+                {GALLERY_PHOTOS.map((photo) => (
+                  <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" />
+                ))}
+              </div>
+            </section>
+
             <section id="buddies" className="droid-wiki-section">
               <h2>Buddies &amp; Friends ({buddyList.length})</h2>
               <p>
                 Space buddies and plush friends drop by the nursery for playdates, turn-taking, shared naps, and
                 cardboard spaceship launches.
               </p>
-              <div className="droid-wiki-cards">
+              <div className="droid-wiki-buddy-chips">
                 {buddyList.map(([id, name]) => (
-                  <div key={id} className="droid-wiki-card">
-                    <h3>{name}</h3>
-                    <p>Nursery friend (`{id}`) who visits for playdates, stories, and quiet company.</p>
-                  </div>
+                  <span key={id} className="droid-wiki-buddy-chip">{name}</span>
                 ))}
               </div>
             </section>
@@ -143,8 +160,11 @@ export default function DroidWiki() {
                 onChange={(e) => setQuery(e.target.value)}
               />
               {grouped.map((group) => (
-                <div key={group.name} className="droid-wiki-group">
-                  <h3>{group.name} ({group.items.length})</h3>
+                <details key={group.name} className="droid-wiki-details" open={Boolean(query.trim())}>
+                  <summary>
+                    <span>{group.name} ({group.items.length})</span>
+                    <span>{query.trim() ? '▾' : '▸'}</span>
+                  </summary>
                   <div className="droid-wiki-activity-list">
                     {group.items.map((item) => (
                       <div key={item.id} className="droid-wiki-activity">
@@ -153,13 +173,14 @@ export default function DroidWiki() {
                       </div>
                     ))}
                   </div>
-                </div>
+                </details>
               ))}
             </section>
           </article>
 
           <aside className="droid-wiki-infobox" aria-label="Droid infobox">
             <div className="droid-wiki-infobox-header">BB-8 &amp; BB-9E</div>
+            <img className="droid-wiki-infobox-img" src="/wall-photos/desert-dune-companions.jpg" alt="BB-8 and BB-9E" />
             <table>
               <tbody>
                 <tr><th>Home</th><td>Little Droid Nursery</td></tr>
