@@ -95,6 +95,7 @@ The app uses a lightweight client side route switch in `src/App.tsx`.
 - `/pdf-signature`, `/cursivesign`: Type, place, and download a signed PDF entirely in the browser.
 - `/suno-mp3`, `/suno-mp3-downloader`, `/sunodl`: Landing page and direct download for the Suno MP3 Downloader Chrome extension.
 - `/writing`: Questions and writing samples
+- `/texas-car-registration-guide`, `/guides/texas-car-registration`: Texas car registration, renewal, and replacement-sticker guide
 - `/spark-play`, `/spark`, `/date-night`, `/icebreakers`: A one-person dating reference with prompt decks and follow-ups
 - `/dating`: Short redirect to `/spark-play`
 - `/whats-new`: What's New

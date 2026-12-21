@@ -168,6 +168,9 @@ export default function HoustonLocalsGuide() {
             <a href="/blog" className="text-zinc-300 transition-colors hover:text-brand">
               Travel notes
             </a>
+            <a href="/texas-car-registration-guide" className="text-zinc-300 transition-colors hover:text-brand">
+              Texas Car Registration Guide
+            </a>
             <a href="/writing" className="text-zinc-300 transition-colors hover:text-brand">
               Writing
             </a>

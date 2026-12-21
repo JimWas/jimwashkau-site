@@ -432,6 +432,7 @@ export function renderHoustonGuidePage() {
       <p>Hours, free windows, and seasonal dates change. Confirm details with venues before you go.</p>
       <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-bold uppercase tracking-[0.16em]">
         <a href="/blog" class="text-zinc-300 hover:text-brand">Travel notes</a>
+        <a href="/texas-car-registration-guide" class="text-zinc-300 hover:text-brand">Texas Car Registration Guide</a>
         <a href="/writing" class="text-zinc-300 hover:text-brand">Writing</a>
         <a href="/whats-new" class="text-zinc-300 hover:text-brand">What’s new</a>
       </p>

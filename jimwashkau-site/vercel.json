@@ -373,6 +373,22 @@
       "destination": "/houston-locals-guide/index.html"
     },
     {
+      "source": "/texas-car-registration-guide",
+      "destination": "/texas-car-registration-guide/index.html"
+    },
+    {
+      "source": "/texas-car-registration-guide/",
+      "destination": "/texas-car-registration-guide/index.html"
+    },
+    {
+      "source": "/guides/texas-car-registration",
+      "destination": "/texas-car-registration-guide/index.html"
+    },
+    {
+      "source": "/guides/texas-car-registration/",
+      "destination": "/texas-car-registration-guide/index.html"
+    },
+    {
       "source": "/support",
       "destination": "/support/index.html"
     },

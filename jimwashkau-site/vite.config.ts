@@ -6,6 +6,7 @@ import pages from './src/data/pageMetadata.json'
 import writing from './src/data/writing.json'
 import { renderWritingPage, writingJsonLd } from './src/data/writingPage.ts'
 import { houstonGuideJsonLd, renderHoustonGuidePage } from './src/data/houstonLocalsGuide.ts'
+import { renderTexasRegistrationPage, texasRegistrationJsonLd } from './src/data/texasCarRegistrationGuide.ts'
 import { findPage, renderPreviewHtml } from './scripts/page-previews.mjs'
 
 function withCrawlableExtras<T extends { path: string }>(page: T) {
@@ -21,6 +22,13 @@ function withCrawlableExtras<T extends { path: string }>(page: T) {
       ...page,
       headHtml: `<script type="application/ld+json" id="houston-guide-jsonld">${houstonGuideJsonLd()}</script>`,
       rootHtml: renderHoustonGuidePage(),
+    }
+  }
+  if (page.path === '/texas-car-registration-guide') {
+    return {
+      ...page,
+      headHtml: `<script type="application/ld+json" id="texas-registration-jsonld">${texasRegistrationJsonLd()}</script>`,
+      rootHtml: renderTexasRegistrationPage(),
     }
   }
   return page

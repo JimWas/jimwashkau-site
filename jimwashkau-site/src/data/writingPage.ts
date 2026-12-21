@@ -167,6 +167,7 @@ export function renderWritingPage(writing: WritingContent) {
       <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-bold uppercase tracking-[0.16em]">
         <a href="/blog" class="text-zinc-300 hover:text-brand">Travel notes</a>
         <a href="/houston-locals-guide" class="text-zinc-300 hover:text-brand">Houston Locals Guide</a>
+        <a href="/texas-car-registration-guide" class="text-zinc-300 hover:text-brand">Texas Car Registration Guide</a>
         <a href="/whats-new" class="text-zinc-300 hover:text-brand">What’s new</a>
         <a href="mailto:contact@jimwashkau.com" class="text-zinc-300 hover:text-brand">Contact</a>
       </p>

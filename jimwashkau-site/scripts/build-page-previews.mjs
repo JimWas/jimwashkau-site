@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import writing from '../src/data/writing.json' with { type: 'json' };
 import { renderWritingPage, writingJsonLd } from '../src/data/writingPage.ts';
 import { houstonGuideJsonLd, renderHoustonGuidePage } from '../src/data/houstonLocalsGuide.ts';
+import { renderTexasRegistrationPage, texasRegistrationJsonLd } from '../src/data/texasCarRegistrationGuide.ts';
 import { renderPreviewHtml, siteOrigin } from './page-previews.mjs';
 const output = new URL('../dist/',import.meta.url);
 const template = await fs.readFile(new URL('index.html',output),'utf8');
@@ -19,6 +20,13 @@ function withCrawlableExtras(page) {
       ...page,
       headHtml: `<script type="application/ld+json" id="houston-guide-jsonld">${houstonGuideJsonLd()}</script>`,
       rootHtml: renderHoustonGuidePage(),
+    };
+  }
+  if (page.path === '/texas-car-registration-guide') {
+    return {
+      ...page,
+      headHtml: `<script type="application/ld+json" id="texas-registration-jsonld">${texasRegistrationJsonLd()}</script>`,
+      rootHtml: renderTexasRegistrationPage(),
     };
   }
   if (page.path === '/suno-mp3') {

@@ -9,6 +9,19 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-21',
+    title: 'Texas Car Registration Guide',
+    category: 'Guides',
+    summary:
+      'A new public guide for Texas vehicle registration, renewal, and replacement windshield stickers, with Harris County Houston tax office locations.',
+    href: '/texas-car-registration-guide',
+    items: [
+      'Published at /texas-car-registration-guide with SEO alias /guides/texas-car-registration.',
+      'Covers the 30-day new-resident deadline, insurance, emissions counties, fees, and renewal.',
+      'Includes TxDMV replacement-sticker steps, Form VTR-60, the $6.50 fee, and Houston offices at Chimney Rock and Griggs.',
+    ],
+  },
+  {
     date: '2026-12-18',
     title: 'Stryker tracks & radio station log',
     category: 'Music',

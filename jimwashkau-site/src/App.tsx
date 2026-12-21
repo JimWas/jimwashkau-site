@@ -28,6 +28,7 @@ import WoWPolitics from './WoWPolitics';
 import Blog from './Blog';
 import Writing from './Writing';
 import HoustonLocalsGuide from './HoustonLocalsGuide';
+import TexasCarRegistrationGuide from './TexasCarRegistrationGuide';
 import Radio from './Radio';
 import BB8Monitor from 'little-droid/BB8Monitor';
 import BB9EPreview from './BB9EPreview';
@@ -402,6 +403,15 @@ function App() {
     currentPath === '/guides/houston-winter-dates/'
   ) {
     return <HoustonLocalsGuide />;
+  }
+
+  if (
+    currentPath === '/texas-car-registration-guide' ||
+    currentPath === '/texas-car-registration-guide/' ||
+    currentPath === '/guides/texas-car-registration' ||
+    currentPath === '/guides/texas-car-registration/'
+  ) {
+    return <TexasCarRegistrationGuide />;
   }
 
   if (currentPath === '/writing') {

@@ -319,6 +319,19 @@
     "image": "/social/houston-locals-guide-579af37b6451.png"
   },
   {
+    "path": "/texas-car-registration-guide",
+    "title": "Texas Car Registration Guide | Jim Washkau",
+    "description": "A practical Texas car registration guide: new-resident deadlines, insurance, emissions counties, county tax office visits, renewal, and how to replace a missing windshield sticker. Includes Houston Harris County locations.",
+    "headline": "TEXAS CAR REGISTRATION.",
+    "label": "Registration guide",
+    "mark": "TX",
+    "type": "article",
+    "aliases": [
+      "/guides/texas-car-registration"
+    ],
+    "image": "/social/texas-car-registration-guide-6854692a269f.png"
+  },
+  {
     "path": "/support",
     "title": "Support | JimWashkau.com",
     "description": "Find help, FAQs, and contact information for Jim Washkau’s apps and software.",

@@ -20,6 +20,10 @@ Run `npm run test:radio` to verify playlist durations, transitions, and loop tim
 
 The build runs `scripts/build-radio-preview.mjs` after Vite to create `dist/radio/index.html` with radio specific social tags. Vercel routes `/radio` and `/radio/` to this HTML before the SPA fallback. It uses the same compiled app assets but exposes metadata without JavaScript. The social image is `public/radio-social.png`. When changing global metadata in `index.html`, update the preview script as well; it fails the build if expected tags are missing.
 
+## Guides
+
+`/houston-locals-guide` and `/texas-car-registration-guide` are standalone public guides. Each has a React page, crawlable HTML in the page preview build, JSON-LD, sitemap coverage, and Vercel rewrites for the canonical path plus a `/guides/...` alias. The Texas registration guide content lives in `src/data/texasCarRegistrationGuide.ts`. Confirm fees and county office rules against official TxDMV and county sources when updating that page.
+
 ## Development Workflow
 
 1. Install dependencies with `npm install`.

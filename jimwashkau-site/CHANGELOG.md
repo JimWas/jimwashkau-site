@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-21
+
+### Added
+
+- Added `/texas-car-registration-guide`, a Texas vehicle registration guide covering new-resident deadlines, insurance, emissions counties, county tax office visits, renewal, replacement stickers, and Harris County Houston office locations.
+
 ## 2026-12-18
 
 ### Added
