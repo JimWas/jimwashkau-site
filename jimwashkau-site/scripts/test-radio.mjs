@@ -14,7 +14,7 @@ vm.runInNewContext(source, { exports, require: createRequire(filename) });
 const { getRadioPosition, radioTracks, radioEpoch, radioLoopDuration } = exports;
 
 test('playlist has valid durations and unique audio files', () => {
-  assert.equal(radioTracks.length, 117);
+  assert.equal(radioTracks.length, 135);
   assert.equal(new Set(radioTracks.map(track => track.file)).size, radioTracks.length);
   for (const track of radioTracks) assert.ok(track.duration > 0 && Number.isFinite(track.duration));
 });
@@ -23,13 +23,23 @@ test('station includes exactly 30 Neon Drift additions', () => {
   assert.equal(radioTracks.filter(track => track.title.startsWith('Neon Drift')).length, 30);
 });
 
-test('station includes exactly 30 Neon Rain additions', () => {
-  assert.equal(radioTracks.filter(track => track.title.startsWith('Neon Rain')).length, 30);
+test('station includes exactly 32 Neon Rain additions', () => {
+  assert.equal(radioTracks.filter(track => track.title.startsWith('Neon Rain')).length, 32);
 });
 
 test('station includes the Stryker additions', () => {
   assert.equal(radioTracks.filter(track => track.title.startsWith('Stryker for President')).length, 4);
   assert.equal(radioTracks.filter(track => track.title.startsWith('Stryker Light')).length, 2);
+  assert.equal(radioTracks.filter(track => track.title.startsWith('Stryker Christmas')).length, 2);
+});
+
+test('station includes the 18 new additions', () => {
+  const added = radioTracks.filter(track => {
+    const number = Number.parseInt(track.file, 10);
+    return number >= 155 && number <= 172;
+  });
+  assert.equal(added.length, 18);
+  assert.deepEqual(added.map(track => track.file), Array.from({ length: 18 }, (_, index) => `${155 + index}.mp3`));
 });
 
 test('removed tracks are excluded from the station', () => {

@@ -9,6 +9,35 @@ export type RadioUpdate = {
 /** Station changelog for /radio — newest first. Update when songs are added or removed. */
 export const radioUpdates: RadioUpdate[] = [
   {
+    date: '2026-12-23',
+    title: 'Eighteen new recordings',
+    summary: 'Eighteen full-length songs join the shared station schedule.',
+    tracksAdded: [
+      'A Little Candle (1)',
+      'A Little Candle',
+      'All Fun Gone (1)',
+      'All Fun Gone',
+      'Christmas Canceled',
+      'Hearts on Fire (1)',
+      'Hearts on Fire',
+      'Meat Gone (1)',
+      'Meat Gone',
+      "Mickey D's Just Gone copy",
+      "Mickey D's Just Gone",
+      'My Hut Just Gone',
+      'Neon Rain at Midnight (4)',
+      'Neon Rain at Midnight',
+      'Rice Gone (1)',
+      'Rice Gone',
+      'Stryker Christmas copy',
+      'Stryker Christmas',
+    ],
+    items: [
+      'Added 18 tracks to the rotation.',
+      'The station now plays 135 tracks across about 9 hours 16 minutes.',
+    ],
+  },
+  {
     date: '2026-12-18',
     title: 'Stryker for President & Stryker Light',
     summary: 'Six new recordings join the shared station schedule.',

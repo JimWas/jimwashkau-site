@@ -9,6 +9,18 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-23',
+    title: 'Eighteen new radio tracks',
+    category: 'Music',
+    summary:
+      'Eighteen full-length recordings join JimWashkau Radio, including A Little Candle, Hearts on Fire, My Hut Just Gone, and Stryker Christmas.',
+    href: '/radio',
+    items: [
+      'Added 18 full-length songs to the shared station schedule.',
+      'The station now plays 135 tracks across about 9 hours 16 minutes.',
+    ],
+  },
+  {
     date: '2026-12-22',
     title: 'SnapMark screenshot annotator',
     category: 'Tools',
