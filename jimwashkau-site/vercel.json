@@ -141,6 +141,22 @@
       "destination": "/flagview/index.html"
     },
     {
+      "source": "/markup",
+      "destination": "/markup/index.html"
+    },
+    {
+      "source": "/markup/",
+      "destination": "/markup/index.html"
+    },
+    {
+      "source": "/MarkUp",
+      "destination": "/markup/index.html"
+    },
+    {
+      "source": "/MarkUp/",
+      "destination": "/markup/index.html"
+    },
+    {
       "source": "/travelvid",
       "destination": "/travelvid/index.html"
     },

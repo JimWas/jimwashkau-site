@@ -9,6 +9,19 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-22',
+    title: 'SnapMark screenshot annotator',
+    category: 'Tools',
+    summary: 'A fast browser annotator for screenshots: paste or drop an image, mark it up, then copy or download the PNG.',
+    href: '/markup',
+    items: [
+      'Published at /markup, with /MarkUp serving the same tool.',
+      'Paste, drag and drop, or upload a screenshot, or start from a blank canvas.',
+      'Pen, highlighter, arrow, rectangle, ellipse, text, and eraser tools with undo and redo.',
+      'Copy the annotated PNG to the clipboard or download it. Images stay in the browser.',
+    ],
+  },
+  {
     date: '2026-12-21',
     title: 'Texas Car Registration Guide',
     category: 'Guides',

@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-22
+
+### Added
+
+- Added `/markup` (also `/MarkUp`), the SnapMark screenshot annotator for pasting, marking up, and copying or downloading images in the browser.
+
 ## 2026-12-21
 
 ### Added
