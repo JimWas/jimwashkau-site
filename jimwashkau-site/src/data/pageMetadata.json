@@ -81,6 +81,18 @@
     "image": "/social/flagview-ce99986ba832.png"
   },
   {
+    "path": "/markup",
+    "title": "SnapMark | Screenshot Annotator",
+    "description": "Paste, drop, or upload a screenshot and annotate it in the browser. Draw, highlight, add arrows, shapes, and text, then copy or download the PNG.",
+    "headline": "PASTE. MARK. COPY.",
+    "label": "SnapMark",
+    "mark": "MARK",
+    "aliases": [
+      "/MarkUp"
+    ],
+    "image": "/social/markup-bbffb5884544.png"
+  },
+  {
     "path": "/pdf-signature",
     "title": "PDF Instant Signature Tool | JimWashkau.com",
     "description": "Type a signature in realistic cursive ink, place it on any PDF, and download the signed file. Instant client-side PDF signatures — your document never leaves your browser.",

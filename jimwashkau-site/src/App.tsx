@@ -34,6 +34,7 @@ import BB8Monitor from 'little-droid/BB8Monitor';
 import BB9EPreview from './BB9EPreview';
 import BB8Resources from './BB8Resources';
 import FlagView from './FlagView';
+import Markup from './Markup';
 import PdfSignature from './PdfSignature';
 import SunoMp3 from './SunoMp3';
 import LittleDroidFeature from './LittleDroidFeature';
@@ -338,6 +339,10 @@ function App() {
 
   if (currentPath === '/flagview') {
     return <FlagView />;
+  }
+
+  if (currentPath === '/markup') {
+    return <Markup />;
   }
 
   if (currentPath === '/pdf-signature') {

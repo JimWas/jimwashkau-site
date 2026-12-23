@@ -92,6 +92,7 @@ The app uses a lightweight client side route switch in `src/App.tsx`.
 - `/jw-ios-mcp`: JW iOS MCP research
 - `/bb8-resources`, `/BB8-Resources`: BB-8 and BB-9E resource library with Battlefront II and Jen’s BB-9E audio packs
 - `/flagview`, `/FlagView`: Full-screen multiview flag comparison tool
+- `/markup`, `/MarkUp`: SnapMark screenshot annotator for paste, markup, copy, and PNG download
 - `/pdf-signature`, `/cursivesign`: Type, place, and download a signed PDF entirely in the browser.
 - `/suno-mp3`, `/suno-mp3-downloader`, `/sunodl`: Landing page and direct download for the Suno MP3 Downloader Chrome extension.
 - `/writing`: Questions and writing samples
