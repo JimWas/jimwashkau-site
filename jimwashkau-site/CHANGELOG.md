@@ -2,6 +2,13 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-23
+
+### Added
+
+- Added 18 full-length recordings to JimWashkau Radio (`155.mp3`–`172.mp3`), bringing the station to 135 tracks (~9 hours 16 minutes).
+- Pinned the radio audio base to JimWashkauRadio commit `bebaf15` and synced `radioPlaylist.json`.
+
 ## 2026-12-22
 
 ### Added
