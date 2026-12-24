@@ -40,6 +40,15 @@ function Index() {
       </header>
 
       <section className="mt-16 max-w-4xl space-y-5 border-t border-white/10 pt-8">
+        <a href="/blog/houston-christmas-picnic-skyline" className="group block rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-7 transition-colors hover:border-brand/60 md:p-10">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
+            <span className="inline-flex items-center gap-2 text-brand"><MapPin size={14} /> Houston</span>
+            <span className="inline-flex items-center gap-2"><CalendarDays size={14} /> December 24, 2026</span>
+          </div>
+          <h2 className="mt-7 max-w-3xl text-3xl font-black leading-tight tracking-[-0.04em] md:text-5xl">The Best Spots for a Christmas Day Picnic with a Skyline View in Houston</h2>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-400">Public lawns, published hours, and holiday notes for Buffalo Bayou Park, Eleanor Tinsley Park, Hermann Park, Hogg Park, Skylawn, and the PNC Roof Garden.</p>
+          <span className="mt-8 inline-flex items-center gap-3 text-sm font-black uppercase tracking-[0.16em] text-brand">Read article <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" /></span>
+        </a>
         <a href="/texas-car-registration-guide" className="group block rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-7 transition-colors hover:border-brand/60 md:p-10">
           <div className="flex flex-wrap items-center gap-4 text-xs font-bold uppercase tracking-[0.18em] text-zinc-500">
             <span className="inline-flex items-center gap-2 text-brand"><MapPin size={14} /> Texas</span>
