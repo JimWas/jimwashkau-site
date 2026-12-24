@@ -9,6 +9,19 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-24',
+    title: 'Christmas Day picnic guide',
+    category: 'Guides',
+    summary:
+      'A Houston Christmas Day picnic post with skyline lawns, published park hours, holiday notes, photographs, and a map of seven spots.',
+    href: '/blog/houston-christmas-picnic-skyline',
+    items: [
+      'Published at /blog/houston-christmas-picnic-skyline and linked from travel notes.',
+      'Covers Buffalo Bayou Park, Eleanor Tinsley Park, Nau Family Pavilion, The Mount, Hogg Park, Skylawn, and the PNC Roof Garden.',
+      'Flags Christmas Day closures and rules checked against official park, city, POST, and MFAH pages.',
+    ],
+  },
+  {
     date: '2026-12-23',
     title: 'Eighteen new radio tracks',
     category: 'Music',

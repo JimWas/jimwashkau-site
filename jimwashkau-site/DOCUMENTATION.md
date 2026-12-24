@@ -22,6 +22,8 @@ The build runs `scripts/build-radio-preview.mjs` after Vite to create `dist/radi
 
 ## Guides
 
+`/blog/houston-christmas-picnic-skyline` is a Houston picnic post with photographs, a map, crawlable HTML, JSON-LD, and sitemap coverage. Confirm park hours and holiday closures against official sources when updating that page.
+
 `/houston-locals-guide` and `/texas-car-registration-guide` are standalone public guides. Each has a React page, crawlable HTML in the page preview build, JSON-LD, sitemap coverage, and Vercel rewrites for the canonical path plus a `/guides/...` alias. The Texas registration guide content lives in `src/data/texasCarRegistrationGuide.ts`. Confirm fees and county office rules against official TxDMV and county sources when updating that page.
 
 ## Screenshot Annotator

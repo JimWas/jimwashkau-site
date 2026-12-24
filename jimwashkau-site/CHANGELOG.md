@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-24
+
+### Added
+
+- Added `/blog/houston-christmas-picnic-skyline`, a Christmas Day picnic guide to Houston skyline spots with published hours, holiday notes, photographs, and a map.
+
 ## 2026-12-23
 
 ### Added

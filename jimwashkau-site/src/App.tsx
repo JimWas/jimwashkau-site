@@ -28,6 +28,7 @@ import WoWPolitics from './WoWPolitics';
 import Blog from './Blog';
 import Writing from './Writing';
 import HoustonLocalsGuide from './HoustonLocalsGuide';
+import ChristmasPicnicPost from './ChristmasPicnicPost';
 import TexasCarRegistrationGuide from './TexasCarRegistrationGuide';
 import Radio from './Radio';
 import BB8Monitor from 'little-droid/BB8Monitor';
@@ -399,6 +400,10 @@ function App() {
 
   if (currentPath === '/blog' || currentPath === '/blog/' || currentPath === '/blog/cambodia-free-beer') {
     return <Blog />;
+  }
+
+  if (currentPath === '/blog/houston-christmas-picnic-skyline' || currentPath === '/blog/houston-christmas-picnic-skyline/') {
+    return <ChristmasPicnicPost />;
   }
 
   if (

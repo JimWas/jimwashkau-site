@@ -373,6 +373,14 @@
       "destination": "/blog/cambodia-free-beer/index.html"
     },
     {
+      "source": "/blog/houston-christmas-picnic-skyline",
+      "destination": "/blog/houston-christmas-picnic-skyline/index.html"
+    },
+    {
+      "source": "/blog/houston-christmas-picnic-skyline/",
+      "destination": "/blog/houston-christmas-picnic-skyline/index.html"
+    },
+    {
       "source": "/houston-locals-guide",
       "destination": "/houston-locals-guide/index.html"
     },

@@ -6,6 +6,7 @@ import pages from './src/data/pageMetadata.json'
 import writing from './src/data/writing.json'
 import { renderWritingPage, writingJsonLd } from './src/data/writingPage.ts'
 import { houstonGuideJsonLd, renderHoustonGuidePage } from './src/data/houstonLocalsGuide.ts'
+import { picnicPostJsonLd, renderPicnicPostPage } from './src/data/christmasPicnicPost.ts'
 import { renderTexasRegistrationPage, texasRegistrationJsonLd } from './src/data/texasCarRegistrationGuide.ts'
 import { findPage, renderPreviewHtml } from './scripts/page-previews.mjs'
 
@@ -15,6 +16,13 @@ function withCrawlableExtras<T extends { path: string }>(page: T) {
       ...page,
       headHtml: `<script type="application/ld+json" id="writing-jsonld">${writingJsonLd(writing)}</script>`,
       rootHtml: renderWritingPage(writing),
+    }
+  }
+  if (page.path === '/blog/houston-christmas-picnic-skyline') {
+    return {
+      ...page,
+      headHtml: `<script type="application/ld+json" id="christmas-picnic-jsonld">${picnicPostJsonLd()}</script>`,
+      rootHtml: renderPicnicPostPage(),
     }
   }
   if (page.path === '/houston-locals-guide') {
