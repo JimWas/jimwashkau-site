@@ -10,6 +10,19 @@ export type SiteUpdate = {
 export const siteUpdates: SiteUpdate[] = [
   {
     date: '2026-12-24',
+    title: 'Tools in the main menu',
+    category: 'Site System',
+    summary:
+      'SnapMark, FlagView, PDF Instant Signature, Suno MP3, Spark & Play, and Rapid Morse are now linked from the homepage top menu on desktop and phones.',
+    href: '/',
+    items: [
+      'Added a compact Tools menu on desktop so every on-site tool is reachable without scrolling the changelog.',
+      'Added a phone menu that lists the existing homepage links plus each tool.',
+      'Kept MarsRelay and Love Signal in the main menu, where they already lived.',
+    ],
+  },
+  {
+    date: '2026-12-24',
     title: 'Christmas Day picnic guide',
     category: 'Guides',
     summary:

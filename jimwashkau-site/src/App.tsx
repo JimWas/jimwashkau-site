@@ -41,6 +41,7 @@ import SunoMp3 from './SunoMp3';
 import LittleDroidFeature from './LittleDroidFeature';
 import { applyPageMetadata, normalizePagePath, resolvePagePath } from './PageMetadata';
 import { siteUpdates } from './data/siteUpdates';
+import SiteNav from './SiteNav';
 
 const TRAVELVID_APP_STORE_URL = 'https://apps.apple.com/us/app/travelvid-recorder/id6754813702';
 const TRAVELVID_SCREENSHOT_URL =
@@ -452,94 +453,7 @@ function App() {
   return (
     <div className="min-h-screen bg-black text-white font-sans selection:bg-brand selection:text-white">
       <Analytics />
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 border-b border-white/10 bg-black/80 backdrop-blur-md">
-        <div className="max-w-[1600px] mx-auto px-6 h-20 flex items-center justify-between gap-8">
-          <div className="shrink-0 whitespace-nowrap text-xl font-bold uppercase">
-            JimWashkau<span className="text-brand">.com</span>
-          </div>
-          <div className="hidden xl:flex shrink-0 items-center gap-4 whitespace-nowrap text-xs font-medium tracking-normal">
-            <a href="/radio" className="hover:text-brand transition-colors">RADIO</a>
-            <a href="/bb8" className="hover:text-brand transition-colors">BB-8</a>
-            <a href="#mission" className="hover:text-brand transition-colors">THE MISSION</a>
-            <a href="#capabilities" className="hover:text-brand transition-colors">CAPABILITIES</a>
-            <a
-              href="/apps"
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState({}, '', '/apps');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              }}
-              className="hover:text-brand transition-colors"
-            >
-              SOFTWARE
-            </a>
-            <a 
-              href="/mars-relay" 
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState({}, '', '/mars-relay');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              }}
-              className="hover:text-brand transition-colors"
-            >
-              MARSRELAY
-            </a>
-            <a
-              href="/love-signal"
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState({}, '', '/love-signal');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              }}
-              className="hover:text-brand transition-colors"
-            >
-              LOVE SIGNAL
-            </a>
-            <a
-              href="/wow-politics"
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState({}, '', '/wow-politics');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              }}
-              className="hover:text-brand transition-colors"
-            >
-              WOW POLITICS
-            </a>
-            <a
-              href="/blog"
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState({}, '', '/blog');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-              }}
-              className="hover:text-brand transition-colors"
-            >
-              BLOG
-            </a>
-            <a
-              href="/writing"
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState({}, '', '/writing');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-                window.scrollTo(0, 0);
-              }}
-              className="hover:text-brand transition-colors"
-            >
-              WRITING
-            </a>
-            <a href="#log" className="hover:text-brand transition-colors">MISSION LOG</a>
-            <a 
-              href="#contact" 
-              className="px-4 py-2 border border-white hover:bg-white hover:text-black transition-all duration-300"
-            >
-              CONTACT
-            </a>
-          </div>
-        </div>
-      </nav>
+      <SiteNav currentPath={currentPath} />
 
       {/* Hero Section */}
       <section id="mission" className="relative min-h-screen flex items-center pt-20 overflow-hidden">
@@ -1559,9 +1473,11 @@ function App() {
             <a href="/radio" className="hover:text-brand transition-colors">RADIO</a>
             <a href="/bb8" className="hover:text-brand transition-colors">BB-8</a>
             <a href="/bb8-resources" className="hover:text-accent transition-colors">BB-8 RESOURCES</a>
+            <a href="/markup" className="hover:text-brand transition-colors">SNAPMARK</a>
             <a href="/flagview" className="hover:text-brand transition-colors">FLAGVIEW</a>
             <a href="/pdf-signature" className="hover:text-brand transition-colors">PDF SIGNATURE</a>
             <a href="/suno-mp3" className="hover:text-accent transition-colors">SUNO MP3</a>
+            <a href="/RapidMorseCode/" className="hover:text-brand transition-colors">RAPID MORSE</a>
             <a
               href="/whats-new"
               onClick={(e) => {

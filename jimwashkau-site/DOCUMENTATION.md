@@ -28,7 +28,9 @@ The build runs `scripts/build-radio-preview.mjs` after Vite to create `dist/radi
 
 ## Screenshot Annotator
 
-`/markup` (alias `/MarkUp`) is the SnapMark screenshot annotator. The standalone tool lives at `public/markup/tool.html`. The React route loads that document as the full page so paste, drag-and-drop, and clipboard copy keep working. Vercel rewrites both casings to `/markup/index.html`. The page is in sitemap and metadata, and it is not linked from the main public nav.
+`/markup` (alias `/MarkUp`) is the SnapMark screenshot annotator. The standalone tool lives at `public/markup/tool.html`. The React route loads that document as the full page so paste, drag-and-drop, and clipboard copy keep working. Vercel rewrites both casings to `/markup/index.html`. The page is in sitemap and metadata, and the homepage top menu links it from Tools.
+
+The homepage top menu lives in `src/SiteNav.tsx`. Desktop keeps the existing links and adds a compact Tools dropdown. Below the `xl` breakpoint the same links, including every tool, open from a menu button.
 
 ## Development Workflow
 
