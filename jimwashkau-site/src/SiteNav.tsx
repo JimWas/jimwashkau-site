@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
 
 type NavKind = 'spa' | 'page' | 'hash';
@@ -47,10 +47,14 @@ const TOOL_PATHS = new Set([
   '/rapidmorsecode',
 ]);
 
+function isUnmodifiedPrimaryClick(event: MouseEvent<HTMLAnchorElement>) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
 function navigateSpa(href: string) {
   window.history.pushState({}, '', href);
   window.dispatchEvent(new PopStateEvent('popstate'));
-  if (href === '/writing') window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
 }
 
 function isCurrentPath(currentPath: string, href: string) {
@@ -79,7 +83,7 @@ function NavAnchor({
       href={link.href}
       aria-current={current ? 'page' : undefined}
       onClick={(event) => {
-        if (link.kind === 'spa') {
+        if (link.kind === 'spa' && isUnmodifiedPrimaryClick(event)) {
           event.preventDefault();
           navigateSpa(link.href);
         }
@@ -96,6 +100,7 @@ export default function SiteNav({ currentPath }: { currentPath: string }) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const toolsRef = useRef<HTMLDivElement>(null);
+  const toolsButtonRef = useRef<HTMLButtonElement>(null);
   const mobileId = useId();
   const toolsId = useId();
   const toolsCurrent = TOOL_PATHS.has((currentPath.replace(/\/+$/, '') || '/').toLowerCase());
@@ -103,11 +108,14 @@ export default function SiteNav({ currentPath }: { currentPath: string }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setToolsOpen(false);
+        setToolsOpen((open) => {
+          if (open) toolsButtonRef.current?.focus();
+          return false;
+        });
         setMobileOpen(false);
       }
     };
-    const onPointer = (event: MouseEvent) => {
+    const onPointer = (event: globalThis.MouseEvent) => {
       if (!toolsRef.current?.contains(event.target as Node)) setToolsOpen(false);
     };
     window.addEventListener('keydown', onKey);
@@ -157,10 +165,10 @@ export default function SiteNav({ currentPath }: { currentPath: string }) {
 
           <div className="relative" ref={toolsRef}>
             <button
+              ref={toolsButtonRef}
               type="button"
               aria-expanded={toolsOpen}
               aria-controls={toolsId}
-              aria-haspopup="true"
               onClick={() => setToolsOpen((open) => !open)}
               className={`inline-flex items-center gap-1 hover:text-brand transition-colors ${
                 toolsCurrent || toolsOpen ? 'text-brand' : ''
@@ -172,7 +180,6 @@ export default function SiteNav({ currentPath }: { currentPath: string }) {
             {toolsOpen ? (
               <div
                 id={toolsId}
-                role="menu"
                 className="absolute left-0 top-full mt-3 min-w-48 border border-white/10 bg-black/95 py-2 shadow-2xl"
               >
                 {TOOL_LINKS.map((link) => (
