@@ -8,6 +8,10 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 - Added `/blog/houston-christmas-picnic-skyline`, a Christmas Day picnic guide to Houston skyline spots with published hours, holiday notes, photographs, and a map.
 
+### Changed
+
+- Replaced summer photographs on the Christmas Day picnic post, including the hero and link-preview image, with winter Houston scenes. Eleanor Tinsley Park and The Mount use labeled winter illustrations where no usable licensed winter photograph was found.
+
 ## 2026-12-23
 
 ### Added

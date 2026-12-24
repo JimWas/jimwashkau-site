@@ -3,7 +3,7 @@ export const picnicPostOrigin = 'https://www.jimwashkau.com';
 export const picnicPostUrl = `${picnicPostOrigin}${picnicPostPath}`;
 export const picnicPostHero = '/blog/houston-christmas-picnic-skyline/hero.jpg';
 export const picnicPostHeroAlt =
-  'Downtown Houston skyline rising beyond Buffalo Bayou Park, with the bayou and a park path in the foreground';
+  'Downtown Houston skyline from Buffalo Bayou Park in January, with bare trees and a winter lawn in the foreground';
 export const picnicPostMap = '/blog/houston-christmas-picnic-skyline/map.jpg';
 export const picnicPostMapAlt =
   'Map of Houston Christmas Day picnic spots, numbered from Buffalo Bayou Park to the PNC Roof Garden';
@@ -49,8 +49,8 @@ export const picnicSpots: readonly PicnicSpot[] = [
     lat: 29.7618,
     lon: -95.3833,
     image: '/blog/houston-christmas-picnic-skyline/bayou-downtown.jpg',
-    imageAlt: 'Downtown Houston skyline seen from Rosemont Bridge in Buffalo Bayou Park',
-    imageCaption: 'Downtown Houston from Rosemont Bridge in Buffalo Bayou Park. Photo: LithiumAneurysm, CC BY-SA 4.0.',
+    imageAlt: 'Downtown Houston skyline above the bayou in January, with bare winter trees along the water',
+    imageCaption: 'Downtown Houston skyline above the bayou in January. Photo: Yinan Chen, public domain.',
     vibe: 'Classic, expansive, and picturesque. Buffalo Bayou Partnership describes this as the 160-acre green space just west of downtown, and it remains the most iconic place in the city to sit with the skyline in front of you.',
     features:
       'Wide lawns for blankets, hike-and-bike trails, gardens, and picnic spots along the water. The Lee & Joe Jamail Skatepark, at 103 Sabine Street, is a short walk for a post-lunch stroll. City skatepark hours for August 15, 2026 through May 31, 2027 are 9:00 a.m. to 10:00 p.m. daily.',
@@ -67,8 +67,9 @@ export const picnicSpots: readonly PicnicSpot[] = [
     lat: 29.76123,
     lon: -95.37824,
     image: '/blog/houston-christmas-picnic-skyline/eleanor-tinsley.jpg',
-    imageAlt: 'Green lawn and Eleanor Tinsley Park sign along a park path',
-    imageCaption: 'Eleanor Tinsley Park lawn and sign. Photo: WhisperToMe, CC0.',
+    imageAlt: 'Illustration of Eleanor Tinsley Park in winter, with brown grass, bare trees, and the park sign',
+    imageCaption:
+      'Winter illustration of Eleanor Tinsley Park, generated for this page. This is not a photograph of the park.',
     vibe: 'Lively yet spacious. Nestled along Allen Parkway, this park-within-a-park is known for rolling green lawns that face downtown and give photographers a wide view of the skyline.',
     features:
       'The signature lawn, running trails, and room to spread out. Buffalo Bayou Partnership notes the Bud Light Amphitheater lawn, the open-air Nau Family Pavilion, Eleanor Tinsley Garden, and the nearby Jane Gregory Garden.',
@@ -85,9 +86,9 @@ export const picnicSpots: readonly PicnicSpot[] = [
     lat: 29.76178,
     lon: -95.37925,
     image: '/blog/houston-christmas-picnic-skyline/sabine-bridge.jpg',
-    imageAlt: 'Sabine Street Bridge and the Buffalo Bayou Park trail near downtown Houston',
+    imageAlt: 'Sabine Street Bridge over Buffalo Bayou, with bare trees and the downtown Houston skyline',
     imageCaption:
-      'Sabine Street Bridge at the east end of Buffalo Bayou Park, a short walk from Eleanor Tinsley Park. Photo: Ed Uthman, CC BY 3.0.',
+      'Sabine Street Bridge at the east end of Buffalo Bayou Park, a short walk from Eleanor Tinsley Park. Photo: Patrick Feller, CC BY 2.0.',
     vibe: 'Convenient and comfortable for families or small groups that want a structured table or shade instead of a blanket on the grass.',
     features:
       'The open-air pavilion sits in Eleanor Tinsley Park, with the surrounding lawns, trails, and downtown views close by.',
@@ -104,9 +105,9 @@ export const picnicSpots: readonly PicnicSpot[] = [
     lat: 29.72113,
     lon: -95.38739,
     image: '/blog/houston-christmas-picnic-skyline/the-mount.jpg',
-    imageAlt: 'View from The Mount across McGovern Centennial Gardens toward Museum District towers',
+    imageAlt: 'Illustration of the view from The Mount across McGovern Centennial Gardens in winter',
     imageCaption:
-      'Looking down the Centennial Green from The Mount. Photo: Kevin Paniagua, CC BY-SA 4.0.',
+      'Winter illustration of the view from The Mount, generated for this page. This is not a photograph of the gardens.',
     vibe: 'Scenic and distinctive. Hermann Park Conservancy describes a 30-foot garden mount in McGovern Centennial Gardens. From the top, the view looks across the gardens toward the Museum District.',
     features:
       'Raised grassy terrain and a spiral path, a refreshing change from Houston’s flatter park lawns. From the top, the view looks across the gardens toward Museum District towers.',
@@ -157,7 +158,7 @@ export const picnicSpots: readonly PicnicSpot[] = [
     lat: 29.72795,
     lon: -95.39068,
     image: '/blog/houston-christmas-picnic-skyline/glassell.jpg',
-    imageAlt: 'Glassell School of Art building at the Museum of Fine Arts, Houston',
+    imageAlt: 'Glassell School of Art under an overcast March sky, with sparse trees along the street',
     imageCaption:
       'The Glassell School of Art, whose walkable roof holds the PNC Roof Garden. Photo: WhisperToMe, CC0.',
     vibe: 'An elevated green roof in the Museum District, associated with the Museum of Fine Arts, Houston. MFAH describes the PNC Roof Garden as a sloping, walkable roof with views of the museum campus and the city.',
@@ -206,38 +207,31 @@ export type PicnicCredit = {
 
 export const picnicCredits: readonly PicnicCredit[] = [
   {
-    text: 'Hero photograph: Buffalo Bayou Park and the Houston skyline, Michael Barera, via Wikimedia Commons. Cropped and resized for the page.',
-    sourceHref: 'https://commons.wikimedia.org/wiki/File:Houston_May_2022_13_(Buffalo_Bayou_Park_and_skyline).jpg',
-    license: 'CC BY-SA 4.0',
-    licenseHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
-  },
-  {
-    text: 'Downtown view from Rosemont Bridge, LithiumAneurysm, via Wikimedia Commons. Resized for the page.',
-    sourceHref: 'https://commons.wikimedia.org/wiki/File:Buffalo_Bayou_looking_towards_Downtown_Houston.jpg',
-    license: 'CC BY-SA 4.0',
-    licenseHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
-  },
-  {
-    text: 'Eleanor Tinsley Park photograph, WhisperToMe, via Wikimedia Commons. Resized for the page.',
-    sourceHref: 'https://commons.wikimedia.org/wiki/File:Eleanor_Tinsley_Park.jpg',
+    text: 'Hero photograph: downtown Houston skyline from Buffalo Bayou Park, January 2015, CreatorOnHazel, via Pixabay. Cropped and resized for the page. Pixabay lists a Published date of 14 July 2015, and its terms treat content published before 9 January 2019 as CC0.',
+    sourceHref: 'https://pixabay.com/photos/houston-downtown-2015-january-838141/',
     license: 'CC0',
     licenseHref: 'https://creativecommons.org/publicdomain/zero/1.0/',
   },
   {
-    text: 'Sabine Street Bridge photograph, Ed Uthman, via Wikimedia Commons. Resized for the page.',
-    sourceHref: 'https://commons.wikimedia.org/wiki/File:Sabine_Street_Bridge_(HDR).jpg',
-    license: 'CC BY 3.0',
-    licenseHref: 'https://creativecommons.org/licenses/by/3.0/',
+    text: 'Downtown Houston skyline above the bayou, 13 January 2014, Yinan Chen, via Wikimedia Commons. Cropped and resized for the page.',
+    sourceHref: 'https://commons.wikimedia.org/wiki/File:Gfp-texas-houston-skyline-above-the-bridge.jpg',
+    license: 'Public domain',
   },
   {
-    text: 'View from The Mount, Kevin Paniagua, via Wikimedia Commons. Resized for the page.',
-    sourceHref: 'https://commons.wikimedia.org/wiki/File:McGovern_Centennial_Gardens_visto_desde_el_mont%C3%ADculo_de_Hermann_Park.jpg',
-    license: 'CC BY-SA 4.0',
-    licenseHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    text: 'Eleanor Tinsley Park winter illustration, generated for this page. This is not a photograph of the park.',
   },
   {
-    text: 'Glassell School of Art photograph, WhisperToMe, via Wikimedia Commons. Resized for the page.',
-    sourceHref: 'https://commons.wikimedia.org/wiki/File:Glassell_School_of_Art_Houston_new_building.jpg',
+    text: 'Sabine Street Bridge photograph, 18 February 2012, Patrick Feller, via Flickr. Resized for the page.',
+    sourceHref: 'https://www.flickr.com/photos/nakrnsm/7185290286/',
+    license: 'CC BY 2.0',
+    licenseHref: 'https://creativecommons.org/licenses/by/2.0/',
+  },
+  {
+    text: 'View from The Mount winter illustration, generated for this page. This is not a photograph of McGovern Centennial Gardens.',
+  },
+  {
+    text: 'Glassell School of Art photograph, 11 March 2021, WhisperToMe, via Wikimedia Commons. Resized for the page.',
+    sourceHref: 'https://commons.wikimedia.org/wiki/File:MFAH_New_Glassell.jpg',
     license: 'CC0',
     licenseHref: 'https://creativecommons.org/publicdomain/zero/1.0/',
   },
