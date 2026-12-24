@@ -7,6 +7,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 ### Added
 
 - Added `/blog/houston-christmas-picnic-skyline`, a Christmas Day picnic guide to Houston skyline spots with published hours, holiday notes, photographs, and a map.
+- Linked SnapMark, FlagView, PDF Instant Signature, Suno MP3, Spark & Play, and Rapid Morse from the homepage top menu, including a compact desktop Tools menu and a phone menu.
 
 ### Changed
 
