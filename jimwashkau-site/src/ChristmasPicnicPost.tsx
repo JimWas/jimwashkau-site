@@ -108,7 +108,9 @@ export default function ChristmasPicnicPost() {
 
         <section className="mt-16">
           <h2 className="text-3xl font-black normal-case tracking-[-0.04em] text-white md:text-4xl">Top public parks</h2>
-          <p className="mt-4 text-lg leading-relaxed text-zinc-300">Your safest bet for Christmas Day.</p>
+          <p className="mt-4 text-lg leading-relaxed text-zinc-300">
+            Public lawns are the practical Christmas Day choice. The Mount is listed with these parks, and its note says McGovern Centennial Gardens are closed on Christmas Day.
+          </p>
           <div className="mt-10 space-y-14">
             {parks.map((spot) => (
               <SpotCard key={spot.id} spot={spot} />
@@ -152,7 +154,27 @@ export default function ChristmasPicnicPost() {
           <h2 className="text-2xl font-black normal-case tracking-[-0.04em] text-white">Photo and map credits</h2>
           <ul className="mt-5 space-y-2 text-sm leading-relaxed text-zinc-500">
             {picnicCredits.map((credit) => (
-              <li key={credit}>{credit}</li>
+              <li key={credit.text}>
+                {credit.text}
+                {credit.sourceHref && (
+                  <>
+                    {' · '}
+                    <a href={credit.sourceHref} className="underline decoration-white/20 underline-offset-4 hover:text-brand">
+                      Source
+                    </a>
+                  </>
+                )}
+                {credit.licenseHref ? (
+                  <>
+                    {' · '}
+                    <a href={credit.licenseHref} className="underline decoration-white/20 underline-offset-4 hover:text-brand">
+                      {credit.license}
+                    </a>
+                  </>
+                ) : credit.license ? (
+                  <> · {credit.license}</>
+                ) : null}
+              </li>
             ))}
           </ul>
         </section>

@@ -197,16 +197,60 @@ export const picnicSources = [
   { label: 'National Weather Service Houston climate normals', href: 'https://www.weather.gov/hgx/climate_iah_normals_summary' },
 ] as const;
 
-export const picnicCredits = [
-  'Hero photograph: Buffalo Bayou Park and the Houston skyline, Michael Barera, CC BY-SA 4.0, via Wikimedia Commons. Cropped for the page.',
-  'Downtown view from Rosemont Bridge, LithiumAneurysm, CC BY-SA 4.0, via Wikimedia Commons.',
-  'Eleanor Tinsley Park photograph, WhisperToMe, CC0, via Wikimedia Commons.',
-  'Sabine Street Bridge photograph, Ed Uthman, CC BY 3.0, via Wikimedia Commons.',
-  'View from The Mount, Kevin Paniagua, CC BY-SA 4.0, via Wikimedia Commons.',
-  'Glassell School of Art photograph, WhisperToMe, CC0, via Wikimedia Commons.',
-  'Former Barbara Jordan Post Office photograph, WhisperToMe, public domain, via Wikimedia Commons.',
-  'Map data © OpenStreetMap contributors. The map image is a rendered view of those tiles, with numbered pins for the seven spots.',
-] as const;
+export type PicnicCredit = {
+  readonly text: string;
+  readonly sourceHref?: string;
+  readonly license?: string;
+  readonly licenseHref?: string;
+};
+
+export const picnicCredits: readonly PicnicCredit[] = [
+  {
+    text: 'Hero photograph: Buffalo Bayou Park and the Houston skyline, Michael Barera, via Wikimedia Commons. Cropped and resized for the page.',
+    sourceHref: 'https://commons.wikimedia.org/wiki/File:Houston_May_2022_13_(Buffalo_Bayou_Park_and_skyline).jpg',
+    license: 'CC BY-SA 4.0',
+    licenseHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+  {
+    text: 'Downtown view from Rosemont Bridge, LithiumAneurysm, via Wikimedia Commons. Resized for the page.',
+    sourceHref: 'https://commons.wikimedia.org/wiki/File:Buffalo_Bayou_looking_towards_Downtown_Houston.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+  {
+    text: 'Eleanor Tinsley Park photograph, WhisperToMe, via Wikimedia Commons. Resized for the page.',
+    sourceHref: 'https://commons.wikimedia.org/wiki/File:Eleanor_Tinsley_Park.jpg',
+    license: 'CC0',
+    licenseHref: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
+    text: 'Sabine Street Bridge photograph, Ed Uthman, via Wikimedia Commons. Resized for the page.',
+    sourceHref: 'https://commons.wikimedia.org/wiki/File:Sabine_Street_Bridge_(HDR).jpg',
+    license: 'CC BY 3.0',
+    licenseHref: 'https://creativecommons.org/licenses/by/3.0/',
+  },
+  {
+    text: 'View from The Mount, Kevin Paniagua, via Wikimedia Commons. Resized for the page.',
+    sourceHref: 'https://commons.wikimedia.org/wiki/File:McGovern_Centennial_Gardens_visto_desde_el_mont%C3%ADculo_de_Hermann_Park.jpg',
+    license: 'CC BY-SA 4.0',
+    licenseHref: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+  {
+    text: 'Glassell School of Art photograph, WhisperToMe, via Wikimedia Commons. Resized for the page.',
+    sourceHref: 'https://commons.wikimedia.org/wiki/File:Glassell_School_of_Art_Houston_new_building.jpg',
+    license: 'CC0',
+    licenseHref: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
+    text: 'Former Barbara Jordan Post Office photograph, WhisperToMe, via Wikimedia Commons. Resized for the page.',
+    sourceHref: 'https://commons.wikimedia.org/wiki/File:HoustonMainPostOffice.JPG',
+    license: 'Public domain',
+  },
+  {
+    text: 'Map data © OpenStreetMap contributors. The map image is a rendered view of those tiles, with numbered pins placed from the coordinates listed for the seven spots.',
+    sourceHref: 'https://www.openstreetmap.org/copyright',
+  },
+];
 
 export function buildPicnicPostJsonLd() {
   return {
@@ -303,6 +347,7 @@ export function renderPicnicPostPage() {
         <figcaption class="mt-3 text-sm text-zinc-500">Numbered picnic spots across central Houston. Map data © OpenStreetMap contributors.</figcaption>
       </figure>
       <h2 class="mt-16 text-3xl font-black tracking-[-0.04em] text-white">Top public parks</h2>
+      <p class="mt-4 text-lg leading-relaxed text-zinc-300">Public lawns are the practical Christmas Day choice. The Mount is listed with these parks, and its note says McGovern Centennial Gardens are closed on Christmas Day.</p>
       ${renderSpots(picnicSpots.filter((spot) => spot.number <= 5))}
       <h2 class="mt-16 text-3xl font-black tracking-[-0.04em] text-white">Rooftop and elevated spaces</h2>
       ${renderSpots(picnicSpots.filter((spot) => spot.number >= 6))}
@@ -310,6 +355,20 @@ export function renderPicnicPostPage() {
       <ul class="mt-6 list-disc space-y-3 pl-6 text-lg text-zinc-300">${picnicTips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join('')}</ul>
       <h2 class="mt-16 text-3xl font-black tracking-[-0.04em] text-white">Sources checked</h2>
       <ul class="mt-6 space-y-2 text-base text-zinc-400">${picnicSources.map((source) => `<li><a href="${escapeHtml(source.href)}">${escapeHtml(source.label)}</a></li>`).join('')}</ul>
+      <h2 class="mt-16 text-3xl font-black tracking-[-0.04em] text-white">Photo and map credits</h2>
+      <ul class="mt-6 space-y-2 text-sm text-zinc-500">${picnicCredits
+        .map((credit) => {
+          const source = credit.sourceHref
+            ? ` · <a href="${escapeHtml(credit.sourceHref)}">Source</a>`
+            : '';
+          const license = credit.licenseHref
+            ? ` · <a href="${escapeHtml(credit.licenseHref)}">${escapeHtml(credit.license || 'License')}</a>`
+            : credit.license
+              ? ` · ${escapeHtml(credit.license)}`
+              : '';
+          return `<li>${escapeHtml(credit.text)}${source}${license}</li>`;
+        })
+        .join('')}</ul>
       <p class="mt-10 text-lg leading-relaxed text-zinc-300">Looking for more local Houston guides? Start with the <a href="/houston-locals-guide" class="text-brand">Houston Locals Guide</a>, or stay with the <a href="/blog" class="text-brand">travel notes</a> on JimWashkau.com.</p>
     </main>
   </div>`;
