@@ -22,7 +22,7 @@
       "/bb-8",
       "/bbb"
     ],
-    "image": "/social/bb8-b46a8798c35f.png"
+    "image": "/social/bb8-6a95e49743ae.png"
   },
   {
     "path": "/bb9",
@@ -35,7 +35,7 @@
     "aliases": [
       "/bb9-e"
     ],
-    "image": "/social/bb9-2b459adbed82.png"
+    "image": "/social/bb9-221d9d975a55.png"
   },
   {
     "path": "/bb8-resources",
@@ -50,7 +50,7 @@
       "/bb8resources",
       "/bb-8-resources"
     ],
-    "image": "/social/bb8-resources-daf7fd1dc439.png"
+    "image": "/social/bb8-resources-6d6110b38264.png"
   },
   {
     "path": "/radio",
@@ -60,7 +60,7 @@
     "label": "JimWashkau Radio",
     "mark": "RADIO",
     "art": "public/radio-social.png",
-    "image": "/social/radio-5a00427999fd.png"
+    "image": "/social/radio-5c9ce3af7e9f.png"
   },
   {
     "path": "/apps",
@@ -69,7 +69,7 @@
     "headline": "SOFTWARE WITH A MISSION.",
     "label": "Apps & tools",
     "mark": "APPS",
-    "image": "/social/apps-c34aec709f24.png"
+    "image": "/social/apps-13790c9c8b79.png"
   },
   {
     "path": "/flagview",
@@ -78,7 +78,7 @@
     "headline": "FOUR FLAGS. ONE SCREEN.",
     "label": "FlagView",
     "mark": "FLAG",
-    "image": "/social/flagview-ce99986ba832.png"
+    "image": "/social/flagview-49e872b842e4.png"
   },
   {
     "path": "/markup",
@@ -103,7 +103,7 @@
       "/pdf-signature-tool",
       "/cursivesign"
     ],
-    "image": "/social/pdf-signature-9012fedf9201.png"
+    "image": "/social/pdf-signature-28342497373d.png"
   },
   {
     "path": "/suno-mp3",
@@ -132,7 +132,7 @@
       "/date-night",
       "/icebreakers"
     ],
-    "image": "/social/spark-play-a2767836b5cc.png"
+    "image": "/social/spark-play-a3d71014dccb.png"
   },
   {
     "path": "/travelvid",
@@ -145,7 +145,7 @@
       "/TravelVidRecorder",
       "/travelvid-recorder"
     ],
-    "image": "/social/travelvid-2ef8e4a32c8f.png"
+    "image": "/social/travelvid-39615f18f943.png"
   },
   {
     "path": "/LingoEcho",
@@ -157,7 +157,7 @@
     "aliases": [
       "/lingo-echo"
     ],
-    "image": "/social/LingoEcho-a89ac7aa7600.png"
+    "image": "/social/LingoEcho-8b67e552bfde.png"
   },
   {
     "path": "/SwiftPDFEditor",
@@ -169,7 +169,7 @@
     "aliases": [
       "/swift-pdf-editor"
     ],
-    "image": "/social/SwiftPDFEditor-e7b2032ed95d.png"
+    "image": "/social/SwiftPDFEditor-88e819ed4539.png"
   },
   {
     "path": "/jimwas-recorder",
@@ -179,7 +179,7 @@
     "label": "JimWas Recorder",
     "mark": "REC",
     "art": "public/recorder/og.png",
-    "image": "/social/jimwas-recorder-629a230ec512.png"
+    "image": "/social/jimwas-recorder-2b35532084db.png"
   },
   {
     "path": "/gphotos2shorts",
@@ -189,7 +189,7 @@
     "label": "GPhotos2Shorts",
     "mark": "GS",
     "art": "public/gphotos2shorts/og.png",
-    "image": "/social/gphotos2shorts-77c5603dd248.png"
+    "image": "/social/gphotos2shorts-15db68963550.png"
   },
   {
     "path": "/sounds-of-earth",
@@ -199,7 +199,7 @@
     "label": "Sounds of Earth",
     "mark": "EARTH",
     "art": "public/sounds-of-earth/app-icon.png",
-    "image": "/social/sounds-of-earth-a1cb9d175f14.png"
+    "image": "/social/sounds-of-earth-822edba815b5.png"
   },
   {
     "path": "/sounds-of-earth/privacy",
@@ -208,7 +208,7 @@
     "headline": "YOUR SOUNDS. YOUR PRIVACY.",
     "label": "Sounds of Earth privacy",
     "mark": "EARTH",
-    "image": "/social/sounds-of-earth-privacy-b768b6d49505.png"
+    "image": "/social/sounds-of-earth-privacy-7cb62a59d983.png"
   },
   {
     "path": "/sounds-of-earth/support",
@@ -217,7 +217,7 @@
     "headline": "HELP FOR YOUR NEXT SIGNAL.",
     "label": "Sounds of Earth support",
     "mark": "EARTH",
-    "image": "/social/sounds-of-earth-support-9dc0364e6ceb.png"
+    "image": "/social/sounds-of-earth-support-f67593ac0468.png"
   },
   {
     "path": "/wow-politics",
@@ -230,7 +230,7 @@
     "aliases": [
       "/WoWPolitics"
     ],
-    "image": "/social/wow-politics-93a3433a261b.png"
+    "image": "/social/wow-politics-feb73025db9c.png"
   },
   {
     "path": "/mars-relay",
@@ -239,7 +239,7 @@
     "headline": "A SIGNAL ACROSS THE VOID.",
     "label": "MarsRelay",
     "mark": "MARS",
-    "image": "/social/mars-relay-1e1e640b4486.png"
+    "image": "/social/mars-relay-c6d2500cb8f9.png"
   },
   {
     "path": "/love-signal",
@@ -248,7 +248,7 @@
     "headline": "LOVE TRAVELS FAR.",
     "label": "Love Signal",
     "mark": "LOVE",
-    "image": "/social/love-signal-4a6dfcba9eca.png"
+    "image": "/social/love-signal-7d0d3a553d22.png"
   },
   {
     "path": "/space-drinks",
@@ -257,7 +257,7 @@
     "headline": "WHAT ASTRONAUTS DRINK IN SPACE",
     "label": "Crew life systems",
     "mark": "SD",
-    "image": "/social/space-drinks-34eb59ae4c65.png"
+    "image": "/social/space-drinks-b27045a91cee.png"
   },
   {
     "path": "/iphone-jailbreak-wizard",
@@ -266,7 +266,7 @@
     "headline": "FIND YOUR DEVICE’S PATH.",
     "label": "iPhone Jailbreak Wizard",
     "mark": "iOS",
-    "image": "/social/iphone-jailbreak-wizard-21749d881682.png"
+    "image": "/social/iphone-jailbreak-wizard-df4856f36a40.png"
   },
   {
     "path": "/jw-ios-mcp",
@@ -275,7 +275,7 @@
     "headline": "CONNECT YOUR IPHONE WORKFLOW.",
     "label": "JW iOS MCP",
     "mark": "MCP",
-    "image": "/social/jw-ios-mcp-2d669537db86.png"
+    "image": "/social/jw-ios-mcp-478434ba2bf0.png"
   },
   {
     "path": "/whats-new",
@@ -284,7 +284,7 @@
     "headline": "NEW IDEAS. FRESH DEPLOYMENTS.",
     "label": "Site updates",
     "mark": "NEW",
-    "image": "/social/whats-new-53bcc19256fd.png"
+    "image": "/social/whats-new-ce50ea9ac972.png"
   },
   {
     "path": "/writing",
@@ -293,7 +293,7 @@
     "headline": "QUESTIONS I HAVE BEEN ASKED.",
     "label": "Writing samples",
     "mark": "Q&A",
-    "image": "/social/writing-7fe0516a366f.png"
+    "image": "/social/writing-b22b2ec6bea0.png"
   },
   {
     "path": "/blog",
@@ -302,7 +302,7 @@
     "headline": "TRAVEL NOTES. USEFUL DETOURS.",
     "label": "Jim Washkau Blog",
     "mark": "BLOG",
-    "image": "/social/blog-91d4729e9d74.png"
+    "image": "/social/blog-fd87cad80c80.png"
   },
   {
     "path": "/blog/houston-christmas-picnic-skyline",
@@ -325,7 +325,7 @@
     "mark": "BLOG",
     "art": "public/blog/cambodia-free-beer/beer-promo-2.jpg",
     "type": "article",
-    "image": "/social/blog-cambodia-free-beer-5268f2a066ec.png"
+    "image": "/social/blog-cambodia-free-beer-8ace1f6e7eb6.png"
   },
   {
     "path": "/houston-locals-guide",
@@ -356,13 +356,27 @@
     "image": "/social/texas-car-registration-guide-6854692a269f.png"
   },
   {
+    "path": "/rewind-revival",
+    "title": "Rewind Revival | VHS & Home Video Digitization",
+    "description": "Preserve VHS and VHS-C tapes first. MiniDV, Video8, Hi8, and other formats are assessed by request. Digitizing, optional restoration, and social-ready edits from $29 per tape.",
+    "headline": "YOUR MEMORIES. A SECOND LIFE.",
+    "label": "Rewind Revival",
+    "mark": "VHS",
+    "socialImage": "public/rewind-revival/concept-board.png",
+    "art": "public/rewind-revival/concept-board.png",
+    "aliases": [
+      "/rewind"
+    ],
+    "image": "/social/rewind-revival-abf265eb821b.png"
+  },
+  {
     "path": "/support",
     "title": "Support | JimWashkau.com",
     "description": "Find help, FAQs, and contact information for Jim Washkau’s apps and software.",
     "headline": "HELP FOR YOUR NEXT MISSION.",
     "label": "Product support",
     "mark": "HELP",
-    "image": "/social/support-d6ce5f6fb709.png"
+    "image": "/social/support-9b64f69d28d4.png"
   },
   {
     "path": "/privacy",
@@ -371,7 +385,7 @@
     "headline": "PRIVACY BY DESIGN.",
     "label": "Privacy policy",
     "mark": "JW",
-    "image": "/social/privacy-33a1f0098150.png"
+    "image": "/social/privacy-f0d4e15c3a16.png"
   },
   {
     "path": "/terms",
@@ -380,7 +394,7 @@
     "headline": "CLEAR TERMS. BETTER TOOLS.",
     "label": "Terms of service",
     "mark": "JW",
-    "image": "/social/terms-e2cdaa89c4d8.png"
+    "image": "/social/terms-e882c1bc3ad8.png"
   },
   {
     "path": "/contacts",
@@ -389,7 +403,7 @@
     "headline": "CALL SOMEONE FAST.",
     "label": "Emergency contacts",
     "mark": "SOS",
-    "image": "/social/contacts-b02db92276f4.png"
+    "image": "/social/contacts-013159eafb08.png"
   },
   {
     "path": "/bills",
@@ -398,6 +412,6 @@
     "headline": "ALL BILLS. ONE LEDGER.",
     "label": "Personal bills",
     "mark": "BILLS",
-    "image": "/social/bills-a966369b9a0a.png"
+    "image": "/social/bills-a9dfc7f49071.png"
   }
 ]
