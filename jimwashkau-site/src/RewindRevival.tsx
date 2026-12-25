@@ -53,7 +53,8 @@ export default function RewindRevival() {
   }, []);
 
   function clampQty(value: number) {
-    return Math.max(1, Math.min(500, Number.isFinite(value) ? value : 1));
+    if (!Number.isFinite(value)) return 1;
+    return Math.max(1, Math.min(500, Math.round(value)));
   }
 
   return (
@@ -210,6 +211,7 @@ export default function RewindRevival() {
                     type="number"
                     min={1}
                     max={500}
+                    step={1}
                     value={qty}
                     onChange={(event) => setQty(clampQty(Number(event.target.value) || 1))}
                   />
@@ -258,7 +260,7 @@ export default function RewindRevival() {
             </div>
           </div>
         </section>
-        <section className="restoration">
+        <section>
           <div className="wrap restoration">
             <div>
               <div className="kicker">A modern finish, not a fake past</div>

@@ -11,13 +11,14 @@ export const rewindRevivalMailto = `mailto:${rewindRevivalEmail}?subject=${encod
 export const rewindRevivalMeta = {
   title: 'Rewind Revival | VHS & Home Video Digitization',
   description:
-    'Preserve VHS, VHS-C, MiniDV, Video8, and Hi8 tapes with digitizing, optional restoration, and social-ready edits. Starting prices from $29 per tape.',
+    'Preserve VHS and VHS-C tapes first. MiniDV, Video8, Hi8, and other formats are assessed by request. Digitizing, optional restoration, and social-ready edits from $29 per tape.',
   headline: 'YOUR MEMORIES. A SECOND LIFE.',
   label: 'Rewind Revival',
   mark: 'VHS',
 } as const;
 
-export const rewindRevivalFormats = 'VHS · VHS-C · MiniDV · Video8 / Hi8 · More formats by request';
+export const rewindRevivalFormats =
+  'VHS and VHS-C initially · MiniDV, Video8, Hi8, and other formats assessed by request';
 
 export const rewindRevivalTrust = [
   'Your originals are returned',
@@ -179,7 +180,7 @@ export function rewindRevivalQuoteMailto(options?: {
   service?: string;
   amount?: string;
 }) {
-  const tapes = options?.tapes;
+  const tapes = options?.tapes == null ? undefined : Math.max(1, Math.min(500, Math.round(options.tapes)));
   const service = options?.service;
   const amount = options?.amount;
   const body =
@@ -293,7 +294,7 @@ export function renderRewindRevivalPage() {
     )
     .join('\n      ');
 
-  return `<div>
+  return `<div class="rewind-revival">
   <nav>
     <a href="${rewindRevivalPath}">Rewind Revival</a>
     <a href="#services">Services</a>

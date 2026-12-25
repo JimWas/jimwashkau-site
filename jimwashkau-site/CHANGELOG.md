@@ -6,7 +6,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 ### Added
 
-- Added `/rewind-revival` (also `/rewind`), a public landing page for Rewind Revival VHS and home-video digitizing, restoration, and share-ready edits, with starting package prices, a quote calculator, and email contact.
+- Added `/rewind-revival` (also `/rewind`), a public landing page for Rewind Revival VHS and home-video digitizing, restoration, and share-ready edits, with starting package prices, a quote calculator, and email contact. VHS and VHS-C are the initial formats; MiniDV, Video8, Hi8, and other formats are assessed by request.
 
 ## 2026-12-24
 

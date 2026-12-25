@@ -217,7 +217,7 @@
   align-items: baseline;
 }
 .rewind-revival .estimate strong { font-size: 2rem; letter-spacing: -1px; }
-.rewind-revival .restoration { display: grid; grid-template-columns: .9fr 1.1fr; gap: 50px; align-items: center; }
+.rewind-revival .wrap.restoration { display: grid; grid-template-columns: .9fr 1.1fr; gap: 50px; align-items: center; }
 .rewind-revival .restoration .panel { background: #e9e2d6; padding: 12px; }
 .rewind-revival .restoration p { color: var(--muted); }
 .rewind-revival .promise { background: #f0e4d8; }
@@ -271,7 +271,7 @@
 
 @media (max-width: 800px) {
   .rewind-revival .hero-grid,
-  .rewind-revival .restoration,
+  .rewind-revival .wrap.restoration,
   .rewind-revival .promise-grid,
   .rewind-revival .calculator { grid-template-columns: 1fr; }
   .rewind-revival .hero-grid { padding: 65px 0; }
