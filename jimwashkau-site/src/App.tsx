@@ -37,6 +37,7 @@ import BB8Resources from './BB8Resources';
 import FlagView from './FlagView';
 import Markup from './Markup';
 import PdfSignature from './PdfSignature';
+import RewindRevival from './RewindRevival';
 import SunoMp3 from './SunoMp3';
 import LittleDroidFeature from './LittleDroidFeature';
 import { applyPageMetadata, normalizePagePath, resolvePagePath } from './PageMetadata';
@@ -423,6 +424,10 @@ function App() {
     currentPath === '/guides/texas-car-registration/'
   ) {
     return <TexasCarRegistrationGuide />;
+  }
+
+  if (currentPath === '/rewind-revival') {
+    return <RewindRevival />;
   }
 
   if (currentPath === '/writing') {
@@ -1500,6 +1505,7 @@ function App() {
             >
               SOFTWARE
             </a>
+            <a href="/rewind-revival" className="hover:text-brand transition-colors">REWIND REVIVAL</a>
             <a href="/writing" className="hover:text-brand transition-colors">WRITING</a>
             <a href="/spark-play" className="hover:text-brand transition-colors">SPARK &amp; PLAY</a>
             <a href="/support" className="hover:text-brand transition-colors">SUPPORT</a>

@@ -397,6 +397,22 @@
       "destination": "/houston-locals-guide/index.html"
     },
     {
+      "source": "/rewind-revival",
+      "destination": "/rewind-revival/index.html"
+    },
+    {
+      "source": "/rewind-revival/",
+      "destination": "/rewind-revival/index.html"
+    },
+    {
+      "source": "/rewind",
+      "destination": "/rewind-revival/index.html"
+    },
+    {
+      "source": "/rewind/",
+      "destination": "/rewind-revival/index.html"
+    },
+    {
       "source": "/texas-car-registration-guide",
       "destination": "/texas-car-registration-guide/index.html"
     },

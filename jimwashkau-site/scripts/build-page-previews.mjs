@@ -4,6 +4,7 @@ import { renderWritingPage, writingJsonLd } from '../src/data/writingPage.ts';
 import { houstonGuideJsonLd, renderHoustonGuidePage } from '../src/data/houstonLocalsGuide.ts';
 import { picnicPostJsonLd, renderPicnicPostPage } from '../src/data/christmasPicnicPost.ts';
 import { renderTexasRegistrationPage, texasRegistrationJsonLd } from '../src/data/texasCarRegistrationGuide.ts';
+import { renderRewindRevivalPage, rewindRevivalJsonLd } from '../src/data/rewindRevival.ts';
 import { renderPreviewHtml, siteOrigin } from './page-previews.mjs';
 const output = new URL('../dist/',import.meta.url);
 const template = await fs.readFile(new URL('index.html',output),'utf8');
@@ -35,6 +36,13 @@ function withCrawlableExtras(page) {
       ...page,
       headHtml: `<script type="application/ld+json" id="texas-registration-jsonld">${texasRegistrationJsonLd()}</script>`,
       rootHtml: renderTexasRegistrationPage(),
+    };
+  }
+  if (page.path === '/rewind-revival') {
+    return {
+      ...page,
+      headHtml: `<script type="application/ld+json" id="rewind-revival-jsonld">${rewindRevivalJsonLd()}</script>`,
+      rootHtml: renderRewindRevivalPage(),
     };
   }
   if (page.path === '/suno-mp3') {

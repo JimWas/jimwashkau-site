@@ -9,6 +9,19 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-25',
+    title: 'Rewind Revival tape digitizing',
+    category: 'Services',
+    summary:
+      'A public landing page for Rewind Revival, Jim Washkau’s VHS and home-video digitizing service, with packages, a starting-price calculator, and a quote request.',
+    href: '/rewind-revival',
+    items: [
+      'Published at /rewind-revival, with /rewind serving the same page.',
+      'Lists Essential, Restored, and Story Edit starting prices at $29, $79, and $129 per tape.',
+      'Explains the four-step process, tape-care promises, and how to request a quote by email.',
+    ],
+  },
+  {
     date: '2026-12-24',
     title: 'Tools in the main menu',
     category: 'Site System',

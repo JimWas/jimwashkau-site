@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-25
+
+### Added
+
+- Added `/rewind-revival` (also `/rewind`), a public landing page for Rewind Revival VHS and home-video digitizing, restoration, and share-ready edits, with starting package prices, a quote calculator, and email contact.
+
 ## 2026-12-24
 
 ### Added

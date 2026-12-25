@@ -26,6 +26,10 @@ The build runs `scripts/build-radio-preview.mjs` after Vite to create `dist/radi
 
 `/houston-locals-guide` and `/texas-car-registration-guide` are standalone public guides. Each has a React page, crawlable HTML in the page preview build, JSON-LD, sitemap coverage, and Vercel rewrites for the canonical path plus a `/guides/...` alias. The Texas registration guide content lives in `src/data/texasCarRegistrationGuide.ts`. Confirm fees and county office rules against official TxDMV and county sources when updating that page.
 
+## Rewind Revival
+
+`/rewind-revival` (alias `/rewind`) is the public landing page for Rewind Revival tape digitizing. Page copy lives in `src/data/rewindRevival.ts`. The page has crawlable HTML, JSON-LD, sitemap coverage, and Vercel rewrites. Contact uses the site email `contact@jimwashkau.com` because the microsite source left a placeholder.
+
 ## Screenshot Annotator
 
 `/markup` (alias `/MarkUp`) is the SnapMark screenshot annotator. The standalone tool lives at `public/markup/tool.html`. The React route loads that document as the full page so paste, drag-and-drop, and clipboard copy keep working. Vercel rewrites both casings to `/markup/index.html`. The page is in sitemap and metadata, and the homepage top menu links it from Tools.
