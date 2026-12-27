@@ -30,6 +30,7 @@ import Writing from './Writing';
 import HoustonLocalsGuide from './HoustonLocalsGuide';
 import TexasCarRegistrationGuide from './TexasCarRegistrationGuide';
 import Radio from './Radio';
+import Dashboard from './Dashboard';
 import BB8Monitor from 'little-droid/BB8Monitor';
 import BB9EPreview from './BB9EPreview';
 import BB8Resources from './BB8Resources';
@@ -355,6 +356,10 @@ function App() {
 
   if (currentPath === '/radio' || currentPath === '/radio/') {
     return <Radio />;
+  }
+
+  if (currentPath === '/start' || currentPath === '/dashboard') {
+    return <Dashboard />;
   }
 
   if (currentPath === '/apps') {
