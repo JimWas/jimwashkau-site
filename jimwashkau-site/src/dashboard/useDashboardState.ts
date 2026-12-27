@@ -240,6 +240,27 @@ export function createDefaultWidget(type: WidgetType, column: WidgetColumn = 0):
         column,
         settings: { limit: 5 },
       };
+    case 'iss':
+      return {
+        id,
+        type,
+        title: 'ISS Live Position',
+        column,
+        settings: {},
+      };
+    case 'youtube':
+      return {
+        id,
+        type,
+        title: 'YouTube Subscriptions',
+        column,
+        settings: {
+          channels: [
+            { id: 'yt1', name: 'NASA', channelId: 'UCLA_DiR1FfKNvjuUpBHmylQ' },
+            { id: 'yt2', name: 'Fireship', channelId: 'UCsBjURrPoezykLs9EqgamOA' },
+          ],
+        },
+      };
   }
 }
 

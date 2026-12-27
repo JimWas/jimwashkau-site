@@ -11,7 +11,9 @@ export type WidgetType =
   | 'quote'
   | 'github'
   | 'radio'
-  | 'updates';
+  | 'updates'
+  | 'iss'
+  | 'youtube';
 
 export type WidgetColumn = 0 | 1 | 2;
 

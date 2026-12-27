@@ -14,9 +14,11 @@ import {
   Radio,
   RotateCcw,
   Rss,
+  Satellite,
   Search,
   Timer,
   TrendingUp,
+  Video,
   X,
 } from 'lucide-react';
 import { useDashboardState } from './dashboard/useDashboardState';
@@ -34,6 +36,8 @@ import QuoteWidget from './dashboard/widgets/QuoteWidget';
 import GithubWidget from './dashboard/widgets/GithubWidget';
 import RadioWidget from './dashboard/widgets/RadioWidget';
 import UpdatesWidget from './dashboard/widgets/UpdatesWidget';
+import IssWidget from './dashboard/widgets/IssWidget';
+import YoutubeWidget from './dashboard/widgets/YoutubeWidget';
 import type { WidgetColumn, WidgetInstance, WidgetType } from './dashboard/types';
 
 const WIDGET_CATALOG: { type: WidgetType; label: string; description: string }[] = [
@@ -50,6 +54,8 @@ const WIDGET_CATALOG: { type: WidgetType; label: string; description: string }[]
   { type: 'clock', label: 'World Clock', description: 'Multiple timezones at a glance' },
   { type: 'radio', label: 'JimWashkau Radio', description: 'Quick link to live stream & player' },
   { type: 'updates', label: 'Site Updates', description: 'Latest posts & updates from this site' },
+  { type: 'iss', label: 'ISS Live Position', description: 'Real-time International Space Station tracker' },
+  { type: 'youtube', label: 'YouTube Subscriptions', description: 'Newest videos from channels you follow' },
 ];
 
 function widgetIcon(type: WidgetType) {
@@ -80,6 +86,10 @@ function widgetIcon(type: WidgetType) {
       return <Radio className="h-3.5 w-3.5" />;
     case 'updates':
       return <Newspaper className="h-3.5 w-3.5" />;
+    case 'iss':
+      return <Satellite className="h-3.5 w-3.5" />;
+    case 'youtube':
+      return <Video className="h-3.5 w-3.5" />;
   }
 }
 
@@ -150,7 +160,7 @@ export default function Dashboard() {
       case 'weather':
         return <WeatherWidget widget={widget} refreshKey={refreshKey} />;
       case 'clock':
-        return <WorldClockWidget widget={widget} />;
+        return <WorldClockWidget widget={widget} onUpdateSettings={onUpdateSettings} />;
       case 'bookmarks':
         return <BookmarksWidget widget={widget} onUpdateSettings={onUpdateSettings} />;
       case 'notes':
@@ -173,6 +183,16 @@ export default function Dashboard() {
         return <RadioWidget />;
       case 'updates':
         return <UpdatesWidget widget={widget} />;
+      case 'iss':
+        return <IssWidget refreshKey={refreshKey} />;
+      case 'youtube':
+        return (
+          <YoutubeWidget
+            widget={widget}
+            refreshKey={refreshKey}
+            onUpdateSettings={onUpdateSettings}
+          />
+        );
     }
   };
 
@@ -470,7 +490,9 @@ export default function Dashboard() {
                       widget.type === 'rss' ||
                       widget.type === 'stocks' ||
                       widget.type === 'github' ||
-                      widget.type === 'quote'
+                      widget.type === 'quote' ||
+                      widget.type === 'iss' ||
+                      widget.type === 'youtube'
                         ? () =>
                             setRefreshKeys((prev) => ({
                               ...prev,

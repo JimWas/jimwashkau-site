@@ -48,6 +48,7 @@ export default function WeatherWidget({
   const [data, setData] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showRadar, setShowRadar] = useState(false);
 
   const fetchWeather = useCallback(async () => {
     setLoading(true);
@@ -121,6 +122,26 @@ export default function WeatherWidget({
             </div>
           );
         })}
+      </div>
+
+      <div className="border-t border-zinc-100 pt-2 dark:border-zinc-800">
+        <button
+          type="button"
+          onClick={() => setShowRadar((r) => !r)}
+          className="text-[11px] font-medium text-sky-600 hover:underline dark:text-sky-400"
+        >
+          {showRadar ? 'Hide live radar' : 'Show live radar'}
+        </button>
+        {showRadar && (
+          <div className="mt-2 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+            <iframe
+              title="Live Weather Radar"
+              src={`https://embed.windy.com/embed2.html?lat=${lat}&lon=${lon}&detailLat=${lat}&detailLon=${lon}&width=400&height=220&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=mph&metricTemp=%C2%B0F&radarRange=-1`}
+              className="h-48 w-full border-0"
+              loading="lazy"
+            />
+          </div>
+        )}
       </div>
     </div>
   );
