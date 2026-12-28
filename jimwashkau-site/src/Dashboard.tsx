@@ -339,6 +339,49 @@ export default function Dashboard() {
       );
     }
 
+    if (widget.type === 'clock') {
+      const hour12 = Boolean(widget.settings.hour12);
+      return (
+        <div className="flex items-center justify-between text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+          <span>Time Format</span>
+          <div className="flex gap-1 rounded-md bg-zinc-200/70 p-0.5 dark:bg-zinc-800">
+            <button
+              type="button"
+              onClick={() =>
+                updateWidget(widget.id, (w) => ({
+                  ...w,
+                  settings: { ...w.settings, hour12: true },
+                }))
+              }
+              className={`rounded px-2 py-0.5 ${
+                hour12
+                  ? 'bg-white text-zinc-900 shadow-2xs dark:bg-zinc-700 dark:text-zinc-100'
+                  : 'text-zinc-500'
+              }`}
+            >
+              AM / PM
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                updateWidget(widget.id, (w) => ({
+                  ...w,
+                  settings: { ...w.settings, hour12: false },
+                }))
+              }
+              className={`rounded px-2 py-0.5 ${
+                !hour12
+                  ? 'bg-white text-zinc-900 shadow-2xs dark:bg-zinc-700 dark:text-zinc-100'
+                  : 'text-zinc-500'
+              }`}
+            >
+              24h Military
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     return null;
   };
 

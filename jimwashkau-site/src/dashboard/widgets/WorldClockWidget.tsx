@@ -21,6 +21,7 @@ export default function WorldClockWidget({
   onUpdateSettings: (settings: Record<string, unknown>) => void;
 }) {
   const cities = (widget.settings.cities as ClockCity[]) || [];
+  const hour12 = Boolean(widget.settings.hour12);
   const pinnedCityId = (widget.settings.pinnedCityId as string) || cities[0]?.id;
   const heroCity = cities.find((c) => c.id === pinnedCityId) || cities[0];
   const [now, setNow] = useState(() => new Date());
@@ -51,7 +52,7 @@ export default function WorldClockWidget({
     try {
       heroTime = now.toLocaleTimeString('en-US', {
         timeZone: heroCity.timeZone,
-        hour12: false,
+        hour12,
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
@@ -93,6 +94,7 @@ export default function WorldClockWidget({
           try {
             timeStr = now.toLocaleTimeString('en-US', {
               timeZone: city.timeZone,
+              hour12,
               hour: 'numeric',
               minute: '2-digit',
             });
