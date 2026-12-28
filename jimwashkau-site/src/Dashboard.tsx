@@ -9,6 +9,7 @@ import {
   FileText,
   GitBranch,
   Newspaper,
+  PenLine,
   Plus,
   Quote,
   Radio,
@@ -39,6 +40,7 @@ import RadioWidget from './dashboard/widgets/RadioWidget';
 import UpdatesWidget from './dashboard/widgets/UpdatesWidget';
 import IssWidget from './dashboard/widgets/IssWidget';
 import YoutubeWidget from './dashboard/widgets/YoutubeWidget';
+import MarkupWidget from './dashboard/widgets/MarkupWidget';
 import type { WidgetColumn, WidgetInstance, WidgetType } from './dashboard/types';
 
 const WIDGET_CATALOG: { type: WidgetType; label: string; description: string }[] = [
@@ -54,6 +56,7 @@ const WIDGET_CATALOG: { type: WidgetType; label: string; description: string }[]
   { type: 'notes', label: 'Scratchpad', description: 'Auto-saving local notes & TODOs' },
   { type: 'clock', label: 'World Clock', description: 'Multiple timezones at a glance' },
   { type: 'radio', label: 'JimWashkau Radio', description: 'Quick link to live stream & player' },
+  { type: 'markup', label: 'Markup Tool', description: 'Quick launch for /markup annotator' },
   { type: 'updates', label: 'Site Updates', description: 'Latest posts & updates from this site' },
   { type: 'iss', label: 'ISS Live Position', description: 'Real-time International Space Station tracker' },
   { type: 'spacetoday', label: 'Space Today', description: 'Latest space news from spacetoday.net' },
@@ -94,6 +97,8 @@ function widgetIcon(type: WidgetType) {
       return <Video className="h-3.5 w-3.5" />;
     case 'spacetoday':
       return <Rocket className="h-3.5 w-3.5" />;
+    case 'markup':
+      return <PenLine className="h-3.5 w-3.5" />;
   }
 }
 
@@ -190,6 +195,8 @@ export default function Dashboard() {
         return <RadioWidget />;
       case 'updates':
         return <UpdatesWidget widget={widget} />;
+      case 'markup':
+        return <MarkupWidget />;
       case 'iss':
         return <IssWidget refreshKey={refreshKey} />;
       case 'youtube':

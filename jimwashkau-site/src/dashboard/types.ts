@@ -14,7 +14,8 @@ export type WidgetType =
   | 'updates'
   | 'iss'
   | 'youtube'
-  | 'spacetoday';
+  | 'spacetoday'
+  | 'markup';
 
 export type WidgetColumn = 0 | 1 | 2;
 

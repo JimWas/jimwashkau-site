@@ -272,6 +272,14 @@ export function createDefaultWidget(type: WidgetType, column: WidgetColumn = 0):
           limit: 6,
         },
       };
+    case 'markup':
+      return {
+        id,
+        type,
+        title: 'Markup Tool',
+        column,
+        settings: {},
+      };
   }
 }
 
