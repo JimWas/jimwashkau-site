@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp, RefreshCw, Settings, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, GripVertical, RefreshCw, Settings, X } from 'lucide-react';
 import type { WidgetColumn } from './types';
 
 interface WidgetShellProps {
@@ -11,6 +11,9 @@ interface WidgetShellProps {
   onRemove: () => void;
   onRefresh?: () => void;
   onMoveColumn?: (col: WidgetColumn) => void;
+  onDragStart?: () => void;
+  onDragOver?: (e: React.DragEvent) => void;
+  onDrop?: (e: React.DragEvent) => void;
   settingsContent?: ReactNode;
   children: ReactNode;
 }
@@ -24,15 +27,25 @@ export default function WidgetShell({
   onRemove,
   onRefresh,
   onMoveColumn,
+  onDragStart,
+  onDragOver,
+  onDrop,
   settingsContent,
   children,
 }: WidgetShellProps) {
   const [showSettings, setShowSettings] = useState(false);
 
   return (
-    <section className="rounded-xl border border-zinc-200/80 bg-white/90 shadow-xs backdrop-blur-xs dark:border-zinc-800 dark:bg-zinc-900/90">
-      <header className="flex items-center justify-between gap-2 border-b border-zinc-100 px-3.5 py-2.5 dark:border-zinc-800/80">
+    <section
+      draggable
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+      className="rounded-xl border border-zinc-200/80 bg-white/90 shadow-xs backdrop-blur-xs transition-shadow dark:border-zinc-800 dark:bg-zinc-900/90"
+    >
+      <header className="flex cursor-grab items-center justify-between gap-2 border-b border-zinc-100 px-3.5 py-2.5 active:cursor-grabbing dark:border-zinc-800/80">
         <div className="flex min-w-0 items-center gap-2">
+          <GripVertical className="h-3.5 w-3.5 shrink-0 text-zinc-300 dark:text-zinc-600" />
           {icon && <span className="shrink-0 text-zinc-500 dark:text-zinc-400">{icon}</span>}
           <h2 className="truncate text-xs font-semibold tracking-wide text-zinc-800 uppercase dark:text-zinc-200">
             {title}

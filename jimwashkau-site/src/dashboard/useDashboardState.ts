@@ -362,6 +362,31 @@ export function useDashboardState() {
     updateWidget(widgetId, (w) => ({ ...w, column }));
   }, [updateWidget]);
 
+  const reorderWidget = useCallback(
+    (draggedId: string, targetColumn: WidgetColumn, targetWidgetId?: string) => {
+      if (draggedId === targetWidgetId) return;
+      setState((prev) => ({
+        ...prev,
+        tabs: prev.tabs.map((tab) => {
+          if (tab.id !== prev.activeTabId) return tab;
+          const dragged = tab.widgets.find((w) => w.id === draggedId);
+          if (!dragged) return tab;
+          const without = tab.widgets.filter((w) => w.id !== draggedId);
+          const updated: WidgetInstance = { ...dragged, column: targetColumn };
+          if (targetWidgetId) {
+            const idx = without.findIndex((w) => w.id === targetWidgetId);
+            if (idx !== -1) {
+              without.splice(idx, 0, updated);
+              return { ...tab, widgets: without };
+            }
+          }
+          return { ...tab, widgets: [...without, updated] };
+        }),
+      }));
+    },
+    [],
+  );
+
   const resetToDefaults = useCallback(() => {
     setState(DEFAULT_DASHBOARD_STATE);
   }, []);
@@ -390,6 +415,7 @@ export function useDashboardState() {
     removeWidget,
     updateWidget,
     moveWidgetToColumn,
+    reorderWidget,
     resetToDefaults,
     importState,
   };

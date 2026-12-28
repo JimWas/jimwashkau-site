@@ -109,6 +109,7 @@ export default function Dashboard() {
     removeWidget,
     updateWidget,
     moveWidgetToColumn,
+    reorderWidget,
     resetToDefaults,
   } = useDashboardState();
 
@@ -117,6 +118,7 @@ export default function Dashboard() {
   const [newTabName, setNewTabName] = useState('');
   const [addingTab, setAddingTab] = useState(false);
   const [refreshKeys, setRefreshKeys] = useState<Record<string, number>>({});
+  const [draggedWidgetId, setDraggedWidgetId] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -477,7 +479,18 @@ export default function Dashboard() {
           {([0, 1, 2] as WidgetColumn[]).map((colIndex) => {
             const colWidgets = activeTab.widgets.filter((w) => w.column === colIndex);
             return (
-              <div key={colIndex} className="space-y-4">
+              <div
+                key={colIndex}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (draggedWidgetId) {
+                    reorderWidget(draggedWidgetId, colIndex);
+                    setDraggedWidgetId(null);
+                  }
+                }}
+                className="min-h-[120px] space-y-4"
+              >
                 {colWidgets.map((widget) => (
                   <WidgetShell
                     key={widget.id}
@@ -490,6 +503,16 @@ export default function Dashboard() {
                     }
                     onRemove={() => removeWidget(widget.id)}
                     onMoveColumn={(col) => moveWidgetToColumn(widget.id, col)}
+                    onDragStart={() => setDraggedWidgetId(widget.id)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (draggedWidgetId) {
+                        reorderWidget(draggedWidgetId, colIndex, widget.id);
+                        setDraggedWidgetId(null);
+                      }
+                    }}
                     onRefresh={
                       widget.type === 'weather' ||
                       widget.type === 'rss' ||
