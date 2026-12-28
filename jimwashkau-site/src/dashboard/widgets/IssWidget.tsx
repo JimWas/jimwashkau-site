@@ -45,7 +45,11 @@ export default function IssWidget({ refreshKey }: { refreshKey: number }) {
     return <div className="text-xs text-zinc-400">Tracking ISS...</div>;
   }
 
-  const mapUrl = `https://www.openstreetmap.org/?mlat=${pos.latitude.toFixed(2)}&mlon=${pos.longitude.toFixed(2)}#map=3/${pos.latitude.toFixed(2)}/${pos.longitude.toFixed(2)}`;
+  const lat = pos.latitude;
+  const lon = pos.longitude;
+  const mapUrl = `https://www.openstreetmap.org/?mlat=${lat.toFixed(2)}&mlon=${lon.toFixed(2)}#map=3/${lat.toFixed(2)}/${lon.toFixed(2)}`;
+  const bbox = `${(lon - 25).toFixed(2)},${(lat - 15).toFixed(2)},${(lon + 25).toFixed(2)},${(lat + 15).toFixed(2)}`;
+  const embedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(2)},${lon.toFixed(2)}`;
 
   return (
     <div className="space-y-2.5 text-xs">
@@ -53,7 +57,7 @@ export default function IssWidget({ refreshKey }: { refreshKey: number }) {
         <div className="flex items-center gap-2">
           <Satellite className="h-4 w-4 text-sky-500" />
           <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-            {pos.latitude.toFixed(2)}°, {pos.longitude.toFixed(2)}°
+            {lat.toFixed(2)}°, {lon.toFixed(2)}°
           </span>
         </div>
         <a
@@ -62,8 +66,17 @@ export default function IssWidget({ refreshKey }: { refreshKey: number }) {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 hover:underline dark:text-sky-400"
         >
-          Map <ExternalLink className="h-3 w-3" />
+          Full Map <ExternalLink className="h-3 w-3" />
         </a>
+      </div>
+
+      <div className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <iframe
+          title="ISS Live Map"
+          src={embedUrl}
+          className="h-40 w-full border-0"
+          loading="lazy"
+        />
       </div>
 
       <div className="grid grid-cols-3 gap-2 rounded-lg border border-zinc-100 bg-zinc-50/70 p-2 text-center dark:border-zinc-800 dark:bg-zinc-950/60">
