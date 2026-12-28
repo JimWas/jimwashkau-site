@@ -48,7 +48,7 @@ export default function WeatherWidget({
   const [data, setData] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showRadar, setShowRadar] = useState(false);
+  const [showRadar, setShowRadar] = useState(true);
 
   const fetchWeather = useCallback(async () => {
     setLoading(true);
