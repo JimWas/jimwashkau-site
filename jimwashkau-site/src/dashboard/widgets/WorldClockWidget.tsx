@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Pin, Plus, Trash2 } from 'lucide-react';
 import type { ClockCity, WidgetInstance } from '../types';
 
 const PRESET_ZONES = [
@@ -21,13 +21,15 @@ export default function WorldClockWidget({
   onUpdateSettings: (settings: Record<string, unknown>) => void;
 }) {
   const cities = (widget.settings.cities as ClockCity[]) || [];
+  const pinnedCityId = (widget.settings.pinnedCityId as string) || cities[0]?.id;
+  const heroCity = cities.find((c) => c.id === pinnedCityId) || cities[0];
   const [now, setNow] = useState(() => new Date());
   const [adding, setAdding] = useState(false);
   const [selectedTz, setSelectedTz] = useState(PRESET_ZONES[0].timeZone);
   const [customLabel, setCustomLabel] = useState('');
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 15_000);
+    const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -43,8 +45,47 @@ export default function WorldClockWidget({
     setAdding(false);
   };
 
+  let heroTime = '--:--:--';
+  let heroZone = '';
+  if (heroCity) {
+    try {
+      heroTime = now.toLocaleTimeString('en-US', {
+        timeZone: heroCity.timeZone,
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      heroZone =
+        now
+          .toLocaleTimeString('en-US', {
+            timeZone: heroCity.timeZone,
+            timeZoneName: 'short',
+          })
+          .split(' ')
+          .pop() || '';
+    } catch {
+      // Fallback
+    }
+  }
+
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
+      {heroCity && (
+        <div className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-center shadow-inner">
+          <div className="mb-0.5 flex items-center justify-between text-[10px] tracking-widest text-emerald-500/70 uppercase">
+            <span>{heroCity.label}</span>
+            <span>{heroZone}</span>
+          </div>
+          <div
+            className="font-mono text-3xl font-bold tracking-widest tabular-nums text-emerald-400"
+            style={{ textShadow: '0 0 10px rgba(52, 211, 153, 0.65)' }}
+          >
+            {heroTime}
+          </div>
+        </div>
+      )}
+
       <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
         {cities.map((city) => {
           let timeStr = '--:--';
@@ -75,6 +116,23 @@ export default function WorldClockWidget({
                   {timeStr}{' '}
                   <span className="ml-1 text-[10px] text-zinc-400 dark:text-zinc-500">{zoneStr}</span>
                 </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdateSettings({
+                      ...widget.settings,
+                      pinnedCityId: city.id,
+                    })
+                  }
+                  className={`transition-colors ${
+                    heroCity?.id === city.id
+                      ? 'text-emerald-500'
+                      : 'hidden text-zinc-400 hover:text-emerald-500 group-hover:inline-flex'
+                  }`}
+                  title="Pin as hero clock"
+                >
+                  <Pin className="h-3 w-3" />
+                </button>
                 <button
                   type="button"
                   onClick={() =>
