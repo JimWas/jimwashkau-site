@@ -74,11 +74,11 @@
   {
     "path": "/flagview",
     "title": "FlagView | Multiview Flag Comparison Tool",
-    "description": "Compare up to four flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories plus all 50 U.S. state flags in crisp vector SVG.",
-    "headline": "FOUR FLAGS. ONE SCREEN.",
+    "description": "Compare up to six flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories plus all 50 U.S. state flags in crisp vector SVG.",
+    "headline": "SIX FLAGS. ONE SCREEN.",
     "label": "FlagView",
     "mark": "FLAG",
-    "image": "/social/flagview-ce99986ba832.png"
+    "image": "/social/flagview-9a4a669481bd.png"
   },
   {
     "path": "/markup",

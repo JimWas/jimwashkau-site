@@ -9,6 +9,19 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-28',
+    title: 'FlagView six-flag MultiView',
+    category: 'Tools',
+    summary:
+      'FlagView MultiView now compares up to six flags at once, including a 1+5 focus layout.',
+    href: '/flagview',
+    items: [
+      'Open six channels (CH 01–06) and load a different flag on each one.',
+      'Use 1+5 Focus to keep one large flag beside five smaller comparisons.',
+      'The 3x2 Six view is the default, and 2x2 Quad, 1+3 Focus, Side-by-Side, and 1x1 Full still work.',
+    ],
+  },
+  {
     date: '2026-12-27',
     title: 'FlagView U.S. state flags',
     category: 'Tools',
@@ -17,7 +30,7 @@ export const siteUpdates: SiteUpdate[] = [
     href: '/flagview',
     items: [
       'Browse the 50 state flags from the U.S. States filter, search, or the full flag list.',
-      'Open any state flag in the same four-channel comparison view used for existing flags.',
+      'Open any state flag in the same six-channel comparison view used for existing flags.',
       'State artwork is the public-domain FlagCDN vector SVG set, based on Wikimedia Commons.',
     ],
   },
@@ -141,13 +154,13 @@ export const siteUpdates: SiteUpdate[] = [
     date: '2026-12-13',
     title: 'FlagView multiview tool',
     category: 'Tools',
-    summary: 'A four-channel flag comparison workspace with synchronized zoom, pan, and vexillology specs.',
+    summary: 'A six-channel flag comparison workspace with synchronized zoom, pan, and vexillology specs.',
     href: '/flagview',
     items: [
-      'Compare up to four countries or territories at once in crisp vector SVG.',
+      'Compare up to six countries, territories, or U.S. states at once in crisp vector SVG.',
       'Synchronize zoom and pan to inspect coats of arms, cantons, and proportions.',
-      'Switch between 2x2, 1+3 focus, side-by-side, and 1x1 layouts.',
-      'Browse 250 territories with search, region filters, and famous confusable matchups.',
+      'Switch between 3x2 six, 2x2, 1+5 focus, 1+3 focus, side-by-side, and 1x1 layouts.',
+      'Browse 300 flags with search, region filters, and famous confusable matchups.',
     ],
   },
   {
