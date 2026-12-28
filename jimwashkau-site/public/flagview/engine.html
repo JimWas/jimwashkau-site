@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FlagView | Multiview Flag Comparison Tool</title>
-  <meta name="description" content="Compare up to four flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories in crisp vector SVG." />
+  <meta name="description" content="Compare up to four flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories plus all 50 U.S. state flags in crisp vector SVG." />
   <link rel="canonical" href="https://www.jimwashkau.com/flagview" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JimWashkau.com" />
@@ -308,7 +308,7 @@
       <div class="px-4 py-3 border-b border-broadcast-border flex items-center justify-between bg-broadcast-bg/60">
         <div class="flex items-center gap-2.5">
           <span id="modal-channel-badge" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-400 font-mono text-xs font-bold">CH 01</span>
-          <h2 class="font-semibold text-sm sm:text-base text-white">Select Country or Territory Feed</h2>
+          <h2 class="font-semibold text-sm sm:text-base text-white">Select Flag Feed</h2>
         </div>
         <button onclick="closeSelectorModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -322,7 +322,7 @@
           <input 
             type="text" 
             id="country-search-input" 
-            placeholder="Search by country name, ISO code (e.g. CH, JP, US), or feature..." 
+            placeholder="Search by name, code (e.g. CH, US, US-TX), or region..." 
             class="w-full bg-broadcast-bg border border-broadcast-border focus:border-sky-500 rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
             oninput="filterCountries()"
           />
@@ -338,6 +338,7 @@
           <button onclick="setRegionFilter('Asia')" data-region="Asia" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Asia</button>
           <button onclick="setRegionFilter('Africa')" data-region="Africa" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Africa</button>
           <button onclick="setRegionFilter('Americas')" data-region="Americas" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Americas</button>
+          <button onclick="setRegionFilter('US States')" data-region="US States" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">U.S. States</button>
           <button onclick="setRegionFilter('Oceania')" data-region="Oceania" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Oceania</button>
           <button onclick="setRegionFilter('Territories')" data-region="Territories" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Territories &amp; Misc</button>
         </div>
@@ -345,7 +346,7 @@
 
       <!-- Results Count & Grid -->
       <div class="px-4 py-1.5 bg-broadcast-bg/40 border-b border-broadcast-border/60 flex justify-between items-center text-[11px] font-mono text-slate-400">
-        <span id="selector-count">Showing 250 territories</span>
+        <span id="selector-count">Showing 300 flags</span>
         <span>VECTOR SVG FEED</span>
       </div>
       
@@ -360,8 +361,9 @@
   <!-- ===================================================================== -->
   <script>
     /**
-     * Comprehensive Dataset of ~250 Sovereign Nations & Territories
-     * Includes ISO 3166-1 alpha-2 codes for crisp vector SVGs via flagcdn.com,
+     * Comprehensive Dataset of ~250 Sovereign Nations & Territories,
+     * plus all 50 U.S. state flags (ISO 3166-2 codes such as us-tx).
+     * Includes ISO codes for crisp vector SVGs via flagcdn.com,
      * Region classification, and curated vexillological metadata for popular/notable flags.
      */
     const COUNTRIES = [
@@ -614,7 +616,57 @@
       { code: "eh", name: "Western Sahara", region: "Africa" },
       { code: "ye", name: "Yemen", region: "Asia" },
       { code: "zm", name: "Zambia", region: "Africa" },
-      { code: "zw", name: "Zimbabwe", region: "Africa" }
+      { code: "zw", name: "Zimbabwe", region: "Africa" },
+      { code: "us-al", name: "Alabama", region: "US States" },
+      { code: "us-ak", name: "Alaska", region: "US States" },
+      { code: "us-az", name: "Arizona", region: "US States" },
+      { code: "us-ar", name: "Arkansas", region: "US States" },
+      { code: "us-ca", name: "California", region: "US States" },
+      { code: "us-co", name: "Colorado", region: "US States" },
+      { code: "us-ct", name: "Connecticut", region: "US States" },
+      { code: "us-de", name: "Delaware", region: "US States" },
+      { code: "us-fl", name: "Florida", region: "US States" },
+      { code: "us-ga", name: "Georgia (U.S. state)", region: "US States" },
+      { code: "us-hi", name: "Hawaii", region: "US States" },
+      { code: "us-id", name: "Idaho", region: "US States" },
+      { code: "us-il", name: "Illinois", region: "US States" },
+      { code: "us-in", name: "Indiana", region: "US States" },
+      { code: "us-ia", name: "Iowa", region: "US States" },
+      { code: "us-ks", name: "Kansas", region: "US States" },
+      { code: "us-ky", name: "Kentucky", region: "US States" },
+      { code: "us-la", name: "Louisiana", region: "US States" },
+      { code: "us-me", name: "Maine", region: "US States" },
+      { code: "us-md", name: "Maryland", region: "US States" },
+      { code: "us-ma", name: "Massachusetts", region: "US States" },
+      { code: "us-mi", name: "Michigan", region: "US States" },
+      { code: "us-mn", name: "Minnesota", region: "US States" },
+      { code: "us-ms", name: "Mississippi", region: "US States" },
+      { code: "us-mo", name: "Missouri", region: "US States" },
+      { code: "us-mt", name: "Montana", region: "US States" },
+      { code: "us-ne", name: "Nebraska", region: "US States" },
+      { code: "us-nv", name: "Nevada", region: "US States" },
+      { code: "us-nh", name: "New Hampshire", region: "US States" },
+      { code: "us-nj", name: "New Jersey", region: "US States" },
+      { code: "us-nm", name: "New Mexico", region: "US States" },
+      { code: "us-ny", name: "New York", region: "US States" },
+      { code: "us-nc", name: "North Carolina", region: "US States" },
+      { code: "us-nd", name: "North Dakota", region: "US States" },
+      { code: "us-oh", name: "Ohio", region: "US States" },
+      { code: "us-ok", name: "Oklahoma", region: "US States" },
+      { code: "us-or", name: "Oregon", region: "US States" },
+      { code: "us-pa", name: "Pennsylvania", region: "US States" },
+      { code: "us-ri", name: "Rhode Island", region: "US States" },
+      { code: "us-sc", name: "South Carolina", region: "US States" },
+      { code: "us-sd", name: "South Dakota", region: "US States" },
+      { code: "us-tn", name: "Tennessee", region: "US States" },
+      { code: "us-tx", name: "Texas", region: "US States" },
+      { code: "us-ut", name: "Utah", region: "US States" },
+      { code: "us-vt", name: "Vermont", region: "US States" },
+      { code: "us-va", name: "Virginia", region: "US States" },
+      { code: "us-wa", name: "Washington", region: "US States" },
+      { code: "us-wv", name: "West Virginia", region: "US States" },
+      { code: "us-wi", name: "Wisconsin", region: "US States" },
+      { code: "us-wy", name: "Wyoming", region: "US States" }
     ];
 
     /**
@@ -1399,14 +1451,14 @@
         return matchesRegion && matchesQuery;
       });
 
-      countLabel.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'territory' : 'territories'}`;
+      countLabel.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'flag' : 'flags'}`;
 
       const currentSelectedCode = state.selectorChannel !== null ? state.channels[state.selectorChannel].code : '';
 
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full py-12 text-center text-slate-400">
-            <p class="text-sm font-medium">No countries or territories matched "${state.searchQuery}"</p>
+            <p class="text-sm font-medium">No flags matched "${state.searchQuery}"</p>
             <button onclick="clearSearch(); setRegionFilter('All');" class="mt-2 text-xs text-sky-400 hover:underline">Reset filters</button>
           </div>
         `;

@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-27
+
+### Added
+
+- Added all 50 U.S. state flags to FlagView so each state can be browsed, searched, and opened in the four-channel comparison view. State flags use ISO 3166-2 codes (`us-tx` and similar) and public-domain FlagCDN vector SVGs sourced from Wikimedia Commons.
+
 ## 2026-12-24
 
 ### Added

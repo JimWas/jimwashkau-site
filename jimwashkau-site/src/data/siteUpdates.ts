@@ -9,6 +9,19 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-27',
+    title: 'FlagView U.S. state flags',
+    category: 'Tools',
+    summary:
+      'FlagView now includes all 50 U.S. state flags alongside the existing countries and territories.',
+    href: '/flagview',
+    items: [
+      'Browse the 50 state flags from the U.S. States filter, search, or the full flag list.',
+      'Open any state flag in the same four-channel comparison view used for existing flags.',
+      'State artwork is the public-domain FlagCDN vector SVG set, based on Wikimedia Commons.',
+    ],
+  },
+  {
     date: '2026-12-24',
     title: 'Tools in the main menu',
     category: 'Site System',

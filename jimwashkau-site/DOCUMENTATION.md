@@ -28,6 +28,8 @@ The build runs `scripts/build-radio-preview.mjs` after Vite to create `dist/radi
 
 ## Screenshot Annotator
 
+`/flagview` (alias `/FlagView`) is the FlagView multiview comparison tool. The standalone engine lives at `public/flagview/engine.html`. The React route iframes that document. Flag images load from FlagCDN SVGs: ISO 3166-1 codes for countries and territories, and ISO 3166-2 codes such as `us-tx` for the 50 U.S. states. The page is in sitemap and metadata.
+
 `/markup` (alias `/MarkUp`) is the SnapMark screenshot annotator. The standalone tool lives at `public/markup/tool.html`. The React route loads that document as the full page so paste, drag-and-drop, and clipboard copy keep working. Vercel rewrites both casings to `/markup/index.html`. The page is in sitemap and metadata, and the homepage top menu links it from Tools.
 
 The homepage top menu lives in `src/SiteNav.tsx`. Desktop keeps the existing links and adds a compact Tools dropdown. Below the `xl` breakpoint the same links, including every tool, open from a menu button.
