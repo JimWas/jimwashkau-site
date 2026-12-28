@@ -853,7 +853,7 @@
     }
 
     function visibleChannelIndices() {
-      if (state.layout === 'side') return [0, 1];
+      if (state.layout === 'side') return state.activeChannel < 2 ? [0, 1] : [0, state.activeChannel];
       if (state.layout === 'full') return [state.activeChannel];
       if (state.layout === 'quad' || state.layout === 'focus') return fourChannelVisibleIndices();
       return channelIndices();
@@ -1208,9 +1208,8 @@
         }
       });
 
-      if (state.layout === 'focus' || state.layout === 'focus5' || state.layout === 'full' || state.layout === 'quad') {
-        applyLayoutStyles();
-      }
+      applyLayoutStyles();
+      updateInspector();
     }
 
     function setChannelCountry(idx, code) {
