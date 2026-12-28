@@ -48,7 +48,11 @@ export default function IssWidget({ refreshKey }: { refreshKey: number }) {
   const lat = pos.latitude;
   const lon = pos.longitude;
   const mapUrl = `https://www.openstreetmap.org/?mlat=${lat.toFixed(2)}&mlon=${lon.toFixed(2)}#map=3/${lat.toFixed(2)}/${lon.toFixed(2)}`;
-  const bbox = `${(lon - 25).toFixed(2)},${(lat - 15).toFixed(2)},${(lon + 25).toFixed(2)},${(lat + 15).toFixed(2)}`;
+  const minLon = Math.max(-180, lon - 60);
+  const maxLon = Math.min(180, lon + 60);
+  const minLat = Math.max(-85, lat - 35);
+  const maxLat = Math.min(85, lat + 35);
+  const bbox = `${minLon.toFixed(2)},${minLat.toFixed(2)},${maxLon.toFixed(2)},${maxLat.toFixed(2)}`;
   const embedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(2)},${lon.toFixed(2)}`;
 
   return (
