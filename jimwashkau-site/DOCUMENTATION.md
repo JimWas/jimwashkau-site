@@ -28,7 +28,7 @@ The build runs `scripts/build-radio-preview.mjs` after Vite to create `dist/radi
 
 ## Screenshot Annotator
 
-`/flagview` (alias `/FlagView`) is the FlagView multiview comparison tool. The standalone engine lives at `public/flagview/engine.html`. The React route iframes that document. MultiView has six channels (CH 01–06) with layouts for 3x2 Six, 2x2 Quad, 1+5 Focus, 1+3 Focus, Side-by-Side, and 1x1 Full. Flag images load from FlagCDN SVGs: ISO 3166-1 codes for countries and territories, and ISO 3166-2 codes such as `us-tx` for the 50 U.S. states. The page is in sitemap and metadata.
+`/flagview` (alias `/FlagView`) is the FlagView multiview comparison tool. The standalone engine lives at `public/flagview/engine.html`. The React route iframes that document. MultiView has six channels (CH 01–06) with layouts for 3x2 Six, 2x2 Quad, 1+5 Focus, 1+3 Focus, Side-by-Side, and 1x1 Full. In both Focus layouts, CH 01 stays the large pane; selecting a side channel does not move it into that pane. Flag images load from FlagCDN SVGs: ISO 3166-1 codes for countries and territories, and ISO 3166-2 codes such as `us-tx` for the 50 U.S. states. The page is in sitemap and metadata.
 
 `/markup` (alias `/MarkUp`) is the SnapMark screenshot annotator. The standalone tool lives at `public/markup/tool.html`. The React route loads that document as the full page so paste, drag-and-drop, and clipboard copy keep working. Vercel rewrites both casings to `/markup/index.html`. The page is in sitemap and metadata, and the homepage top menu links it from Tools.
 

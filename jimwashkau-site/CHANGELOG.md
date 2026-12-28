@@ -7,6 +7,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 ### Changed
 
 - Expanded FlagView MultiView from four channels to six, including a 1+5 focus layout with one large flag and five smaller ones. The existing 2x2 Quad, 1+3 Focus, Side-by-Side, and 1x1 Full layouts remain available.
+- Kept CH 01 as the large flag in FlagView 1+3 Focus and 1+5 Focus. Selecting or changing a side channel no longer moves that channel into the large pane.
 
 ## 2026-12-27
 

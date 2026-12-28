@@ -1294,7 +1294,7 @@
         panel.style.gridColumn = '';
         panel.style.gridRow = '';
         panel.style.order = '';
-        panel.classList.toggle('channel-compact', isMobile && state.layout === 'focus5' && idx !== state.activeChannel);
+        panel.classList.toggle('channel-compact', isMobile && state.layout === 'focus5' && idx !== 0);
 
         if (!visible.has(idx)) {
           panel.style.display = 'none';
@@ -1304,7 +1304,7 @@
         if (state.layout === 'six' || state.layout === 'quad') {
           panel.style.order = idx;
         } else if (state.layout === 'focus') {
-          if (idx === state.activeChannel) {
+          if (idx === 0) {
             if (isMobile) {
               panel.style.gridColumn = '1 / span 3';
               panel.style.gridRow = '1 / span 1';
@@ -1313,7 +1313,7 @@
               panel.style.gridRow = '1 / span 3';
             }
           } else {
-            const others = fourChannelVisibleIndices().filter(i => i !== state.activeChannel);
+            const others = fourChannelVisibleIndices().filter(i => i !== 0);
             const slot = others.indexOf(idx);
             if (isMobile) {
               panel.style.gridColumn = `${slot + 1} / span 1`;
@@ -1324,7 +1324,7 @@
             }
           }
         } else if (state.layout === 'focus5') {
-          if (idx === state.activeChannel) {
+          if (idx === 0) {
             if (isMobile) {
               panel.style.gridColumn = '1 / span 2';
               panel.style.gridRow = '1 / span 1';
@@ -1333,7 +1333,7 @@
               panel.style.gridRow = '1 / span 3';
             }
           } else {
-            const others = channelIndices().filter(i => i !== state.activeChannel);
+            const others = channelIndices().filter(i => i !== 0);
             const slot = others.indexOf(idx);
             if (isMobile) {
               if (slot < 4) {
