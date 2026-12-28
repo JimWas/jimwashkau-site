@@ -13,7 +13,8 @@ export type WidgetType =
   | 'radio'
   | 'updates'
   | 'iss'
-  | 'youtube';
+  | 'youtube'
+  | 'spacetoday';
 
 export type WidgetColumn = 0 | 1 | 2;
 

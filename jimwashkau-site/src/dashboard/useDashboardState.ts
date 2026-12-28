@@ -261,6 +261,17 @@ export function createDefaultWidget(type: WidgetType, column: WidgetColumn = 0):
           ],
         },
       };
+    case 'spacetoday':
+      return {
+        id,
+        type,
+        title: 'Space Today',
+        column,
+        settings: {
+          feedUrl: 'https://spacetoday.net/feed/',
+          limit: 6,
+        },
+      };
   }
 }
 

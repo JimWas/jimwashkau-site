@@ -12,6 +12,7 @@ import {
   Plus,
   Quote,
   Radio,
+  Rocket,
   RotateCcw,
   Rss,
   Satellite,
@@ -55,6 +56,7 @@ const WIDGET_CATALOG: { type: WidgetType; label: string; description: string }[]
   { type: 'radio', label: 'JimWashkau Radio', description: 'Quick link to live stream & player' },
   { type: 'updates', label: 'Site Updates', description: 'Latest posts & updates from this site' },
   { type: 'iss', label: 'ISS Live Position', description: 'Real-time International Space Station tracker' },
+  { type: 'spacetoday', label: 'Space Today', description: 'Latest space news from spacetoday.net' },
   { type: 'youtube', label: 'YouTube Subscriptions', description: 'Newest videos from channels you follow' },
 ];
 
@@ -90,6 +92,8 @@ function widgetIcon(type: WidgetType) {
       return <Satellite className="h-3.5 w-3.5" />;
     case 'youtube':
       return <Video className="h-3.5 w-3.5" />;
+    case 'spacetoday':
+      return <Rocket className="h-3.5 w-3.5" />;
   }
 }
 
@@ -166,6 +170,7 @@ export default function Dashboard() {
       case 'notes':
         return <NotesWidget widget={widget} onUpdateSettings={onUpdateSettings} />;
       case 'rss':
+      case 'spacetoday':
         return <RssWidget widget={widget} refreshKey={refreshKey} />;
       case 'todo':
         return <TodoWidget widget={widget} onUpdateSettings={onUpdateSettings} />;
@@ -492,7 +497,8 @@ export default function Dashboard() {
                       widget.type === 'github' ||
                       widget.type === 'quote' ||
                       widget.type === 'iss' ||
-                      widget.type === 'youtube'
+                      widget.type === 'youtube' ||
+                      widget.type === 'spacetoday'
                         ? () =>
                             setRefreshKeys((prev) => ({
                               ...prev,
