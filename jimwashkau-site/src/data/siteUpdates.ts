@@ -10,6 +10,19 @@ export type SiteUpdate = {
 export const siteUpdates: SiteUpdate[] = [
   {
     date: '2026-12-28',
+    title: 'FlagView Focus keeps CH 01 large',
+    category: 'Tools',
+    summary:
+      'In FlagView 1+3 Focus and 1+5 Focus, CH 01 stays the large flag when another channel is selected.',
+    href: '/flagview',
+    items: [
+      'CH 01 remains the large pane in both Focus layouts.',
+      'Clicking a side flag selects that channel for zoom and the inspector without moving it into the large pane.',
+      'Changing the flag on a side channel leaves the CH 01 flag unchanged.',
+    ],
+  },
+  {
+    date: '2026-12-28',
     title: 'FlagView six-flag MultiView',
     category: 'Tools',
     summary:
