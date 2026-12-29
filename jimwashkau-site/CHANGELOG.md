@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-29
+
+### Added
+
+- Added zoom to SnapMark at `/markup` (also `/MarkUp`) so a loaded image can be enlarged up to 1600% of the fitted view. Zoom in and out with the on-screen controls, mouse wheel, pinch, or `+` / `-`; click the percentage or press `0` to fit again. Pan with scroll, Space-drag, middle-drag, or a two-finger drag. Markup tools keep working while zoomed.
+
 ## 2026-12-28
 
 ### Changed

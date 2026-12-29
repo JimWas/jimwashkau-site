@@ -9,6 +9,20 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-29',
+    title: 'SnapMark image zoom',
+    category: 'Tools',
+    summary:
+      'SnapMark can zoom a screenshot up to 1600% of the fitted view so fine detail is easier to inspect, and markup tools still work while zoomed.',
+    href: '/markup',
+    items: [
+      'Use the zoom controls, mouse wheel, pinch, or + and − to enlarge or shrink the image.',
+      'Click the zoom percentage or press 0 to fit the image in the window again.',
+      'Pan a zoomed image by scrolling, holding Space and dragging, middle-dragging, or dragging with two fingers.',
+      'Pen, highlighter, shapes, text, and eraser still draw on the zoomed image.',
+    ],
+  },
+  {
     date: '2026-12-28',
     title: 'FlagView Focus keeps CH 01 large',
     category: 'Tools',
