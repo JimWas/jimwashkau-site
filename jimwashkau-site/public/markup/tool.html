@@ -1024,9 +1024,14 @@
 
       function cancelActiveStroke() {
         if (!isDrawing) return;
+        const wasErasing = currentTool === 'eraser';
         isDrawing = false;
         currentPoints = [];
         previewCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+        // Eraser writes directly to the annotation layer, so restore the last snapshot.
+        if (wasErasing && historyIndex >= 0) {
+          drawCtx.putImageData(history[historyIndex], 0, 0);
+        }
       }
 
       function beginPan(clientX, clientY) {
@@ -1327,6 +1332,11 @@
         }
 
         if (e.key === ' ' && hasCanvas) {
+          const focused = document.activeElement;
+          const tag = focused && focused.tagName;
+          if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+            return;
+          }
           if (!isSpacePanning) {
             isSpacePanning = true;
             updateCursor();
@@ -1337,20 +1347,22 @@
 
         if (!hasCanvas) return;
 
-        if (e.key === '+' || e.key === '=') {
-          e.preventDefault();
-          zoomBy(ZOOM_STEP);
-          return;
-        }
-        if (e.key === '-' || e.key === '_') {
-          e.preventDefault();
-          zoomBy(1 / ZOOM_STEP);
-          return;
-        }
-        if (e.key === '0') {
-          e.preventDefault();
-          resetZoom();
-          return;
+        if (!isMod && !e.altKey) {
+          if (e.key === '+' || e.key === '=') {
+            e.preventDefault();
+            zoomBy(ZOOM_STEP);
+            return;
+          }
+          if (e.key === '-' || e.key === '_') {
+            e.preventDefault();
+            zoomBy(1 / ZOOM_STEP);
+            return;
+          }
+          if (e.key === '0') {
+            e.preventDefault();
+            resetZoom();
+            return;
+          }
         }
 
         if (isMod || e.altKey) return;
@@ -1371,6 +1383,12 @@
           isSpacePanning = false;
           if (!isPointerPanning) updateCursor();
         }
+      });
+
+      window.addEventListener('blur', () => {
+        isSpacePanning = false;
+        endPan();
+        updateCursor();
       });
 
       // ---------- UI Event Bindings ----------
@@ -1414,6 +1432,13 @@
 
       zoomViewport.addEventListener('wheel', (e) => {
         if (!hasCanvas) return;
+        if (e.deltaY === 0) {
+          if (e.deltaX) {
+            zoomViewport.scrollLeft += e.deltaX;
+            e.preventDefault();
+          }
+          return;
+        }
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
         zoomBy(factor, e.clientX, e.clientY);
@@ -1433,9 +1458,11 @@
           movePan(e.clientX, e.clientY);
         }
       });
-      zoomViewport.addEventListener('pointerup', () => {
+      function endViewportPan() {
         if (isPointerPanning && activePointers.size === 0) endPan();
-      });
+      }
+      zoomViewport.addEventListener('pointerup', endViewportPan);
+      zoomViewport.addEventListener('pointercancel', endViewportPan);
 
       window.addEventListener('resize', fitStageToViewport);
 
