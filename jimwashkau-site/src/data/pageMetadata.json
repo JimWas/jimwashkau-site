@@ -78,7 +78,7 @@
     "headline": "SIX FLAGS. ONE SCREEN.",
     "label": "FlagView",
     "mark": "FLAG",
-    "image": "/social/flagview-9a4a669481bd.png"
+    "image": "/social/flagview-2f1111a8f787.png"
   },
   {
     "path": "/markup",
@@ -90,7 +90,7 @@
     "aliases": [
       "/MarkUp"
     ],
-    "image": "/social/markup-bbffb5884544.png"
+    "image": "/social/markup-82081c146091.png"
   },
   {
     "path": "/pdf-signature",
@@ -108,7 +108,7 @@
   {
     "path": "/suno-mp3",
     "title": "Suno MP3 Downloader | Save Suno Songs as MP3",
-    "description": "A private Chrome extension that finds Suno tracks, decrypts the stream in your browser, and saves tagged MP3s with cover art and lyrics. Free download for Chrome.",
+    "description": "A private Chrome extension that finds Suno tracks, searches them by title, artist, or style, decrypts the stream in your browser, and saves tagged MP3s with cover art and lyrics. Free download for Chrome.",
     "headline": "KEEP THE MUSIC. TAKE IT WITH YOU.",
     "label": "Suno MP3 Downloader",
     "mark": "MP3",
@@ -353,7 +353,7 @@
     "aliases": [
       "/guides/texas-car-registration"
     ],
-    "image": "/social/texas-car-registration-guide-6854692a269f.png"
+    "image": "/social/texas-car-registration-guide-19979cb02771.png"
   },
   {
     "path": "/support",

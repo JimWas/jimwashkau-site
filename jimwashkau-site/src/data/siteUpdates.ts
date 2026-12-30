@@ -10,6 +10,19 @@ export type SiteUpdate = {
 export const siteUpdates: SiteUpdate[] = [
   {
     date: '2026-12-30',
+    title: 'Suno MP3 Downloader 1.2',
+    category: 'Tools',
+    summary:
+      'Track search comes to the Suno MP3 Downloader popup. Find any detected song by title, artist, or style as you type.',
+    href: '/suno-mp3',
+    items: [
+      'Search the popup by title, artist, or style tag; multiple words match in any order.',
+      'Case- and accent-insensitive filtering with a no-results state, plus “/” to focus and Escape to clear.',
+      'The site download is now v1.2.0 for Chrome 116+.',
+    ],
+  },
+  {
+    date: '2026-12-30',
     title: 'FlagView city flags',
     category: 'Tools',
     summary:

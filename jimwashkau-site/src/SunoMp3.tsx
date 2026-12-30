@@ -13,6 +13,7 @@ import {
   Music2,
   Play,
   Radio,
+  Search,
   ShieldCheck,
   Sparkles,
   Tags,
@@ -21,7 +22,7 @@ import {
 import { Analytics } from '@vercel/analytics/react';
 import './SunoMp3.css';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const DOWNLOAD_URL = `/downloads/suno-mp3-downloader-v${VERSION}.zip`;
 
 const steps = [
@@ -60,12 +61,17 @@ const faqs = [
   {
     question: 'Is Suno MP3 Downloader free?',
     answer:
-      'Yes. Version 1.1.0 is free to download and use, with no account for this tool. If a song needs Suno Pro to unlock a full model or a private track, that is a separate Suno plan.',
+      'Yes. The current release is free to download and use, with no account for this tool. If a song needs Suno Pro to unlock a full model or a private track, that is a separate Suno plan.',
   },
   {
     question: 'Does it work from the Create page?',
     answer:
       'Yes. Tracks in your My Songs list are read from the same clip data Suno uses, so they can appear in the popup without opening each song or pressing Play. After installing or updating, refresh the Suno tab once; the empty popup also offers “Reload Suno to scan My Songs.”',
+  },
+  {
+    question: 'How do I find one song in a long list?',
+    answer:
+      'Use the search bar at the top of the popup. It filters by title, artist, or style tag as you type; case and accents are ignored, and multiple words match in any order. Press “/” to focus search, then Escape or the × button to clear it. Filtering never removes tracks or stops a download.',
   },
   {
     question: 'Why do some songs download as only one minute?',
@@ -382,13 +388,18 @@ export default function SunoMp3() {
                   <p>
                     The extension reads the clip data behind Suno’s My Songs panel. Open Create or
                     Library, launch the popup, and your tracks are there—without opening each song
-                    page or pressing Play first.
+                    page or pressing Play first. Then find the one you want by title, artist, or
+                    style tag.
                   </p>
                 </div>
                 <div className="suno-mini-songs" aria-hidden="true">
                   <div className="suno-mini-head">
                     <span>My Songs</span>
                     <em>3 found</em>
+                  </div>
+                  <div className="suno-mini-search">
+                    <Search size={10} aria-hidden="true" />
+                    <span>Search title, artist, or style</span>
                   </div>
                   <div className="suno-mini-row">
                     <i className="suno-mini-cover suno-cover-a" />
