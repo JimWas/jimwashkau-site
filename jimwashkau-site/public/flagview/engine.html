@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FlagView | Multiview Flag Comparison Tool</title>
-  <meta name="description" content="Compare up to six flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories plus all 50 U.S. state flags in crisp vector SVG." />
+  <meta name="description" content="Compare up to six flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories, all 50 U.S. state flags, and 109 city flags in crisp vector SVG." />
   <link rel="canonical" href="https://www.jimwashkau.com/flagview" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="JimWashkau.com" />
@@ -386,7 +386,7 @@
           <input 
             type="text" 
             id="country-search-input" 
-            placeholder="Search by name, code (e.g. CH, US, US-TX), or region..." 
+            placeholder="Search by name, code (e.g. CH, US, US-TX, USHOU), or region..." 
             class="w-full bg-broadcast-bg border border-broadcast-border focus:border-sky-500 rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
             oninput="filterCountries()"
           />
@@ -395,27 +395,57 @@
           </button>
         </div>
 
+        <!-- Flag type filters stay visible; region filters sit underneath -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="scope-pills" role="group" aria-label="Flag type">
+          <button type="button" onclick="setScopeFilter('all')" data-scope="all" class="scope-pill px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">All flags</button>
+          <button type="button" onclick="setScopeFilter('countries')" data-scope="countries" class="scope-pill px-3 py-2 rounded-lg text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border">Countries</button>
+          <button type="button" onclick="setScopeFilter('states')" data-scope="states" class="scope-pill px-3 py-2 rounded-lg text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border">States</button>
+          <button type="button" onclick="setScopeFilter('cities')" data-scope="cities" class="scope-pill px-3 py-2 rounded-lg text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border">Cities</button>
+        </div>
+
         <!-- Region Filter Pills -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="region-pills">
-          <button onclick="setRegionFilter('All')" data-region="All" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-sky-500 text-slate-950 font-semibold whitespace-nowrap">All Regions</button>
-          <button onclick="setRegionFilter('Europe')" data-region="Europe" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Europe</button>
-          <button onclick="setRegionFilter('Asia')" data-region="Asia" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Asia</button>
-          <button onclick="setRegionFilter('Africa')" data-region="Africa" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Africa</button>
-          <button onclick="setRegionFilter('Americas')" data-region="Americas" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Americas</button>
-          <button onclick="setRegionFilter('US States')" data-region="US States" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">U.S. States</button>
-          <button onclick="setRegionFilter('Oceania')" data-region="Oceania" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Oceania</button>
-          <button onclick="setRegionFilter('Territories')" data-region="Territories" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Territories &amp; Misc</button>
+          <button onclick="setRegionFilter('All')" data-region="All" data-scope-group="all" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-sky-500 text-slate-950 font-semibold whitespace-nowrap">All Regions</button>
+          <button onclick="setRegionFilter('Europe')" data-region="Europe" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Europe</button>
+          <button onclick="setRegionFilter('Asia')" data-region="Asia" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Asia</button>
+          <button onclick="setRegionFilter('Africa')" data-region="Africa" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Africa</button>
+          <button onclick="setRegionFilter('Americas')" data-region="Americas" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Americas</button>
+          <button onclick="setRegionFilter('US States')" data-region="US States" data-scope-group="states" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">U.S. States</button>
+          <button onclick="setRegionFilter('US Cities')" data-region="US Cities" data-scope-group="cities" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">U.S. Cities</button>
+          <button onclick="setRegionFilter('North America Cities')" data-region="North America Cities" data-scope-group="cities" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">North America Cities</button>
+          <button onclick="setRegionFilter('Europe Cities')" data-region="Europe Cities" data-scope-group="cities" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Europe Cities</button>
+          <button onclick="setRegionFilter('Oceania')" data-region="Oceania" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Oceania</button>
+          <button onclick="setRegionFilter('Territories')" data-region="Territories" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Territories &amp; Misc</button>
         </div>
       </div>
 
       <!-- Results Count & Grid -->
       <div class="px-4 py-1.5 bg-broadcast-bg/40 border-b border-broadcast-border/60 flex justify-between items-center text-[11px] font-mono text-slate-400">
-        <span id="selector-count">Showing 300 flags</span>
-        <span>VECTOR SVG FEED</span>
+        <span id="selector-count">Showing 409 flags</span>
+        <button type="button" onclick="toggleCityCredits()" class="text-sky-400 hover:underline">City flag credits</button>
       </div>
       
-      <div id="country-grid" class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 flex-1">
+      <div id="country-grid" class="p-3 sm:p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 flex-1 min-h-0">
         <!-- Populated by JS -->
+      </div>
+      <div id="city-credits" class="hidden border-t border-broadcast-border bg-broadcast-bg/70 px-4 py-3 max-h-56 overflow-y-auto text-[11px] text-slate-400 shrink-0">
+        <p class="mb-2 text-slate-300">City flags are self-hosted SVGs from Wikimedia Commons. Country and state flags stay on FlagCDN. Files under CC BY or CC BY-SA are credited below. Other shipped city flags are public domain or CC0.</p>
+        <ul class="space-y-1.5 list-disc pl-4">
+          <li><span class="text-slate-200">New York City, New York</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Flag_of_New_York_City.svg" target="_blank" rel="noopener noreferrer">Flag of New York City.svg</a>, Zscout370, CC BY-SA 3.0</li>
+          <li><span class="text-slate-200">Guatemala City, Guatemala</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Bandera_de_la_Ciudad_de_Guatemala.svg" target="_blank" rel="noopener noreferrer">Bandera de la Ciudad de Guatemala.svg</a>, K21edgo, CC BY-SA 3.0</li>
+          <li><span class="text-slate-200">Managua, Nicaragua</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Flag_Of_Managua,_Nicaragua.svg" target="_blank" rel="noopener noreferrer">Flag Of Managua, Nicaragua.svg</a>, Bennurarities25, CC BY 4.0</li>
+          <li><span class="text-slate-200">Panama City, Panama</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Bandera_de_Ciudad_de_Panam%C3%A1.svg" target="_blank" rel="noopener noreferrer">Bandera de Ciudad de Panamá.svg</a>, Editorpana, CC BY 3.0</li>
+          <li><span class="text-slate-200">San Juan, Puerto Rico</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Flag_of_San_Juan,_Puerto_Rico.svg" target="_blank" rel="noopener noreferrer">Flag of San Juan, Puerto Rico.svg</a>, Cecilomar, CC BY-SA 3.0</li>
+          <li><span class="text-slate-200">San Salvador, El Salvador</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Bandera_de_San_Salvador_(2021).svg" target="_blank" rel="noopener noreferrer">Bandera de San Salvador (2021).svg</a>, Alcaldía de San Salvador (SVG version by Jarould), CC BY-SA 4.0</li>
+          <li><span class="text-slate-200">Tegucigalpa, Honduras</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Flag_of_Tegucigalpa.svg" target="_blank" rel="noopener noreferrer">Flag of Tegucigalpa.svg</a>, Sarumo74, CC BY 3.0</li>
+          <li><span class="text-slate-200">Vancouver, Canada</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Flag_of_Vancouver.svg" target="_blank" rel="noopener noreferrer">Flag of Vancouver.svg</a>, Sshu94, CC BY-SA 4.0</li>
+          <li><span class="text-slate-200">Brussels, Belgium</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Brussel_vlag.svg" target="_blank" rel="noopener noreferrer">Brussel vlag.svg</a>, Original: Eenjurg Vector: Rode raaf, CC BY-SA 3.0</li>
+          <li><span class="text-slate-200">Edinburgh, United Kingdom</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Flag_of_Edinburgh.svg" target="_blank" rel="noopener noreferrer">Flag of Edinburgh.svg</a>, NikNaks talk - gallery - wikipedia, CC BY-SA 3.0</li>
+          <li><span class="text-slate-200">Madrid, Spain</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Bandera_de_la_ciudad_de_Madrid.svg" target="_blank" rel="noopener noreferrer">Bandera de la ciudad de Madrid.svg</a>, Echando una mano, CC BY-SA 4.0</li>
+          <li><span class="text-slate-200">Skopje, North Macedonia</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Flag_of_Skopje,_North_Macedonia.svg" target="_blank" rel="noopener noreferrer">Flag of Skopje, North Macedonia.svg</a>, MacedonianBoy, CC BY-SA 4.0</li>
+          <li><span class="text-slate-200">Stockholm, Sweden</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Flag_of_Stockholm.svg" target="_blank" rel="noopener noreferrer">Flag of Stockholm.svg</a>, Alex Great, CC BY-SA 3.0</li>
+          <li><span class="text-slate-200">Valletta, Malta</span> — <a class="text-sky-400 hover:underline" href="https://commons.wikimedia.org/wiki/File:Flag_of_Valletta,_Malta.svg" target="_blank" rel="noopener noreferrer">Flag of Valletta, Malta.svg</a>, PNG flag: Jean KörpCoat of arms: InkwinaSVG flag: SiBr4, CC BY-SA 3.0</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -426,8 +456,9 @@
   <script>
     /**
      * Comprehensive Dataset of ~250 Sovereign Nations & Territories,
-     * plus all 50 U.S. state flags (ISO 3166-2 codes such as us-tx).
-     * Includes ISO codes for crisp vector SVGs via flagcdn.com,
+     * plus all 50 U.S. state flags (ISO 3166-2 codes such as us-tx)
+     * and 109 city flags (UN/LOCODE codes such as ushou).
+     * Country and state images load from flagcdn.com. City images are self-hosted SVGs.
      * Region classification, and curated vexillological metadata for popular/notable flags.
      */
     const COUNTRIES = [
@@ -730,7 +761,116 @@
       { code: "us-wa", name: "Washington", region: "US States" },
       { code: "us-wv", name: "West Virginia", region: "US States" },
       { code: "us-wi", name: "Wisconsin", region: "US States" },
-      { code: "us-wy", name: "Wyoming", region: "US States" }
+      { code: "us-wy", name: "Wyoming", region: "US States" },
+      { code: "usabq", name: "Albuquerque, New Mexico", region: "US Cities", image: "/flagview/flags/cities/usabq.svg", aliases: "albuquerque new mexico" },
+      { code: "usatl", name: "Atlanta, Georgia", region: "US Cities", image: "/flagview/flags/cities/usatl.svg", aliases: "atlanta georgia" },
+      { code: "usaus", name: "Austin, Texas", region: "US Cities", image: "/flagview/flags/cities/usaus.svg", aliases: "austin texas" },
+      { code: "usbal", name: "Baltimore, Maryland", region: "US Cities", image: "/flagview/flags/cities/usbal.svg", aliases: "baltimore maryland" },
+      { code: "usbos", name: "Boston, Massachusetts", region: "US Cities", image: "/flagview/flags/cities/usbos.svg", aliases: "boston massachusetts" },
+      { code: "usclt", name: "Charlotte, North Carolina", region: "US Cities", image: "/flagview/flags/cities/usclt.svg", aliases: "charlotte north carolina" },
+      { code: "uschi", name: "Chicago, Illinois", region: "US Cities", image: "/flagview/flags/cities/uschi.svg", aliases: "chicago illinois" },
+      { code: "uscmh", name: "Columbus, Ohio", region: "US Cities", image: "/flagview/flags/cities/uscmh.svg", aliases: "columbus ohio" },
+      { code: "usdal", name: "Dallas, Texas", region: "US Cities", image: "/flagview/flags/cities/usdal.svg", aliases: "dallas texas" },
+      { code: "usden", name: "Denver, Colorado", region: "US Cities", image: "/flagview/flags/cities/usden.svg", aliases: "denver colorado" },
+      { code: "usdet", name: "Detroit, Michigan", region: "US Cities", image: "/flagview/flags/cities/usdet.svg", aliases: "detroit michigan" },
+      { code: "uselp", name: "El Paso, Texas", region: "US Cities", image: "/flagview/flags/cities/uselp.svg", aliases: "el paso texas" },
+      { code: "usfat", name: "Fresno, California", region: "US Cities", image: "/flagview/flags/cities/usfat.svg", aliases: "fresno california" },
+      { code: "ushou", name: "Houston, Texas", region: "US Cities", image: "/flagview/flags/cities/ushou.svg", aliases: "houston texas" },
+      { code: "usind", name: "Indianapolis, Indiana", region: "US Cities", image: "/flagview/flags/cities/usind.svg", aliases: "indianapolis indiana" },
+      { code: "usjax", name: "Jacksonville, Florida", region: "US Cities", image: "/flagview/flags/cities/usjax.svg", aliases: "jacksonville florida" },
+      { code: "usmkc", name: "Kansas City, Missouri", region: "US Cities", image: "/flagview/flags/cities/usmkc.svg", aliases: "kansas city missouri" },
+      { code: "uslas", name: "Las Vegas, Nevada", region: "US Cities", image: "/flagview/flags/cities/uslas.svg", aliases: "las vegas nevada" },
+      { code: "uslax", name: "Los Angeles, California", region: "US Cities", image: "/flagview/flags/cities/uslax.svg", aliases: "los angeles california" },
+      { code: "usmem", name: "Memphis, Tennessee", region: "US Cities", image: "/flagview/flags/cities/usmem.svg", aliases: "memphis tennessee" },
+      { code: "usmsc", name: "Mesa, Arizona", region: "US Cities", image: "/flagview/flags/cities/usmsc.svg", aliases: "mesa arizona" },
+      { code: "usmke", name: "Milwaukee, Wisconsin", region: "US Cities", image: "/flagview/flags/cities/usmke.svg", aliases: "milwaukee wisconsin" },
+      { code: "usnyc", name: "New York City, New York", region: "US Cities", image: "/flagview/flags/cities/usnyc.svg", aliases: "new york city nyc" },
+      { code: "usphl", name: "Philadelphia, Pennsylvania", region: "US Cities", image: "/flagview/flags/cities/usphl.svg", aliases: "philadelphia pennsylvania philly" },
+      { code: "usphx", name: "Phoenix, Arizona", region: "US Cities", image: "/flagview/flags/cities/usphx.svg", aliases: "phoenix arizona" },
+      { code: "uspdx", name: "Portland, Oregon", region: "US Cities", image: "/flagview/flags/cities/uspdx.svg", aliases: "portland oregon" },
+      { code: "usrag", name: "Raleigh, North Carolina", region: "US Cities", image: "/flagview/flags/cities/usrag.svg", aliases: "raleigh north carolina" },
+      { code: "ussac", name: "Sacramento, California", region: "US Cities", image: "/flagview/flags/cities/ussac.svg", aliases: "sacramento california" },
+      { code: "ussat", name: "San Antonio, Texas", region: "US Cities", image: "/flagview/flags/cities/ussat.svg", aliases: "san antonio texas" },
+      { code: "ussan", name: "San Diego, California", region: "US Cities", image: "/flagview/flags/cities/ussan.svg", aliases: "san diego california" },
+      { code: "ussfo", name: "San Francisco, California", region: "US Cities", image: "/flagview/flags/cities/ussfo.svg", aliases: "san francisco california" },
+      { code: "ussjc", name: "San Jose, California", region: "US Cities", image: "/flagview/flags/cities/ussjc.svg", aliases: "san jose california san josé california" },
+      { code: "uswas", name: "Washington, D.C.", region: "US Cities", image: "/flagview/flags/cities/uswas.svg", aliases: "washington dc district of columbia" },
+      { code: "bzbmp", name: "Belmopan, Belize", region: "North America Cities", image: "/flagview/flags/cities/bzbmp.svg", aliases: "belmopan belize" },
+      { code: "mxgdl", name: "Guadalajara, Mexico", region: "North America Cities", image: "/flagview/flags/cities/mxgdl.svg", aliases: "guadalajara mexico jalisco" },
+      { code: "gtgua", name: "Guatemala City, Guatemala", region: "North America Cities", image: "/flagview/flags/cities/gtgua.svg", aliases: "guatemala city" },
+      { code: "cuhav", name: "Havana, Cuba", region: "North America Cities", image: "/flagview/flags/cities/cuhav.svg", aliases: "havana cuba la habana" },
+      { code: "mxlen", name: "León, Mexico", region: "North America Cities", image: "/flagview/flags/cities/mxlen.svg", aliases: "leon guanajuato mexico leon mexico" },
+      { code: "nimga", name: "Managua, Nicaragua", region: "North America Cities", image: "/flagview/flags/cities/nimga.svg", aliases: "managua nicaragua" },
+      { code: "camtr", name: "Montreal, Canada", region: "North America Cities", image: "/flagview/flags/cities/camtr.svg", aliases: "montreal canada quebec" },
+      { code: "caott", name: "Ottawa, Canada", region: "North America Cities", image: "/flagview/flags/cities/caott.svg", aliases: "ottawa canada ontario" },
+      { code: "papty", name: "Panama City, Panama", region: "North America Cities", image: "/flagview/flags/cities/papty.svg", aliases: "panama city panama" },
+      { code: "mxpbc", name: "Puebla, Mexico", region: "North America Cities", image: "/flagview/flags/cities/mxpbc.svg", aliases: "puebla mexico" },
+      { code: "caque", name: "Quebec City, Canada", region: "North America Cities", image: "/flagview/flags/cities/caque.svg", aliases: "quebec city canada" },
+      { code: "crsjo", name: "San José, Costa Rica", region: "North America Cities", image: "/flagview/flags/cities/crsjo.svg", aliases: "san jose costa rica san jose costa rica" },
+      { code: "prsju", name: "San Juan, Puerto Rico", region: "North America Cities", image: "/flagview/flags/cities/prsju.svg", aliases: "san juan puerto rico" },
+      { code: "hnsap", name: "San Pedro Sula, Honduras", region: "North America Cities", image: "/flagview/flags/cities/hnsap.svg", aliases: "san pedro sula honduras" },
+      { code: "svsal", name: "San Salvador, El Salvador", region: "North America Cities", image: "/flagview/flags/cities/svsal.svg", aliases: "san salvador el salvador" },
+      { code: "dosdq", name: "Santo Domingo, Dominican Republic", region: "North America Cities", image: "/flagview/flags/cities/dosdq.svg", aliases: "santo domingo dominican republic" },
+      { code: "hntgu", name: "Tegucigalpa, Honduras", region: "North America Cities", image: "/flagview/flags/cities/hntgu.svg", aliases: "tegucigalpa honduras" },
+      { code: "mxtij", name: "Tijuana, Mexico", region: "North America Cities", image: "/flagview/flags/cities/mxtij.svg", aliases: "tijuana mexico" },
+      { code: "cator", name: "Toronto, Canada", region: "North America Cities", image: "/flagview/flags/cities/cator.svg", aliases: "toronto canada ontario" },
+      { code: "cavan", name: "Vancouver, Canada", region: "North America Cities", image: "/flagview/flags/cities/cavan.svg", aliases: "vancouver canada british columbia" },
+      { code: "cawnp", name: "Winnipeg, Canada", region: "North America Cities", image: "/flagview/flags/cities/cawnp.svg", aliases: "winnipeg canada manitoba" },
+      { code: "nlams", name: "Amsterdam, Netherlands", region: "Europe Cities", image: "/flagview/flags/cities/nlams.svg", aliases: "amsterdam netherlands" },
+      { code: "adalv", name: "Andorra la Vella, Andorra", region: "Europe Cities", image: "/flagview/flags/cities/adalv.svg", aliases: "andorra la vella" },
+      { code: "esbcn", name: "Barcelona, Spain", region: "Europe Cities", image: "/flagview/flags/cities/esbcn.svg", aliases: "barcelona spain" },
+      { code: "rsbeg", name: "Belgrade, Serbia", region: "Europe Cities", image: "/flagview/flags/cities/rsbeg.svg", aliases: "belgrade serbia beograd" },
+      { code: "deber", name: "Berlin, Germany", region: "Europe Cities", image: "/flagview/flags/cities/deber.svg", aliases: "berlin germany" },
+      { code: "chbrn", name: "Bern, Switzerland", region: "Europe Cities", image: "/flagview/flags/cities/chbrn.svg", aliases: "bern switzerland berne" },
+      { code: "gbbhm", name: "Birmingham, United Kingdom", region: "Europe Cities", image: "/flagview/flags/cities/gbbhm.svg", aliases: "birmingham united kingdom england" },
+      { code: "skbts", name: "Bratislava, Slovakia", region: "Europe Cities", image: "/flagview/flags/cities/skbts.svg", aliases: "bratislava slovakia" },
+      { code: "bebru", name: "Brussels, Belgium", region: "Europe Cities", image: "/flagview/flags/cities/bebru.svg", aliases: "brussels belgium bruxelles" },
+      { code: "robuh", name: "Bucharest, Romania", region: "Europe Cities", image: "/flagview/flags/cities/robuh.svg", aliases: "bucharest romania" },
+      { code: "hubud", name: "Budapest, Hungary", region: "Europe Cities", image: "/flagview/flags/cities/hubud.svg", aliases: "budapest hungary" },
+      { code: "mdkiv", name: "Chișinău, Moldova", region: "Europe Cities", image: "/flagview/flags/cities/mdkiv.svg", aliases: "chisinau moldova" },
+      { code: "decgn", name: "Cologne, Germany", region: "Europe Cities", image: "/flagview/flags/cities/decgn.svg", aliases: "cologne germany koln köln" },
+      { code: "dkcph", name: "Copenhagen, Denmark", region: "Europe Cities", image: "/flagview/flags/cities/dkcph.svg", aliases: "copenhagen denmark kobenhavn" },
+      { code: "iedub", name: "Dublin, Ireland", region: "Europe Cities", image: "/flagview/flags/cities/iedub.svg", aliases: "dublin ireland" },
+      { code: "gbedi", name: "Edinburgh, United Kingdom", region: "Europe Cities", image: "/flagview/flags/cities/gbedi.svg", aliases: "edinburgh united kingdom scotland" },
+      { code: "deham", name: "Hamburg, Germany", region: "Europe Cities", image: "/flagview/flags/cities/deham.svg", aliases: "hamburg germany" },
+      { code: "fihel", name: "Helsinki, Finland", region: "Europe Cities", image: "/flagview/flags/cities/fihel.svg", aliases: "helsinki finland" },
+      { code: "uakiv", name: "Kharkiv, Ukraine", region: "Europe Cities", image: "/flagview/flags/cities/uakiv.svg", aliases: "kharkiv ukraine kharkov" },
+      { code: "uaiev", name: "Kyiv, Ukraine", region: "Europe Cities", image: "/flagview/flags/cities/uaiev.svg", aliases: "kyiv ukraine kiev" },
+      { code: "ptlis", name: "Lisbon, Portugal", region: "Europe Cities", image: "/flagview/flags/cities/ptlis.svg", aliases: "lisbon portugal lisboa" },
+      { code: "silju", name: "Ljubljana, Slovenia", region: "Europe Cities", image: "/flagview/flags/cities/silju.svg", aliases: "ljubljana slovenia" },
+      { code: "gblon", name: "London, United Kingdom", region: "Europe Cities", image: "/flagview/flags/cities/gblon.svg", aliases: "london united kingdom city of london" },
+      { code: "lulux", name: "Luxembourg, Luxembourg", region: "Europe Cities", image: "/flagview/flags/cities/lulux.svg", aliases: "luxembourg city" },
+      { code: "esmad", name: "Madrid, Spain", region: "Europe Cities", image: "/flagview/flags/cities/esmad.svg", aliases: "madrid spain" },
+      { code: "frmrs", name: "Marseille, France", region: "Europe Cities", image: "/flagview/flags/cities/frmrs.svg", aliases: "marseille france" },
+      { code: "itmil", name: "Milan, Italy", region: "Europe Cities", image: "/flagview/flags/cities/itmil.svg", aliases: "milan italy milano" },
+      { code: "bymsq", name: "Minsk, Belarus", region: "Europe Cities", image: "/flagview/flags/cities/bymsq.svg", aliases: "minsk belarus" },
+      { code: "rumow", name: "Moscow, Russia", region: "Europe Cities", image: "/flagview/flags/cities/rumow.svg", aliases: "moscow russia" },
+      { code: "demuc", name: "Munich, Germany", region: "Europe Cities", image: "/flagview/flags/cities/demuc.svg", aliases: "munich germany munchen münchen striped" },
+      { code: "itnap", name: "Naples, Italy", region: "Europe Cities", image: "/flagview/flags/cities/itnap.svg", aliases: "naples italy napoli" },
+      { code: "cynic", name: "Nicosia, Cyprus", region: "Europe Cities", image: "/flagview/flags/cities/cynic.svg", aliases: "nicosia cyprus" },
+      { code: "uaods", name: "Odesa, Ukraine", region: "Europe Cities", image: "/flagview/flags/cities/uaods.svg", aliases: "odesa ukraine odessa" },
+      { code: "noosl", name: "Oslo, Norway", region: "Europe Cities", image: "/flagview/flags/cities/noosl.svg", aliases: "oslo norway" },
+      { code: "frpar", name: "Paris, France", region: "Europe Cities", image: "/flagview/flags/cities/frpar.svg", aliases: "paris france" },
+      { code: "metgd", name: "Podgorica, Montenegro", region: "Europe Cities", image: "/flagview/flags/cities/metgd.svg", aliases: "podgorica montenegro" },
+      { code: "czprg", name: "Prague, Czechia", region: "Europe Cities", image: "/flagview/flags/cities/czprg.svg", aliases: "prague czechia czech republic praha" },
+      { code: "rsprn", name: "Pristina, Kosovo", region: "Europe Cities", image: "/flagview/flags/cities/rsprn.svg", aliases: "pristina kosovo prishtina" },
+      { code: "isrey", name: "Reykjavík, Iceland", region: "Europe Cities", image: "/flagview/flags/cities/isrey.svg", aliases: "reykjavik iceland" },
+      { code: "lvrix", name: "Riga, Latvia", region: "Europe Cities", image: "/flagview/flags/cities/lvrix.svg", aliases: "riga latvia" },
+      { code: "itrom", name: "Rome, Italy", region: "Europe Cities", image: "/flagview/flags/cities/itrom.svg", aliases: "rome italy roma" },
+      { code: "nlrtm", name: "Rotterdam, Netherlands", region: "Europe Cities", image: "/flagview/flags/cities/nlrtm.svg", aliases: "rotterdam netherlands" },
+      { code: "ruled", name: "Saint Petersburg, Russia", region: "Europe Cities", image: "/flagview/flags/cities/ruled.svg", aliases: "saint petersburg russia st petersburg" },
+      { code: "basjj", name: "Sarajevo, Bosnia and Herzegovina", region: "Europe Cities", image: "/flagview/flags/cities/basjj.svg", aliases: "sarajevo bosnia" },
+      { code: "mkskp", name: "Skopje, North Macedonia", region: "Europe Cities", image: "/flagview/flags/cities/mkskp.svg", aliases: "skopje north macedonia" },
+      { code: "bgsof", name: "Sofia, Bulgaria", region: "Europe Cities", image: "/flagview/flags/cities/bgsof.svg", aliases: "sofia bulgaria" },
+      { code: "sesto", name: "Stockholm, Sweden", region: "Europe Cities", image: "/flagview/flags/cities/sesto.svg", aliases: "stockholm sweden" },
+      { code: "eetll", name: "Tallinn, Estonia", region: "Europe Cities", image: "/flagview/flags/cities/eetll.svg", aliases: "tallinn estonia" },
+      { code: "altia", name: "Tirana, Albania", region: "Europe Cities", image: "/flagview/flags/cities/altia.svg", aliases: "tirana albania" },
+      { code: "livdz", name: "Vaduz, Liechtenstein", region: "Europe Cities", image: "/flagview/flags/cities/livdz.svg", aliases: "vaduz liechtenstein" },
+      { code: "mtmla", name: "Valletta, Malta", region: "Europe Cities", image: "/flagview/flags/cities/mtmla.svg", aliases: "valletta malta" },
+      { code: "atvie", name: "Vienna, Austria", region: "Europe Cities", image: "/flagview/flags/cities/atvie.svg", aliases: "vienna austria wien" },
+      { code: "ltvno", name: "Vilnius, Lithuania", region: "Europe Cities", image: "/flagview/flags/cities/ltvno.svg", aliases: "vilnius lithuania" },
+      { code: "plwaw", name: "Warsaw, Poland", region: "Europe Cities", image: "/flagview/flags/cities/plwaw.svg", aliases: "warsaw poland warszawa" },
+      { code: "hrzag", name: "Zagreb, Croatia", region: "Europe Cities", image: "/flagview/flags/cities/hrzag.svg", aliases: "zagreb croatia" }
     ];
 
     /**
@@ -832,6 +972,7 @@
       inspectorOpen: false,
       selectorChannel: null,
       regionFilter: 'All',
+      scopeFilter: 'all',
       searchQuery: '',
       channels: [
         { code: 'td', zoom: 1, panX: 0, panY: 0, naturalRatio: '3:2' },
@@ -857,6 +998,50 @@
       if (state.layout === 'full') return [state.activeChannel];
       if (state.layout === 'quad' || state.layout === 'focus') return fourChannelVisibleIndices();
       return channelIndices();
+    }
+
+
+    function flagSrc(code) {
+      const flag = getCountry(code);
+      return flag.image || `https://flagcdn.com/${code}.svg`;
+    }
+
+    function flagPlaceholder(code) {
+      return `https://placehold.co/600x400/12161f/38bdf8?text=${String(code || '').toUpperCase()}`;
+    }
+
+    function reportFlagError(code, src) {
+      console.error(`FlagView could not load ${code}: ${src}`);
+    }
+
+    function handleFlagThumbError(imgEl, code) {
+      imgEl.onerror = null;
+      reportFlagError(code, imgEl.currentSrc || imgEl.src);
+      imgEl.src = flagPlaceholder(code);
+    }
+
+    function stampFlagRequest(idx, img, code) {
+      const requestId = (state.channels[idx].flagRequestId || 0) + 1;
+      state.channels[idx].flagRequestId = requestId;
+      img.dataset.flagRequest = String(requestId);
+      img.dataset.flagCode = code;
+      img.onload = () => handleFlagLoad(idx, img);
+      img.onerror = () => handleFlagError(idx, img);
+    }
+
+    function isCurrentFlagRequest(idx, imgEl) {
+      const expected = state.channels[idx].flagRequestId;
+      if (expected == null) return true;
+      return imgEl.dataset.flagRequest === String(expected);
+    }
+
+    function foldSearch(value) {
+      return String(value || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    }
+
+    function toggleCityCredits() {
+      const panel = document.getElementById('city-credits');
+      if (panel) panel.classList.toggle('hidden');
     }
 
     // Helper: Find country object by ISO code
@@ -918,7 +1103,7 @@
                 </button>
                 
                 <button onclick="openSelectorModal(${idx}); event.stopPropagation();" title="Select Country or Territory" class="flex items-center gap-2 px-2 py-1 text-left hover:bg-white/10 transition-colors truncate min-w-0">
-                  <img id="thumb-${idx}" src="https://flagcdn.com/${ch.code}.svg" alt="" class="channel-thumb w-4 h-3 object-cover rounded-[2px] shrink-0 shadow-sm" />
+                  <img id="thumb-${idx}" src="${flagSrc(ch.code)}" alt="" onerror="handleFlagThumbError(this, '${ch.code}')" class="channel-thumb w-4 h-3 object-cover rounded-[2px] shrink-0 shadow-sm" />
                   <span id="name-top-${idx}" class="channel-country-name text-xs font-semibold text-white truncate max-w-[110px] sm:max-w-[150px]">${country.name}</span>
                   <span id="iso-top-${idx}" class="font-mono text-[10px] text-sky-400 uppercase hidden sm:inline">${ch.code}</span>
                   <i data-lucide="chevrons-up-down" class="channel-picker-icon w-3 h-3 text-slate-400 shrink-0"></i>
@@ -945,7 +1130,7 @@
           >
             <img 
               id="flag-img-${idx}"
-              src="https://flagcdn.com/${ch.code}.svg"
+              src="${flagSrc(ch.code)}"
               alt="${country.name} Flag"
               draggable="false"
               onload="handleFlagLoad(${idx}, this)"
@@ -983,6 +1168,8 @@
         `;
 
         grid.appendChild(panel);
+        const stageImg = document.getElementById(`flag-img-${idx}`);
+        if (stageImg) stampFlagRequest(idx, stageImg, ch.code);
         bindStageInteractions(idx);
       });
 
@@ -995,7 +1182,9 @@
      * Handle Flag SVG Load & Compute Natural Ratio if not in VEX_META
      */
     function handleFlagLoad(idx, imgEl) {
-      const code = state.channels[idx].code;
+      if (!isCurrentFlagRequest(idx, imgEl)) return;
+      const code = imgEl.dataset.flagCode || state.channels[idx].code;
+      if (code !== state.channels[idx].code) return;
       if (!VEX_META[code] && imgEl.naturalWidth && imgEl.naturalHeight) {
         const computed = computeAspectRatio(imgEl.naturalWidth, imgEl.naturalHeight);
         if (computed) {
@@ -1008,8 +1197,11 @@
     }
 
     function handleFlagError(idx, imgEl) {
+      if (!isCurrentFlagRequest(idx, imgEl)) return;
+      const code = imgEl.dataset.flagCode || state.channels[idx].code;
       imgEl.onerror = null;
-      imgEl.src = `https://placehold.co/600x400/12161f/38bdf8?text=${state.channels[idx].code.toUpperCase()}`;
+      reportFlagError(code, imgEl.currentSrc || imgEl.src);
+      imgEl.src = flagPlaceholder(code);
     }
 
     /**
@@ -1225,10 +1417,14 @@
       const ratioBadge = document.getElementById(`ratio-badge-${idx}`);
 
       if (img) {
-        img.src = `https://flagcdn.com/${code}.svg`;
+        stampFlagRequest(idx, img, code);
+        img.src = flagSrc(code);
         img.alt = `${country.name} Flag`;
       }
-      if (thumb) thumb.src = `https://flagcdn.com/${code}.svg`;
+      if (thumb) {
+        thumb.onerror = () => handleFlagThumbError(thumb, code);
+        thumb.src = flagSrc(code);
+      }
       if (nameTop) nameTop.textContent = country.name;
       if (isoTop) isoTop.textContent = code;
       if (regionBadge) regionBadge.textContent = country.region;
@@ -1522,21 +1718,64 @@
       state.selectorChannel = null;
     }
 
-    function setRegionFilter(region) {
-      state.regionFilter = region;
+    function flagKind(flag) {
+      if (flag.region === 'US States') return 'states';
+      if (flag.region === 'US Cities' || flag.region === 'North America Cities' || flag.region === 'Europe Cities') return 'cities';
+      return 'countries';
+    }
+
+    function regionFitsScope(region, scope) {
+      if (region === 'All') return true;
+      if (scope === 'all') return true;
+      if (scope === 'states') return region === 'US States';
+      if (scope === 'cities') return region === 'US Cities' || region === 'North America Cities' || region === 'Europe Cities';
+      return region !== 'US States' && region !== 'US Cities' && region !== 'North America Cities' && region !== 'Europe Cities';
+    }
+
+    function paintFilterPills() {
+      document.querySelectorAll('.scope-pill').forEach(pill => {
+        const active = pill.dataset.scope === state.scopeFilter;
+        pill.className = active
+          ? 'scope-pill px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950'
+          : 'scope-pill px-3 py-2 rounded-lg text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border';
+        pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      const regionRow = document.getElementById('region-pills');
+      if (regionRow) regionRow.classList.toggle('hidden', state.scopeFilter === 'states');
+
       document.querySelectorAll('.region-pill').forEach(pill => {
-        if (pill.dataset.region === region) {
+        const group = pill.dataset.scopeGroup;
+        const visible = state.scopeFilter === 'all' || group === 'all' || group === state.scopeFilter;
+        pill.classList.toggle('hidden', !visible);
+        if (pill.dataset.region === state.regionFilter) {
           pill.className = 'region-pill px-3 py-1 rounded-full text-xs font-semibold bg-sky-500 text-slate-950 whitespace-nowrap';
         } else {
           pill.className = 'region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap';
         }
+        if (!visible) pill.classList.add('hidden');
       });
+    }
+
+    function setScopeFilter(scope) {
+      state.scopeFilter = scope;
+      if (!regionFitsScope(state.regionFilter, scope)) state.regionFilter = 'All';
+      paintFilterPills();
+      renderCountryGrid();
+    }
+
+    function setRegionFilter(region) {
+      state.regionFilter = region;
+      if (region === 'US States') state.scopeFilter = 'states';
+      else if (region === 'US Cities' || region === 'North America Cities' || region === 'Europe Cities') state.scopeFilter = 'cities';
+      else if (region !== 'All' && state.scopeFilter !== 'all' && state.scopeFilter !== 'countries') state.scopeFilter = 'countries';
+      paintFilterPills();
       renderCountryGrid();
     }
 
     function filterCountries() {
       const input = document.getElementById('country-search-input');
-      state.searchQuery = input.value.trim().toLowerCase();
+      state.searchQuery = input.value.trim();
       document.getElementById('clear-search-btn').classList.toggle('hidden', state.searchQuery.length === 0);
       renderCountryGrid();
     }
@@ -1555,12 +1794,12 @@
       const countLabel = document.getElementById('selector-count');
 
       const filtered = COUNTRIES.filter(c => {
+        const matchesScope = state.scopeFilter === 'all' || flagKind(c) === state.scopeFilter;
         const matchesRegion = state.regionFilter === 'All' || c.region === state.regionFilter;
-        const matchesQuery = !state.searchQuery || 
-          c.name.toLowerCase().includes(state.searchQuery) || 
-          c.code.toLowerCase().includes(state.searchQuery) ||
-          c.region.toLowerCase().includes(state.searchQuery);
-        return matchesRegion && matchesQuery;
+        const query = foldSearch(state.searchQuery);
+        const haystack = foldSearch([c.name, c.code, c.region, c.aliases || ''].join(' '));
+        const matchesQuery = !query || haystack.includes(query);
+        return matchesScope && matchesRegion && matchesQuery;
       });
 
       countLabel.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'flag' : 'flags'}`;
@@ -1571,7 +1810,7 @@
         grid.innerHTML = `
           <div class="col-span-full py-12 text-center text-slate-400">
             <p class="text-sm font-medium">No flags matched "${state.searchQuery}"</p>
-            <button onclick="clearSearch(); setRegionFilter('All');" class="mt-2 text-xs text-sky-400 hover:underline">Reset filters</button>
+            <button onclick="clearSearch(); setScopeFilter('all'); setRegionFilter('All');" class="mt-2 text-xs text-sky-400 hover:underline">Reset filters</button>
           </div>
         `;
         return;
@@ -1585,9 +1824,10 @@
             class="flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all ${isCurrent ? 'bg-sky-500/15 border-sky-500/60 ring-1 ring-sky-400/50' : 'bg-broadcast-bg/70 border-broadcast-border hover:border-slate-600 hover:bg-broadcast-surface'}"
           >
             <img 
-              src="https://flagcdn.com/${c.code}.svg" 
+              src="${flagSrc(c.code)}" 
               alt="${c.name}" 
               loading="lazy"
+              onerror="handleFlagThumbError(this, '${c.code}')"
               class="w-9 h-6 object-cover rounded-[3px] shrink-0 shadow bg-slate-900"
             />
             <div class="min-w-0 flex-1">
