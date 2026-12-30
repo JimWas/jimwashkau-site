@@ -6,7 +6,7 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 ### Added
 
-- Added 109 city flags to FlagView, bringing the tool to 409 flags. The set covers 33 U.S. cities, 21 other North American cities, and 55 European cities, each with a current flag, a usable license, and a self-hosted SVG. Filters for U.S. Cities, North America Cities, and Europe Cities sit after U.S. States. Country and state flags still load from FlagCDN. CC BY and CC BY-SA city files are listed in the FlagView city flag credits note.
+- Added 109 city flags to FlagView, bringing the tool to 409 flags. The set covers 33 U.S. cities, 21 other North American cities, and 55 European cities, each with a current flag, a usable license, and a self-hosted SVG. The selector has All flags, Countries, States, and Cities filters, plus the region and city-group filters. Country and state flags still load from FlagCDN. CC BY and CC BY-SA city files are listed in the FlagView city flag credits note.
 
 ### Fixed
 

@@ -395,19 +395,27 @@
           </button>
         </div>
 
+        <!-- Flag type filters stay visible; region filters sit underneath -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="scope-pills" role="group" aria-label="Flag type">
+          <button type="button" onclick="setScopeFilter('all')" data-scope="all" class="scope-pill px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">All flags</button>
+          <button type="button" onclick="setScopeFilter('countries')" data-scope="countries" class="scope-pill px-3 py-2 rounded-lg text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border">Countries</button>
+          <button type="button" onclick="setScopeFilter('states')" data-scope="states" class="scope-pill px-3 py-2 rounded-lg text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border">States</button>
+          <button type="button" onclick="setScopeFilter('cities')" data-scope="cities" class="scope-pill px-3 py-2 rounded-lg text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border">Cities</button>
+        </div>
+
         <!-- Region Filter Pills -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="region-pills">
-          <button onclick="setRegionFilter('All')" data-region="All" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-sky-500 text-slate-950 font-semibold whitespace-nowrap">All Regions</button>
-          <button onclick="setRegionFilter('Europe')" data-region="Europe" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Europe</button>
-          <button onclick="setRegionFilter('Asia')" data-region="Asia" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Asia</button>
-          <button onclick="setRegionFilter('Africa')" data-region="Africa" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Africa</button>
-          <button onclick="setRegionFilter('Americas')" data-region="Americas" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Americas</button>
-          <button onclick="setRegionFilter('US States')" data-region="US States" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">U.S. States</button>
-          <button onclick="setRegionFilter('US Cities')" data-region="US Cities" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">U.S. Cities</button>
-          <button onclick="setRegionFilter('North America Cities')" data-region="North America Cities" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">North America Cities</button>
-          <button onclick="setRegionFilter('Europe Cities')" data-region="Europe Cities" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Europe Cities</button>
-          <button onclick="setRegionFilter('Oceania')" data-region="Oceania" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Oceania</button>
-          <button onclick="setRegionFilter('Territories')" data-region="Territories" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Territories &amp; Misc</button>
+          <button onclick="setRegionFilter('All')" data-region="All" data-scope-group="all" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-sky-500 text-slate-950 font-semibold whitespace-nowrap">All Regions</button>
+          <button onclick="setRegionFilter('Europe')" data-region="Europe" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Europe</button>
+          <button onclick="setRegionFilter('Asia')" data-region="Asia" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Asia</button>
+          <button onclick="setRegionFilter('Africa')" data-region="Africa" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Africa</button>
+          <button onclick="setRegionFilter('Americas')" data-region="Americas" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Americas</button>
+          <button onclick="setRegionFilter('US States')" data-region="US States" data-scope-group="states" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">U.S. States</button>
+          <button onclick="setRegionFilter('US Cities')" data-region="US Cities" data-scope-group="cities" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">U.S. Cities</button>
+          <button onclick="setRegionFilter('North America Cities')" data-region="North America Cities" data-scope-group="cities" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">North America Cities</button>
+          <button onclick="setRegionFilter('Europe Cities')" data-region="Europe Cities" data-scope-group="cities" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Europe Cities</button>
+          <button onclick="setRegionFilter('Oceania')" data-region="Oceania" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Oceania</button>
+          <button onclick="setRegionFilter('Territories')" data-region="Territories" data-scope-group="countries" class="region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap">Territories &amp; Misc</button>
         </div>
       </div>
 
@@ -964,6 +972,7 @@
       inspectorOpen: false,
       selectorChannel: null,
       regionFilter: 'All',
+      scopeFilter: 'all',
       searchQuery: '',
       channels: [
         { code: 'td', zoom: 1, panX: 0, panY: 0, naturalRatio: '3:2' },
@@ -1709,15 +1718,58 @@
       state.selectorChannel = null;
     }
 
-    function setRegionFilter(region) {
-      state.regionFilter = region;
+    function flagKind(flag) {
+      if (flag.region === 'US States') return 'states';
+      if (flag.region === 'US Cities' || flag.region === 'North America Cities' || flag.region === 'Europe Cities') return 'cities';
+      return 'countries';
+    }
+
+    function regionFitsScope(region, scope) {
+      if (region === 'All') return true;
+      if (scope === 'all') return true;
+      if (scope === 'states') return region === 'US States';
+      if (scope === 'cities') return region === 'US Cities' || region === 'North America Cities' || region === 'Europe Cities';
+      return region !== 'US States' && region !== 'US Cities' && region !== 'North America Cities' && region !== 'Europe Cities';
+    }
+
+    function paintFilterPills() {
+      document.querySelectorAll('.scope-pill').forEach(pill => {
+        const active = pill.dataset.scope === state.scopeFilter;
+        pill.className = active
+          ? 'scope-pill px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950'
+          : 'scope-pill px-3 py-2 rounded-lg text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border';
+        pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      const regionRow = document.getElementById('region-pills');
+      if (regionRow) regionRow.classList.toggle('hidden', state.scopeFilter === 'states');
+
       document.querySelectorAll('.region-pill').forEach(pill => {
-        if (pill.dataset.region === region) {
+        const group = pill.dataset.scopeGroup;
+        const visible = state.scopeFilter === 'all' || group === 'all' || group === state.scopeFilter;
+        pill.classList.toggle('hidden', !visible);
+        if (pill.dataset.region === state.regionFilter) {
           pill.className = 'region-pill px-3 py-1 rounded-full text-xs font-semibold bg-sky-500 text-slate-950 whitespace-nowrap';
         } else {
           pill.className = 'region-pill px-3 py-1 rounded-full text-xs font-medium bg-broadcast-bg text-slate-300 hover:text-white border border-broadcast-border whitespace-nowrap';
         }
+        if (!visible) pill.classList.add('hidden');
       });
+    }
+
+    function setScopeFilter(scope) {
+      state.scopeFilter = scope;
+      if (!regionFitsScope(state.regionFilter, scope)) state.regionFilter = 'All';
+      paintFilterPills();
+      renderCountryGrid();
+    }
+
+    function setRegionFilter(region) {
+      state.regionFilter = region;
+      if (region === 'US States') state.scopeFilter = 'states';
+      else if (region === 'US Cities' || region === 'North America Cities' || region === 'Europe Cities') state.scopeFilter = 'cities';
+      else if (region !== 'All' && state.scopeFilter !== 'all' && state.scopeFilter !== 'countries') state.scopeFilter = 'countries';
+      paintFilterPills();
       renderCountryGrid();
     }
 
@@ -1742,11 +1794,12 @@
       const countLabel = document.getElementById('selector-count');
 
       const filtered = COUNTRIES.filter(c => {
+        const matchesScope = state.scopeFilter === 'all' || flagKind(c) === state.scopeFilter;
         const matchesRegion = state.regionFilter === 'All' || c.region === state.regionFilter;
         const query = foldSearch(state.searchQuery);
         const haystack = foldSearch([c.name, c.code, c.region, c.aliases || ''].join(' '));
         const matchesQuery = !query || haystack.includes(query);
-        return matchesRegion && matchesQuery;
+        return matchesScope && matchesRegion && matchesQuery;
       });
 
       countLabel.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'flag' : 'flags'}`;
@@ -1757,7 +1810,7 @@
         grid.innerHTML = `
           <div class="col-span-full py-12 text-center text-slate-400">
             <p class="text-sm font-medium">No flags matched "${state.searchQuery}"</p>
-            <button onclick="clearSearch(); setRegionFilter('All');" class="mt-2 text-xs text-sky-400 hover:underline">Reset filters</button>
+            <button onclick="clearSearch(); setScopeFilter('all'); setRegionFilter('All');" class="mt-2 text-xs text-sky-400 hover:underline">Reset filters</button>
           </div>
         `;
         return;

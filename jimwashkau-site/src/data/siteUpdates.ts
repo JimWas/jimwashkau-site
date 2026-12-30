@@ -16,7 +16,7 @@ export const siteUpdates: SiteUpdate[] = [
       'FlagView now includes 109 city flags, bringing the comparison tool to 409 flags.',
     href: '/flagview',
     items: [
-      'Browse U.S. Cities, North America Cities, and Europe Cities from the new filters, or search by city name or code such as USHOU.',
+      'Use All flags, Countries, States, or Cities to narrow the selector, then search or use the region and city-group filters. City search also matches codes such as USHOU.',
       'City labels include the state or country, such as Houston, Texas, Washington, D.C., and London, United Kingdom.',
       'City flags use self-hosted SVGs. Country and state flags still load from FlagCDN.',
       'Open City flag credits in the selector for CC BY and CC BY-SA city files.',
