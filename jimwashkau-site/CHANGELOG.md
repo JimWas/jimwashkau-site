@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-31
+
+### Added
+
+- Added `/new-year` (also `/nye`, `/newyear`, and `/2027`), a New Year countdown that features the next midnight around the world. The page lists 310 cities, holds each wave briefly after midnight, syncs to the site time service with a device-clock fallback, and after the last 2027 midnight stays as a world clock counting down to 1 January 2028.
+
 ## 2026-12-30
 
 ### Added

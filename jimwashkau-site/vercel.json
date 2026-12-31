@@ -533,6 +533,38 @@
       "destination": "/RapidMorseCode/index.html"
     },
     {
+      "source": "/new-year",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/new-year/",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/nye",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/nye/",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/newyear",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/newyear/",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/2027",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/2027/",
+      "destination": "/new-year/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

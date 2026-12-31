@@ -39,6 +39,7 @@ import FlagView from './FlagView';
 import Markup from './Markup';
 import PdfSignature from './PdfSignature';
 import SunoMp3 from './SunoMp3';
+import NewYearCountdown from './NewYearCountdown';
 import LittleDroidFeature from './LittleDroidFeature';
 import { applyPageMetadata, normalizePagePath, resolvePagePath } from './PageMetadata';
 import { siteUpdates } from './data/siteUpdates';
@@ -354,6 +355,10 @@ function App() {
 
   if (currentPath === '/suno-mp3') {
     return <SunoMp3 />;
+  }
+
+  if (currentPath === '/new-year') {
+    return <NewYearCountdown />;
   }
 
   if (currentPath === '/radio' || currentPath === '/radio/') {
