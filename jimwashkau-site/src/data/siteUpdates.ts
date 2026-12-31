@@ -9,6 +9,21 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-31',
+    title: 'New Year countdown',
+    category: 'Site',
+    summary:
+      'A New Year page follows midnight around the world, featuring the next city or tied group of cities until 2027 arrives everywhere.',
+    href: '/new-year',
+    items: [
+      'Open /new-year, or the aliases /nye, /newyear, and /2027.',
+      'The hero features the next midnight. Cities that share that midnight are listed with the lead city.',
+      'After a wave hits midnight, that group stays on the hero briefly, then the next wave is featured.',
+      'The clock syncs to the site time service, with a device-clock fallback that says so.',
+      'After the last midnight, the page stays as a world clock and counts down to 1 January 2028.',
+    ],
+  },
+  {
     date: '2026-12-30',
     title: 'Suno MP3 Downloader 1.2',
     category: 'Tools',

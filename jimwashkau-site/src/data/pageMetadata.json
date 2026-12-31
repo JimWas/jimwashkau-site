@@ -399,5 +399,19 @@
     "label": "Personal bills",
     "mark": "BILLS",
     "image": "/social/bills-a966369b9a0a.png"
+  },
+  {
+    "path": "/new-year",
+    "title": "New Year 2027 Countdown | JimWashkau.com",
+    "description": "Follow New Year 2027 around the world. The next city or tied group of cities is featured until midnight, then the countdown continues as a world clock toward 2028.",
+    "headline": "MIDNIGHT AROUND THE WORLD.",
+    "label": "New Year countdown",
+    "mark": "NYE",
+    "aliases": [
+      "/nye",
+      "/newyear",
+      "/2027"
+    ],
+    "image": "/social/new-year-003b241a5837.png"
   }
 ]
