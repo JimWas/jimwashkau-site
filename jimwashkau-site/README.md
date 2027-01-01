@@ -93,6 +93,7 @@ The app uses a lightweight client side route switch in `src/App.tsx`.
 - `/bb8-resources`, `/BB8-Resources`: BB-8 and BB-9E resource library with Battlefront II and Jen’s BB-9E audio packs
 - `/flagview`, `/FlagView`: Full-screen six-channel multiview flag comparison tool with countries, territories, all 50 U.S. state flags, and 109 city flags
 - `/markup`, `/MarkUp`: SnapMark screenshot annotator for paste, markup, zoom, copy, and PNG download
+- `/ChezCuriosity`, `/chezcuriosity`: Chez Curiosity: Sol Noir browser game
 - `/pdf-signature`, `/cursivesign`: Type, place, and download a signed PDF entirely in the browser.
 - `/suno-mp3`, `/suno-mp3-downloader`, `/sunodl`: Landing page and direct download for the Suno MP3 Downloader Chrome extension.
 - `/writing`: Questions and writing samples

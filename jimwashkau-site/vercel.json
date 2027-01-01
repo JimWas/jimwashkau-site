@@ -533,6 +533,22 @@
       "destination": "/RapidMorseCode/index.html"
     },
     {
+      "source": "/ChezCuriosity",
+      "destination": "/ChezCuriosity/index.html"
+    },
+    {
+      "source": "/ChezCuriosity/",
+      "destination": "/ChezCuriosity/index.html"
+    },
+    {
+      "source": "/chezcuriosity",
+      "destination": "/ChezCuriosity/index.html"
+    },
+    {
+      "source": "/chezcuriosity/",
+      "destination": "/ChezCuriosity/index.html"
+    },
+    {
       "source": "/new-year",
       "destination": "/new-year/index.html"
     },

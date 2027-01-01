@@ -37,6 +37,7 @@ import BB9EPreview from './BB9EPreview';
 import BB8Resources from './BB8Resources';
 import FlagView from './FlagView';
 import Markup from './Markup';
+import ChezCuriosity from './ChezCuriosity';
 import PdfSignature from './PdfSignature';
 import SunoMp3 from './SunoMp3';
 import NewYearCountdown from './NewYearCountdown';
@@ -347,6 +348,10 @@ function App() {
 
   if (currentPath === '/markup') {
     return <Markup />;
+  }
+
+  if (currentPath === '/ChezCuriosity') {
+    return <ChezCuriosity />;
   }
 
   if (currentPath === '/pdf-signature') {
