@@ -31,6 +31,7 @@ import HoustonLocalsGuide from './HoustonLocalsGuide';
 import ChristmasPicnicPost from './ChristmasPicnicPost';
 import TexasCarRegistrationGuide from './TexasCarRegistrationGuide';
 import Radio from './Radio';
+import Dashboard from './Dashboard';
 import BB8Monitor from 'little-droid/BB8Monitor';
 import BB9EPreview from './BB9EPreview';
 import BB8Resources from './BB8Resources';
@@ -39,6 +40,7 @@ import Markup from './Markup';
 import PdfSignature from './PdfSignature';
 import RewindRevival from './RewindRevival';
 import SunoMp3 from './SunoMp3';
+import NewYearCountdown from './NewYearCountdown';
 import LittleDroidFeature from './LittleDroidFeature';
 import { applyPageMetadata, normalizePagePath, resolvePagePath } from './PageMetadata';
 import { siteUpdates } from './data/siteUpdates';
@@ -356,8 +358,16 @@ function App() {
     return <SunoMp3 />;
   }
 
+  if (currentPath === '/new-year') {
+    return <NewYearCountdown />;
+  }
+
   if (currentPath === '/radio' || currentPath === '/radio/') {
     return <Radio />;
+  }
+
+  if (currentPath === '/start' || currentPath === '/dashboard') {
+    return <Dashboard />;
   }
 
   if (currentPath === '/apps') {

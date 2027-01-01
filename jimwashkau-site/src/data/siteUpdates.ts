@@ -9,6 +9,101 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2026-12-31',
+    title: 'New Year countdown',
+    category: 'Site',
+    summary:
+      'A New Year page follows midnight around the world, featuring the next city or tied group of cities until 2027 arrives everywhere.',
+    href: '/new-year',
+    items: [
+      'Open /new-year, or the aliases /nye, /newyear, and /2027.',
+      'The hero features the next midnight. Cities that share that midnight are listed with the lead city.',
+      'After a wave hits midnight, that group stays on the hero briefly, then the next wave is featured.',
+      'The clock syncs to the site time service, with a device-clock fallback that says so.',
+      'After the last midnight, the page stays as a world clock and counts down to 1 January 2028.',
+    ],
+  },
+  {
+    date: '2026-12-30',
+    title: 'Suno MP3 Downloader 1.2',
+    category: 'Tools',
+    summary:
+      'Track search comes to the Suno MP3 Downloader popup. Find any detected song by title, artist, or style as you type.',
+    href: '/suno-mp3',
+    items: [
+      'Search the popup by title, artist, or style tag; multiple words match in any order.',
+      'Case- and accent-insensitive filtering with a no-results state, plus “/” to focus and Escape to clear.',
+      'The site download is now v1.2.0 for Chrome 116+.',
+    ],
+  },
+  {
+    date: '2026-12-30',
+    title: 'FlagView city flags',
+    category: 'Tools',
+    summary:
+      'FlagView now includes 109 city flags, bringing the comparison tool to 409 flags.',
+    href: '/flagview',
+    items: [
+      'Use All flags, Countries, States, or Cities to narrow the selector, then search or use the region and city-group filters. City search also matches codes such as USHOU.',
+      'City labels include the state or country, such as Houston, Texas, Washington, D.C., and London, United Kingdom.',
+      'City flags use self-hosted SVGs. Country and state flags still load from FlagCDN.',
+      'Open City flag credits in the selector for CC BY and CC BY-SA city files.',
+    ],
+  },
+  {
+    date: '2026-12-29',
+    title: 'SnapMark image zoom',
+    category: 'Tools',
+    summary:
+      'SnapMark can zoom a screenshot up to 1600% of the fitted view so fine detail is easier to inspect, and markup tools still work while zoomed.',
+    href: '/markup',
+    items: [
+      'Use the zoom controls, mouse wheel, pinch, or + and − to enlarge or shrink the image.',
+      'Click the zoom percentage or press 0 to fit the image in the window again.',
+      'Pan a zoomed image by scrolling, holding Space and dragging, middle-dragging, or dragging with two fingers.',
+      'Pen, highlighter, shapes, text, and eraser still draw on the zoomed image.',
+    ],
+  },
+  {
+    date: '2026-12-28',
+    title: 'FlagView Focus keeps CH 01 large',
+    category: 'Tools',
+    summary:
+      'In FlagView 1+3 Focus and 1+5 Focus, CH 01 stays the large flag when another channel is selected.',
+    href: '/flagview',
+    items: [
+      'CH 01 remains the large pane in both Focus layouts.',
+      'Clicking a side flag selects that channel for zoom and the inspector without moving it into the large pane.',
+      'Changing the flag on a side channel leaves the CH 01 flag unchanged.',
+    ],
+  },
+  {
+    date: '2026-12-28',
+    title: 'FlagView six-flag MultiView',
+    category: 'Tools',
+    summary:
+      'FlagView MultiView now compares up to six flags at once, including a 1+5 focus layout.',
+    href: '/flagview',
+    items: [
+      'Open six channels (CH 01–06) and load a different flag on each one.',
+      'Use 1+5 Focus to keep one large flag beside five smaller comparisons.',
+      'The 3x2 Six view is the default, and 2x2 Quad, 1+3 Focus, Side-by-Side, and 1x1 Full still work.',
+    ],
+  },
+  {
+    date: '2026-12-27',
+    title: 'FlagView U.S. state flags',
+    category: 'Tools',
+    summary:
+      'FlagView now includes all 50 U.S. state flags alongside the existing countries and territories.',
+    href: '/flagview',
+    items: [
+      'Browse the 50 state flags from the U.S. States filter, search, or the full flag list.',
+      'Open any state flag in the same six-channel comparison view used for existing flags.',
+      'State artwork is the public-domain FlagCDN vector SVG set, based on Wikimedia Commons.',
+    ],
+  },
+  {
     date: '2026-12-25',
     title: 'Rewind Revival tape digitizing',
     category: 'Services',
@@ -141,13 +236,13 @@ export const siteUpdates: SiteUpdate[] = [
     date: '2026-12-13',
     title: 'FlagView multiview tool',
     category: 'Tools',
-    summary: 'A four-channel flag comparison workspace with synchronized zoom, pan, and vexillology specs.',
+    summary: 'A six-channel flag comparison workspace with synchronized zoom, pan, and vexillology specs.',
     href: '/flagview',
     items: [
-      'Compare up to four countries or territories at once in crisp vector SVG.',
+      'Compare up to six countries, territories, or U.S. states at once in crisp vector SVG.',
       'Synchronize zoom and pan to inspect coats of arms, cantons, and proportions.',
-      'Switch between 2x2, 1+3 focus, side-by-side, and 1x1 layouts.',
-      'Browse 250 territories with search, region filters, and famous confusable matchups.',
+      'Switch between 3x2 six, 2x2, 1+5 focus, 1+3 focus, side-by-side, and 1x1 layouts.',
+      'Browse 300 flags with search, region filters, and famous confusable matchups.',
     ],
   },
   {

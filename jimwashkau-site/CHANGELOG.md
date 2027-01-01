@@ -2,6 +2,42 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2026-12-31
+
+### Added
+
+- Added `/new-year` (also `/nye`, `/newyear`, and `/2027`), a New Year countdown that features the next midnight around the world. The page lists 310 cities, holds each wave briefly after midnight, syncs to the site time service with a device-clock fallback, and after the last 2027 midnight stays as a world clock counting down to 1 January 2028.
+
+## 2026-12-30
+
+### Added
+
+- Updated `/suno-mp3` and its download to Suno MP3 Downloader v1.2.0, adding popup track search by title, artist, or style tag.
+- Added 109 city flags to FlagView, bringing the tool to 409 flags. The set covers 33 U.S. cities, 21 other North American cities, and 55 European cities, each with a current flag, a usable license, and a self-hosted SVG. The selector has All flags, Countries, States, and Cities filters, plus the region and city-group filters. Country and state flags still load from FlagCDN. CC BY and CC BY-SA city files are listed in the FlagView city flag credits note.
+
+### Fixed
+
+- FlagView ignores a flag image that finishes loading after the channel has already switched to another flag, and a missing flag file shows a placeholder in the channel and the selector.
+
+## 2026-12-29
+
+### Added
+
+- Added zoom to SnapMark at `/markup` (also `/MarkUp`) so a loaded image can be enlarged up to 1600% of the fitted view. Zoom in and out with the on-screen controls, mouse wheel, pinch, or `+` / `-`; click the percentage or press `0` to fit again. Pan with scroll, Space-drag, middle-drag, or a two-finger drag. Markup tools keep working while zoomed.
+
+## 2026-12-28
+
+### Changed
+
+- Expanded FlagView MultiView from four channels to six, including a 1+5 focus layout with one large flag and five smaller ones. The existing 2x2 Quad, 1+3 Focus, Side-by-Side, and 1x1 Full layouts remain available.
+- Kept CH 01 as the large flag in FlagView 1+3 Focus and 1+5 Focus. Selecting or changing a side channel no longer moves that channel into the large pane.
+
+## 2026-12-27
+
+### Added
+
+- Added all 50 U.S. state flags to FlagView so each state can be browsed, searched, and opened in the four-channel comparison view. State flags use ISO 3166-2 codes (`us-tx` and similar) and public-domain FlagCDN vector SVGs sourced from Wikimedia Commons.
+
 ## 2026-12-25
 
 ### Added

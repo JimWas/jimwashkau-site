@@ -29,7 +29,7 @@ export default function FlagView() {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <span className="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-600 lg:inline">
-            250 territories / vector
+            409 flags / vector
           </span>
           <a
             href="/flagview/engine.html"

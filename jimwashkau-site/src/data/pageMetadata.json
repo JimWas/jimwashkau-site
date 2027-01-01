@@ -74,11 +74,11 @@
   {
     "path": "/flagview",
     "title": "FlagView | Multiview Flag Comparison Tool",
-    "description": "Compare up to four flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories in crisp vector SVG.",
-    "headline": "FOUR FLAGS. ONE SCREEN.",
+    "description": "Compare up to six flags side by side with synchronized zoom, pan, and vexillology specs. 250 countries and territories, all 50 U.S. state flags, and 109 city flags in crisp vector SVG.",
+    "headline": "SIX FLAGS. ONE SCREEN.",
     "label": "FlagView",
     "mark": "FLAG",
-    "image": "/social/flagview-49e872b842e4.png"
+    "image": "/social/flagview-9a4a669481bd.png"
   },
   {
     "path": "/markup",
@@ -108,7 +108,7 @@
   {
     "path": "/suno-mp3",
     "title": "Suno MP3 Downloader | Save Suno Songs as MP3",
-    "description": "A private Chrome extension that finds Suno tracks, decrypts the stream in your browser, and saves tagged MP3s with cover art and lyrics. Free download for Chrome.",
+    "description": "A private Chrome extension that finds Suno tracks, searches them by title, artist, or style, decrypts the stream in your browser, and saves tagged MP3s with cover art and lyrics. Free download for Chrome.",
     "headline": "KEEP THE MUSIC. TAKE IT WITH YOU.",
     "label": "Suno MP3 Downloader",
     "mark": "MP3",
@@ -413,5 +413,19 @@
     "label": "Personal bills",
     "mark": "BILLS",
     "image": "/social/bills-a9dfc7f49071.png"
+  },
+  {
+    "path": "/new-year",
+    "title": "New Year 2027 Countdown | JimWashkau.com",
+    "description": "Follow New Year 2027 around the world. The next city or tied group of cities is featured until midnight, then the countdown continues as a world clock toward 2028.",
+    "headline": "MIDNIGHT AROUND THE WORLD.",
+    "label": "New Year countdown",
+    "mark": "NYE",
+    "aliases": [
+      "/nye",
+      "/newyear",
+      "/2027"
+    ],
+    "image": "/social/new-year-003b241a5837.png"
   }
 ]

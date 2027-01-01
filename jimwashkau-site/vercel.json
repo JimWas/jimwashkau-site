@@ -117,6 +117,22 @@
       "destination": "/radio/index.html"
     },
     {
+      "source": "/start",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/start/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dashboard/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/apps",
       "destination": "/apps/index.html"
     },
@@ -531,6 +547,38 @@
     {
       "source": "/RapidMorseCode/",
       "destination": "/RapidMorseCode/index.html"
+    },
+    {
+      "source": "/new-year",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/new-year/",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/nye",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/nye/",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/newyear",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/newyear/",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/2027",
+      "destination": "/new-year/index.html"
+    },
+    {
+      "source": "/2027/",
+      "destination": "/new-year/index.html"
     },
     {
       "source": "/(.*)",

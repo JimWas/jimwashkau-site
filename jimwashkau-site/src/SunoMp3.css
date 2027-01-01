@@ -1132,6 +1132,25 @@
   font-style: normal;
 }
 
+.suno-mini-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 236, 216, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 247, 234, 0.035);
+  color: var(--suno-faint);
+  font-size: 8.5px;
+  line-height: 1.2;
+}
+
+.suno-mini-search svg {
+  flex: none;
+  color: var(--suno-gold);
+}
+
 .suno-mini-row {
   display: flex;
   align-items: center;

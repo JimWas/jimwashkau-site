@@ -57,6 +57,25 @@
       background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
     }
 
+    /* Zoom viewport: scroll to pan when the image is larger than the window */
+    #zoomViewport {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    /* Grow with the zoomed image so overflow can scroll to every edge */
+    #zoomInner {
+      width: max-content;
+      height: max-content;
+    }
+    #zoomViewport.is-panning,
+    #zoomViewport.is-panning * {
+      cursor: grabbing !important;
+    }
+    #zoomControls button {
+      min-width: 40px;
+      min-height: 40px;
+    }
+
     /* Custom slim range slider */
     input[type="range"].stroke-slider {
       -webkit-appearance: none;
@@ -247,10 +266,11 @@
   </header>
 
   <!-- Main Workspace -->
-  <main id="workspace" class="relative flex-1 flex items-center justify-center p-3 sm:p-6 overflow-hidden bg-zinc-950">
+  <main id="workspace" class="relative flex-1 overflow-hidden bg-zinc-950">
 
     <!-- Empty State -->
-    <div id="emptyState" class="w-full max-w-lg rounded-2xl border-2 border-dashed border-zinc-800 bg-zinc-900/40 p-8 sm:p-10 text-center transition-all duration-150">
+    <div id="emptyState" class="absolute inset-0 flex items-center justify-center p-3 sm:p-6">
+    <div id="emptyDropCard" class="w-full max-w-lg rounded-2xl border-2 border-dashed border-zinc-800 bg-zinc-900/40 p-8 sm:p-10 text-center transition-all duration-150">
       <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-inner">
         <svg class="w-7 h-7 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
@@ -289,17 +309,48 @@
         </button>
       </div>
     </div>
+    </div>
 
-    <!-- Layered Canvas Stage (hidden until image or blank canvas loaded) -->
-    <div id="canvasStage" class="hidden relative rounded-lg overflow-hidden shadow-2xl shadow-black/70 ring-1 ring-zinc-800 canvas-backdrop">
-      <!-- Background screenshot layer -->
-      <canvas id="bgCanvas" class="block w-full h-full pointer-events-none"></canvas>
-      <!-- Permanent annotation layer -->
-      <canvas id="drawCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-      <!-- Live preview / interactive layer -->
-      <canvas id="previewCanvas" class="absolute inset-0 w-full h-full touch-none cursor-crosshair"></canvas>
-      <!-- Inline text input overlay -->
-      <textarea id="textOverlayInput" class="hidden" rows="1" placeholder="Type text..."></textarea>
+    <!-- Scrollable zoom viewport (hidden until image or blank canvas loaded) -->
+    <div id="zoomViewport" class="hidden absolute inset-0 overflow-auto">
+      <div id="zoomInner" class="min-w-full min-h-full flex items-center justify-center p-3 sm:p-6 pb-28 sm:pb-32">
+        <!-- Layered Canvas Stage -->
+        <div id="canvasStage" class="relative rounded-lg overflow-hidden shadow-2xl shadow-black/70 ring-1 ring-zinc-800 canvas-backdrop shrink-0">
+          <!-- Background screenshot layer -->
+          <canvas id="bgCanvas" class="block w-full h-full pointer-events-none"></canvas>
+          <!-- Permanent annotation layer -->
+          <canvas id="drawCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <!-- Live preview / interactive layer -->
+          <canvas id="previewCanvas" class="absolute inset-0 w-full h-full touch-none cursor-crosshair"></canvas>
+          <!-- Inline text input overlay -->
+          <textarea id="textOverlayInput" class="hidden" rows="1" placeholder="Type text..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zoom controls: usable on desktop and phones -->
+    <div id="zoomControls" class="hidden fixed top-[4.25rem] right-3 z-30 max-sm:top-auto max-sm:bottom-[5.85rem] flex items-center gap-0.5 rounded-2xl bg-zinc-900/95 border border-zinc-800 shadow-2xl shadow-black/70 backdrop-blur-md p-1">
+      <button id="zoomOutBtn" type="button" title="Zoom out (−)" aria-label="Zoom out"
+        class="p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-35 disabled:hover:bg-transparent transition">
+        <svg class="w-4 h-4 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+          <path d="M8 11h6" />
+        </svg>
+      </button>
+      <button id="zoomFitBtn" type="button" title="Fit image (0)" aria-label="Reset zoom to fit"
+        class="px-2 min-w-[3.25rem] rounded-xl text-[11px] font-semibold tabular-nums text-zinc-200 hover:bg-zinc-800 transition">
+        <span id="zoomLevelLabel">100%</span>
+      </button>
+      <button id="zoomInBtn" type="button" title="Zoom in (+)" aria-label="Zoom in"
+        class="p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-35 disabled:hover:bg-transparent transition">
+        <svg class="w-4 h-4 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+          <path d="M11 8v6" />
+          <path d="M8 11h6" />
+        </svg>
+      </button>
     </div>
 
     <!-- Full-screen Drag Overlay when dragging over an active canvas -->
@@ -417,9 +468,16 @@
       const fileInput = document.getElementById('fileInput');
       const workspace = document.getElementById('workspace');
       const emptyState = document.getElementById('emptyState');
+      const emptyDropCard = document.getElementById('emptyDropCard');
+      const zoomViewport = document.getElementById('zoomViewport');
       const canvasStage = document.getElementById('canvasStage');
       const dragOverlay = document.getElementById('dragOverlay');
       const floatingToolbar = document.getElementById('floatingToolbar');
+      const zoomControls = document.getElementById('zoomControls');
+      const zoomOutBtn = document.getElementById('zoomOutBtn');
+      const zoomInBtn = document.getElementById('zoomInBtn');
+      const zoomFitBtn = document.getElementById('zoomFitBtn');
+      const zoomLevelLabel = document.getElementById('zoomLevelLabel');
       const dimensionsLabel = document.getElementById('dimensionsLabel');
 
       const bgCanvas = document.getElementById('bgCanvas');
@@ -456,6 +514,23 @@
       let hasCanvas = false;
       let canvasWidth = 1280;
       let canvasHeight = 720;
+
+      // userZoom 1 = fit-to-window. Max 16 (1600%) so fine detail is inspectable.
+      const MIN_ZOOM = 0.5;
+      const MAX_ZOOM = 16;
+      const ZOOM_STEP = 1.25;
+      let userZoom = 1;
+      let isSpacePanning = false;
+      let isPointerPanning = false;
+      let panStartX = 0;
+      let panStartY = 0;
+      let panScrollLeft = 0;
+      let panScrollTop = 0;
+      const activePointers = new Map();
+      let pinchStartDistance = 0;
+      let pinchStartZoom = 1;
+      let pinchActive = false;
+      let pinchLastMid = null;
 
       let currentTool = 'pen';
       let currentColor = '#ef4444';
@@ -497,19 +572,76 @@
       }
 
       // ---------- Canvas Sizing & Layout ----------
-      function fitStageToViewport() {
-        if (!hasCanvas) return;
+      function getFitScale() {
         const padX = window.innerWidth < 640 ? 24 : 56;
         const padY = window.innerWidth < 640 ? 110 : 128; // leave room for floating toolbar
-        const availW = Math.max(160, workspace.clientWidth - padX);
-        const availH = Math.max(120, workspace.clientHeight - padY);
+        const availW = Math.max(160, zoomViewport.clientWidth - padX);
+        const availH = Math.max(120, zoomViewport.clientHeight - padY);
+        return Math.min(availW / canvasWidth, availH / canvasHeight, 1);
+      }
 
-        const scale = Math.min(availW / canvasWidth, availH / canvasHeight, 1);
+      function clampZoom(value) {
+        return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
+      }
+
+      function updateZoomControls() {
+        const pct = Math.round(userZoom * 100);
+        zoomLevelLabel.textContent = pct + '%';
+        zoomOutBtn.disabled = !hasCanvas || userZoom <= MIN_ZOOM + 0.001;
+        zoomInBtn.disabled = !hasCanvas || userZoom >= MAX_ZOOM - 0.001;
+        zoomFitBtn.disabled = !hasCanvas;
+        zoomLevelLabel.classList.toggle('text-sky-400', hasCanvas && Math.abs(userZoom - 1) > 0.01);
+        zoomLevelLabel.classList.toggle('text-zinc-200', !hasCanvas || Math.abs(userZoom - 1) <= 0.01);
+      }
+
+      function fitStageToViewport() {
+        if (!hasCanvas) return;
+        const scale = getFitScale() * userZoom;
         const displayW = Math.max(1, Math.round(canvasWidth * scale));
         const displayH = Math.max(1, Math.round(canvasHeight * scale));
 
         canvasStage.style.width = displayW + 'px';
         canvasStage.style.height = displayH + 'px';
+        updateZoomControls();
+      }
+
+      function zoomAtPoint(nextZoom, clientX, clientY) {
+        if (!hasCanvas) return;
+        if (activeTextPos) commitTextOverlay();
+
+        const clamped = clampZoom(nextZoom);
+        if (Math.abs(clamped - userZoom) < 0.0001) {
+          updateZoomControls();
+          return;
+        }
+
+        const stageRect = canvasStage.getBoundingClientRect();
+        const viewRect = zoomViewport.getBoundingClientRect();
+        const focusX = clientX == null ? viewRect.left + viewRect.width / 2 : clientX;
+        const focusY = clientY == null ? viewRect.top + viewRect.height / 2 : clientY;
+        const relX = stageRect.width > 0 ? (focusX - stageRect.left) / stageRect.width : 0.5;
+        const relY = stageRect.height > 0 ? (focusY - stageRect.top) / stageRect.height : 0.5;
+
+        userZoom = clamped;
+        fitStageToViewport();
+
+        const nextRect = canvasStage.getBoundingClientRect();
+        const nextFocusX = nextRect.left + relX * nextRect.width;
+        const nextFocusY = nextRect.top + relY * nextRect.height;
+        zoomViewport.scrollLeft += nextFocusX - focusX;
+        zoomViewport.scrollTop += nextFocusY - focusY;
+      }
+
+      function zoomBy(factor, clientX, clientY) {
+        zoomAtPoint(userZoom * factor, clientX, clientY);
+      }
+
+      function resetZoom() {
+        if (!hasCanvas) return;
+        userZoom = 1;
+        fitStageToViewport();
+        zoomViewport.scrollLeft = 0;
+        zoomViewport.scrollTop = 0;
       }
 
       function initCanvasDimensions(width, height) {
@@ -526,12 +658,16 @@
         previewCtx.clearRect(0, 0, canvasWidth, canvasHeight);
 
         hasCanvas = true;
+        userZoom = 1;
         emptyState.classList.add('hidden');
-        canvasStage.classList.remove('hidden');
+        zoomViewport.classList.remove('hidden');
+        zoomControls.classList.remove('hidden');
         floatingToolbar.classList.remove('hidden');
 
         dimensionsLabel.textContent = `${canvasWidth} × ${canvasHeight}px`;
         fitStageToViewport();
+        zoomViewport.scrollLeft = 0;
+        zoomViewport.scrollTop = 0;
 
         // Reset history with a clean empty annotation layer
         history = [];
@@ -619,16 +755,19 @@
       function resetAll() {
         commitTextOverlay();
         hasCanvas = false;
+        userZoom = 1;
         history = [];
         historyIndex = -1;
         bgCtx.clearRect(0, 0, canvasWidth, canvasHeight);
         drawCtx.clearRect(0, 0, canvasWidth, canvasHeight);
         previewCtx.clearRect(0, 0, canvasWidth, canvasHeight);
-        canvasStage.classList.add('hidden');
+        zoomViewport.classList.add('hidden');
+        zoomControls.classList.add('hidden');
         floatingToolbar.classList.add('hidden');
         emptyState.classList.remove('hidden');
         dimensionsLabel.textContent = 'Paste or drop an image';
         updateActionButtons();
+        updateZoomControls();
       }
 
       function updateActionButtons() {
@@ -652,6 +791,10 @@
       }
 
       function updateCursor() {
+        if (isSpacePanning || isPointerPanning) {
+          previewCanvas.style.cursor = 'grab';
+          return;
+        }
         if (currentTool === 'text') {
           previewCanvas.style.cursor = 'text';
         } else if (currentTool === 'eraser') {
@@ -869,9 +1012,77 @@
       });
 
       // ---------- Pointer Drawing Events (Mouse + Touch) ----------
+      function pointerDistance(a, b) {
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        return Math.hypot(dx, dy);
+      }
+
+      function pointerMidpoint(a, b) {
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      }
+
+      function cancelActiveStroke() {
+        if (!isDrawing) return;
+        const wasErasing = currentTool === 'eraser';
+        isDrawing = false;
+        currentPoints = [];
+        previewCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+        // Eraser writes directly to the annotation layer, so restore the last snapshot.
+        if (wasErasing && historyIndex >= 0) {
+          drawCtx.putImageData(history[historyIndex], 0, 0);
+        }
+      }
+
+      function beginPan(clientX, clientY) {
+        isPointerPanning = true;
+        panStartX = clientX;
+        panStartY = clientY;
+        panScrollLeft = zoomViewport.scrollLeft;
+        panScrollTop = zoomViewport.scrollTop;
+        zoomViewport.classList.add('is-panning');
+        updateCursor();
+      }
+
+      function movePan(clientX, clientY) {
+        if (!isPointerPanning) return;
+        zoomViewport.scrollLeft = panScrollLeft - (clientX - panStartX);
+        zoomViewport.scrollTop = panScrollTop - (clientY - panStartY);
+      }
+
+      function endPan() {
+        if (!isPointerPanning) return;
+        isPointerPanning = false;
+        zoomViewport.classList.remove('is-panning');
+        updateCursor();
+      }
+
       function handlePointerDown(e) {
         if (!hasCanvas) return;
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.button !== 0 && e.pointerType === 'mouse' && e.button !== 1) return;
+
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { previewCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+        if (activePointers.size === 2) {
+          cancelActiveStroke();
+          endPan();
+          const pts = Array.from(activePointers.values());
+          pinchActive = true;
+          pinchStartDistance = Math.max(1, pointerDistance(pts[0], pts[1]));
+          pinchStartZoom = userZoom;
+          pinchLastMid = pointerMidpoint(pts[0], pts[1]);
+          try { previewCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+          e.preventDefault();
+          return;
+        }
+
+        if (e.button === 1 || isSpacePanning) {
+          e.preventDefault();
+          beginPan(e.clientX, e.clientY);
+          previewCanvas.setPointerCapture(e.pointerId);
+          return;
+        }
 
         const { x, y } = getCanvasCoords(e.clientX, e.clientY);
 
@@ -911,6 +1122,28 @@
       }
 
       function handlePointerMove(e) {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        if (pinchActive && activePointers.size >= 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.max(1, pointerDistance(pts[0], pts[1]));
+          const mid = pointerMidpoint(pts[0], pts[1]);
+          zoomAtPoint(pinchStartZoom * (dist / pinchStartDistance), mid.x, mid.y);
+          if (pinchLastMid) {
+            zoomViewport.scrollLeft -= mid.x - pinchLastMid.x;
+            zoomViewport.scrollTop -= mid.y - pinchLastMid.y;
+          }
+          pinchLastMid = mid;
+          return;
+        }
+
+        if (isPointerPanning) {
+          movePan(e.clientX, e.clientY);
+          return;
+        }
+
         if (!isDrawing || !hasCanvas) return;
         const { x, y } = getCanvasCoords(e.clientX, e.clientY);
 
@@ -950,6 +1183,18 @@
       }
 
       function handlePointerUp(e) {
+        activePointers.delete(e.pointerId);
+        if (pinchActive) {
+          if (activePointers.size < 2) {
+            pinchActive = false;
+            pinchLastMid = null;
+          }
+          return;
+        }
+        if (isPointerPanning) {
+          endPan();
+          return;
+        }
         if (!isDrawing) return;
         isDrawing = false;
 
@@ -1037,7 +1282,7 @@
         if (hasCanvas) {
           dragOverlay.classList.remove('hidden');
         } else {
-          emptyState.classList.add('drop-active');
+          emptyDropCard.classList.add('drop-active');
         }
       });
 
@@ -1050,7 +1295,7 @@
         dragCounter = Math.max(0, dragCounter - 1);
         if (dragCounter === 0) {
           dragOverlay.classList.add('hidden');
-          emptyState.classList.remove('drop-active');
+          emptyDropCard.classList.remove('drop-active');
         }
       });
 
@@ -1058,7 +1303,7 @@
         e.preventDefault();
         dragCounter = 0;
         dragOverlay.classList.add('hidden');
-        emptyState.classList.remove('drop-active');
+        emptyDropCard.classList.remove('drop-active');
 
         const files = e.dataTransfer?.files;
         if (files && files.length > 0) {
@@ -1086,7 +1331,41 @@
           return;
         }
 
-        if (!hasCanvas || isMod || e.altKey) return;
+        if (e.key === ' ' && hasCanvas) {
+          const focused = document.activeElement;
+          const tag = focused && focused.tagName;
+          if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+            return;
+          }
+          if (!isSpacePanning) {
+            isSpacePanning = true;
+            updateCursor();
+          }
+          e.preventDefault();
+          return;
+        }
+
+        if (!hasCanvas) return;
+
+        if (!isMod && !e.altKey) {
+          if (e.key === '+' || e.key === '=') {
+            e.preventDefault();
+            zoomBy(ZOOM_STEP);
+            return;
+          }
+          if (e.key === '-' || e.key === '_') {
+            e.preventDefault();
+            zoomBy(1 / ZOOM_STEP);
+            return;
+          }
+          if (e.key === '0') {
+            e.preventDefault();
+            resetZoom();
+            return;
+          }
+        }
+
+        if (isMod || e.altKey) return;
 
         switch (e.key.toLowerCase()) {
           case 'p': setTool('pen'); break;
@@ -1097,6 +1376,19 @@
           case 't': setTool('text'); break;
           case 'e': setTool('eraser'); break;
         }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === ' ') {
+          isSpacePanning = false;
+          if (!isPointerPanning) updateCursor();
+        }
+      });
+
+      window.addEventListener('blur', () => {
+        isSpacePanning = false;
+        endPan();
+        updateCursor();
       });
 
       // ---------- UI Event Bindings ----------
@@ -1134,11 +1426,50 @@
         fileInput.value = '';
       });
 
+      zoomInBtn.addEventListener('click', () => zoomBy(ZOOM_STEP));
+      zoomOutBtn.addEventListener('click', () => zoomBy(1 / ZOOM_STEP));
+      zoomFitBtn.addEventListener('click', resetZoom);
+
+      zoomViewport.addEventListener('wheel', (e) => {
+        if (!hasCanvas) return;
+        if (e.deltaY === 0) {
+          if (e.deltaX) {
+            zoomViewport.scrollLeft += e.deltaX;
+            e.preventDefault();
+          }
+          return;
+        }
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        zoomBy(factor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      zoomViewport.addEventListener('pointerdown', (e) => {
+        if (!hasCanvas) return;
+        if (e.target === previewCanvas || previewCanvas.contains(e.target)) return;
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (userZoom > 1.01 || e.pointerType !== 'mouse') {
+          beginPan(e.clientX, e.clientY);
+          zoomViewport.setPointerCapture(e.pointerId);
+        }
+      });
+      zoomViewport.addEventListener('pointermove', (e) => {
+        if (isPointerPanning && !previewCanvas.hasPointerCapture?.(e.pointerId)) {
+          movePan(e.clientX, e.clientY);
+        }
+      });
+      function endViewportPan() {
+        if (isPointerPanning && activePointers.size === 0) endPan();
+      }
+      zoomViewport.addEventListener('pointerup', endViewportPan);
+      zoomViewport.addEventListener('pointercancel', endViewportPan);
+
       window.addEventListener('resize', fitStageToViewport);
 
       // Initialize UI indicators
       setColor(currentColor);
       updateSizePreview();
+      updateZoomControls();
     })();
   </script>
 </body>
