@@ -38,6 +38,12 @@ All notable website changes should be documented here. Keep the newest entry at 
 
 - Added all 50 U.S. state flags to FlagView so each state can be browsed, searched, and opened in the four-channel comparison view. State flags use ISO 3166-2 codes (`us-tx` and similar) and public-domain FlagCDN vector SVGs sourced from Wikimedia Commons.
 
+## 2026-12-25
+
+### Added
+
+- Added `/rewind-revival` (also `/rewind`), a public landing page for Rewind Revival VHS and home-video digitizing, restoration, and share-ready edits, with starting package prices, a quote calculator, and email contact. VHS and VHS-C are the initial formats; MiniDV, Video8, Hi8, and other formats are assessed by request.
+
 ## 2026-12-24
 
 ### Added

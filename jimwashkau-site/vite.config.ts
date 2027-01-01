@@ -8,6 +8,7 @@ import { renderWritingPage, writingJsonLd } from './src/data/writingPage.ts'
 import { houstonGuideJsonLd, renderHoustonGuidePage } from './src/data/houstonLocalsGuide.ts'
 import { picnicPostJsonLd, renderPicnicPostPage } from './src/data/christmasPicnicPost.ts'
 import { renderTexasRegistrationPage, texasRegistrationJsonLd } from './src/data/texasCarRegistrationGuide.ts'
+import { renderRewindRevivalPage, rewindRevivalJsonLd } from './src/data/rewindRevival.ts'
 import { findPage, renderPreviewHtml } from './scripts/page-previews.mjs'
 
 function withCrawlableExtras<T extends { path: string }>(page: T) {
@@ -37,6 +38,13 @@ function withCrawlableExtras<T extends { path: string }>(page: T) {
       ...page,
       headHtml: `<script type="application/ld+json" id="texas-registration-jsonld">${texasRegistrationJsonLd()}</script>`,
       rootHtml: renderTexasRegistrationPage(),
+    }
+  }
+  if (page.path === '/rewind-revival') {
+    return {
+      ...page,
+      headHtml: `<script type="application/ld+json" id="rewind-revival-jsonld">${rewindRevivalJsonLd()}</script>`,
+      rootHtml: renderRewindRevivalPage(),
     }
   }
   return page

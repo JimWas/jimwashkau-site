@@ -26,6 +26,10 @@ The build runs `scripts/build-radio-preview.mjs` after Vite to create `dist/radi
 
 `/houston-locals-guide` and `/texas-car-registration-guide` are standalone public guides. Each has a React page, crawlable HTML in the page preview build, JSON-LD, sitemap coverage, and Vercel rewrites for the canonical path plus a `/guides/...` alias. The Texas registration guide content lives in `src/data/texasCarRegistrationGuide.ts`. Confirm fees and county office rules against official TxDMV and county sources when updating that page.
 
+## Rewind Revival
+
+`/rewind-revival` (alias `/rewind`) is the public landing page for Rewind Revival tape digitizing. Page copy lives in `src/data/rewindRevival.ts`. The page has crawlable HTML, JSON-LD, sitemap coverage, and Vercel rewrites. Contact uses the site email `contact@jimwashkau.com` because the microsite source left a placeholder.
+
 ## Screenshot Annotator
 
 `/flagview` (alias `/FlagView`) is the FlagView multiview comparison tool. The standalone engine lives at `public/flagview/engine.html`. The React route iframes that document. MultiView has six channels (CH 01–06) with layouts for 3x2 Six, 2x2 Quad, 1+5 Focus, 1+3 Focus, Side-by-Side, and 1x1 Full. In both Focus layouts, CH 01 stays the large pane; selecting a side channel does not move it into that pane. Flag images load from FlagCDN SVGs for countries, territories, and the 50 U.S. states: ISO 3166-1 codes for countries and territories, and ISO 3166-2 codes such as `us-tx` for states. City flags use UN/LOCODE codes such as `ushou` and self-hosted SVGs under `public/flagview/flags/cities/`. The selector has All flags, Countries, States, and Cities filters. Region filters and the U.S. Cities, North America Cities, and Europe Cities filters stay available under those. The shipped set is 409 flags: 250 countries and territories, 50 state flags, and 109 city flags. City source and license records are in `public/flagview/flags/cities/sources.json`. The page is in sitemap and metadata.
