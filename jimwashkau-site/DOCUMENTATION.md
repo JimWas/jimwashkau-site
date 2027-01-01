@@ -32,6 +32,8 @@ The build runs `scripts/build-radio-preview.mjs` after Vite to create `dist/radi
 
 `/markup` (alias `/MarkUp`) is the SnapMark screenshot annotator. The standalone tool lives at `public/markup/tool.html`. The React route loads that document as the full page so paste, drag-and-drop, and clipboard copy keep working. After an image loads, SnapMark can zoom from 50% to 1600% of the fitted view. Zoom controls sit at the top right; wheel, pinch, and `+` / `-` also zoom, and the percentage button or `0` fits again. Pan with overflow scroll, Space-drag, middle-drag, or a two-finger drag. Annotation coordinates still map from the displayed canvas, so drawing tools work while zoomed. Vercel rewrites both casings to `/markup/index.html`. The page is in sitemap and metadata, and the homepage top menu links it from Tools.
 
+`/ChezCuriosity` (alias `/chezcuriosity`) is the Chez Curiosity: Sol Noir browser game. The self-contained game lives at `public/ChezCuriosity/game.html`. The React route loads that document as the full page so the canvas, controls, Web Audio jazz, and Google Fonts keep working. Vercel rewrites both casings and trailing-slash variants to `/ChezCuriosity/index.html`. The page is in sitemap and metadata.
+
 The homepage top menu lives in `src/SiteNav.tsx`. Desktop keeps the existing links and adds a compact Tools dropdown. Below the `xl` breakpoint the same links, including every tool, open from a menu button.
 
 ## Development Workflow

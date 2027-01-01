@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chez Curiosity: Sol Noir</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brass: #d9a452;
+      --brass-bright: #f8d284;
+      --brass-dark: #875d1f;
+      --rust: #9b4426;
+      --parchment: #f6ecd7;
+      --ink: #1e130c;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0d0604;
+      color: var(--parchment);
+      font-family: 'Josefin Sans', sans-serif;
+    }
+
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+    .font-ticket { font-family: 'Courier Prime', monospace; }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Subtle warm film noir vignette - no hard boxes */
+    .noir-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse at 50% 44%, transparent 58%, rgba(10, 4, 2, 0.58) 100%),
+        repeating-linear-gradient(0deg, rgba(255, 224, 170, 0.012) 0px, rgba(0, 0, 0, 0.02) 2px, transparent 4px);
+    }
+
+    #ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 14px 12px;
+    }
+
+    .pointer-auto { pointer-events: auto; }
+
+    /* Sleek translucent top ribbon */
+    .top-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 14px;
+      background: linear-gradient(180deg, rgba(24, 13, 8, 0.78) 0%, rgba(16, 8, 5, 0.62) 100%);
+      border: 1px solid rgba(217, 164, 82, 0.45);
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .ribbon-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .vip-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(112, 34, 24, 0.75);
+      border: 1px solid rgba(248, 210, 132, 0.45);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brass-bright);
+      white-space: nowrap;
+    }
+
+    .patience-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      color: #e9d2aa;
+    }
+    .patience-track {
+      width: 60px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(217, 164, 82, 0.5);
+      overflow: hidden;
+    }
+    .patience-fill {
+      height: 100%;
+      width: 100%;
+      background: #4fa85a;
+      transition: width 0.15s linear, background 0.25s ease;
+    }
+
+    .ticket-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(246, 236, 215, 0.94);
+      color: var(--ink);
+      border: 1px solid var(--brass-dark);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      white-space: nowrap;
+    }
+
+    .ing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fffaf0;
+      border: 1px solid #c3a16e;
+      color: #24150c;
+    }
+    .ing-pill.done {
+      background: #2f6f3b;
+      border-color: #1f4d28;
+      color: #f8f2e4;
+      text-decoration: line-through;
+    }
+
+    .francs-pill {
+      font-family: 'Courier Prime', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--brass-bright);
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(14, 7, 4, 0.72);
+      border: 1px solid rgba(217, 164, 82, 0.5);
+      white-space: nowrap;
+    }
+
+    /* Compact centered bottom dock */
+    .bottom-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .stage-pill {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--brass-bright);
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(22, 11, 7, 0.72);
+      border: 1px solid rgba(217, 164, 82, 0.42);
+      backdrop-filter: blur(6px);
+    }
+
+    .dock-pill {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(24, 13, 8, 0.80) 0%, rgba(14, 7, 4, 0.88) 100%);
+      border: 1px solid rgba(217, 164, 82, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-deco {
+      background: linear-gradient(180deg, #3e2516 0%, #22130a 100%);
+      border: 1px solid var(--brass);
+      color: var(--parchment);
+      font-family: 'Josefin Sans', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 7px 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #120904;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-deco:hover:not(:disabled) { filter: brightness(1.18); border-color: var(--brass-bright); }
+    .btn-deco:active:not(:disabled) { transform: translateY(2px); }
+    .btn-deco:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-icon {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #f6c970 0%, #bd7f24 100%);
+      border: 1px solid #fff2cc;
+      color: #1c1108;
+      box-shadow: 0 2px 0 #5b3809, 0 0 14px rgba(246, 201, 112, 0.32);
+    }
+
+    .btn-power {
+      background: linear-gradient(180deg, #27373c 0%, #141e21 100%);
+      border: 1px solid #82d9dc;
+      color: #f6f0de;
+    }
+    .btn-power.active {
+      background: linear-gradient(180deg, #c28022 0%, #6d430a 100%);
+      border-color: #fff2cc;
+      box-shadow: 0 0 14px rgba(255, 208, 108, 0.65);
+    }
+
+    .charge-badge {
+      background: #140b07;
+      border: 1px solid var(--brass-bright);
+      color: var(--brass-bright);
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* Modals */
+    .deco-card {
+      background: linear-gradient(180deg, rgba(28, 15, 9, 0.94) 0%, rgba(14, 7, 4, 0.96) 100%);
+      border: 1.5px solid var(--brass);
+      box-shadow: 0 0 0 1px rgba(248, 210, 132, 0.16) inset, 0 18px 50px rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at center, rgba(24, 11, 6, 0.42) 0%, rgba(8, 3, 2, 0.82) 100%);
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      max-width: 500px;
+      width: 100%;
+      padding: 22px 24px;
+      text-align: center;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .receipt-paper {
+      background: linear-gradient(180deg, #fbf4e4 0%, #ecdcc0 100%);
+      color: #1f140d;
+      border: 2px solid var(--brass-dark);
+      border-radius: 12px;
+      padding: 20px 22px;
+      max-width: 390px;
+      width: 100%;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.85);
+      text-align: left;
+    }
+    .receipt-row { display: flex; justify-content: space-between; font-family: 'Courier Prime', monospace; font-size: 12.5px; padding: 3px 0; }
+    .receipt-divider { border-top: 1px dashed #8a6c44; margin: 8px 0; }
+
+    .tab-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 164, 82, 0.4);
+      background: rgba(0, 0, 0, 0.45);
+      color: #d6be96;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #f6c970 0%, #bd7f24 100%);
+      color: #1a1008;
+      border-color: #fff2cc;
+    }
+
+    .upgrade-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(12, 6, 4, 0.72);
+      border: 1px solid rgba(217, 164, 82, 0.32);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    #toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 40;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(20, 10, 6, 0.92);
+      border: 1px solid var(--brass-bright);
+      color: var(--brass-bright);
+      font-family: 'Courier Prime', monospace;
+      font-size: 11.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 780px) {
+      .top-ribbon {
+        border-radius: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .ticket-inline { flex-wrap: wrap; justify-content: center; }
+      .dock-pill { border-radius: 18px; padding: 7px 10px; gap: 5px; }
+      .btn-deco { padding: 6px 9px; font-size: 10px; }
+      .dish-name-hide { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div class="noir-vignette"></div>
+  <div id="toast"></div>
+
+  <!-- SLEEK MINIMAL HUD -->
+  <div id="ui-layer">
+    <!-- Top Art Deco Glass Ribbon -->
+    <div id="top-hud" class="top-ribbon hidden pointer-auto">
+      <div class="ribbon-group">
+        <span class="vip-chip" id="ticket-vip">🎩 Syndicate Boss</span>
+        <div class="patience-wrap">
+          <div class="patience-track"><div class="patience-fill" id="patience-bar"></div></div>
+        </div>
+      </div>
+
+      <div class="ticket-inline">
+        <span class="font-display dish-name-hide" id="ticket-dish" style="font-size:13px; font-weight:800; color:#381a0b;">Gale Crater Tartare</span>
+        <div id="ticket-ings" style="display:inline-flex; gap:4px; align-items:center;"></div>
+      </div>
+
+      <div class="ribbon-group">
+        <span class="francs-pill">₣ <span id="hud-francs">0</span></span>
+        <button class="btn-deco btn-icon" onclick="openShop('upgrades')" title="JPL Black Market">⚙️</button>
+        <button class="btn-deco btn-icon" onclick="openShop('venue')" title="Speakeasy Renovations">🏛️</button>
+        <button class="btn-deco btn-icon" id="btn-audio-top" onclick="toggleAudio()" title="Toggle Noir Jazz">🔊</button>
+      </div>
+    </div>
+
+    <!-- Bottom Centered Pill Dock -->
+    <div id="bottom-hud" class="bottom-wrap hidden">
+      <div class="stage-pill" id="stage-indicator">Stage 1 • Chop Block</div>
+
+      <!-- STAGE 1: CHOP -->
+      <div id="dock-chop" class="dock-pill pointer-auto">
+        <button class="btn-deco btn-gold" onclick="requestSkycraneDrop()">🪂 Drop (D)</button>
+        <button class="btn-deco btn-power" id="btn-ingenuity" onclick="deployIngenuity()">
+          🚁 Ingenuity (I) <span class="charge-badge" id="chg-ingenuity">1</span>
+        </button>
+        <button class="btn-deco btn-power" id="btn-vacuum" onclick="triggerVacuum()">
+          🌪️ Dust Devil (V) <span class="charge-badge" id="chg-vacuum">1</span>
+        </button>
+        <button class="btn-deco" id="btn-next-cook" disabled onclick="enterCookStage()">Skillet →</button>
+      </div>
+
+      <!-- STAGE 2: COOK -->
+      <div id="dock-cook" class="dock-pill pointer-auto hidden">
+        <button class="btn-deco btn-gold" id="btn-heat"
+          onpointerdown="setHeatInput(true)"
+          onpointerup="setHeatInput(false)"
+          onpointerleave="setHeatInput(false)"
+          onpointercancel="setHeatInput(false)">
+          🔥 Hold Heat (Space)
+        </button>
+        <button class="btn-deco" onclick="tossPan()">🍳 Toss (T)</button>
+        <button class="btn-deco btn-power" id="btn-percy" onclick="triggerPerseverance()">
+          🤖 Percy Auto (P) <span class="charge-badge" id="chg-percy">1</span>
+        </button>
+        <button class="btn-deco btn-power" id="btn-moxie" onclick="triggerMoxie()">
+          ⚡ MOXIE (M) <span class="charge-badge" id="chg-moxie">1</span>
+        </button>
+        <button class="btn-deco" id="btn-next-plate" disabled onclick="enterPlateStage()">Plate →</button>
+      </div>
+
+      <!-- STAGE 3: PLATE -->
+      <div id="dock-plate" class="dock-pill pointer-auto hidden">
+        <button class="btn-deco" onclick="applyGarnish('Gold Leaf Dust', '✨')">✨ Gold Leaf</button>
+        <button class="btn-deco" onclick="applyGarnish('Micro-Greens', '🌿')">🌿 Micro-Greens</button>
+        <button class="btn-deco" onclick="applyGarnish('Nebula Reduction', '🍷')">🍷 Nebula Glaze</button>
+        <button class="btn-deco btn-gold" onclick="serveDish()">🛎️ Serve Dish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TITLE SCREEN -->
+  <div id="modal-title" class="modal-backdrop">
+    <div class="deco-card modal-card pointer-auto">
+      <div class="stage-pill" style="display:inline-block; margin-bottom:10px;">Gale Crater Speakeasy • Sol 1924</div>
+      <h1 class="font-display" style="margin:0; font-size:36px; line-height:1.08; color:var(--brass-bright);">
+        Chez Curiosity:<br><em style="font-size:27px; color:#f6ecd7;">Sol Noir</em>
+      </h1>
+      <p style="margin:12px 0 18px; font-size:13.5px; line-height:1.5; color:#e6d5b8;">
+        Cook haute cuisine beneath the Martian twilight sky with <strong>Chef Curiosity</strong>. Summon the <strong>Skycrane</strong>, deploy <strong>Ingenuity</strong>, clear rocks with a <strong>Dust Devil</strong>, let <strong>Perseverance</strong> watch the skillet, fire <strong>MOXIE</strong> bursts, and renovate your panoramic Mars dome.
+      </p>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button class="btn-deco btn-gold" style="padding:12px 26px; font-size:13px;" onclick="startGame()">Open Kitchen</button>
+        <button class="btn-deco" id="btn-audio-title" onclick="toggleAudio()">🔊 Jazz: On</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEMIZED NOIR RECEIPT -->
+  <div id="modal-receipt" class="modal-backdrop hidden">
+    <div class="receipt-paper pointer-auto">
+      <div style="text-align:center;">
+        <div class="font-display" style="font-size:21px; font-weight:800; color:#2b1508;">Chez Curiosity</div>
+        <div class="font-ticket" style="font-size:10px; color:#6b4f33;">SOL <span id="rcp-sol">1</span> • <span id="rcp-vip">SYNDICATE BOSS</span></div>
+      </div>
+      <div class="receipt-divider"></div>
+      <div class="font-display" id="rcp-dish" style="font-weight:700; font-size:15px; margin-bottom:6px; text-align:center;">Gale Crater Tartare</div>
+      <div class="receipt-row"><span>Base Haute Plate</span><span id="rcp-base">₣ 60</span></div>
+      <div class="receipt-row"><span>Laser-Chop Combo</span><span id="rcp-chop">+₣ 15</span></div>
+      <div class="receipt-row"><span>RTG Sear Quality</span><span id="rcp-sear">+₣ 20</span></div>
+      <div class="receipt-row"><span>Garnish &amp; Service</span><span id="rcp-garnish">+₣ 15</span></div>
+      <div class="receipt-row"><span>VIP Bonus &amp; Tip</span><span id="rcp-tip">+₣ 25</span></div>
+      <div class="receipt-divider"></div>
+      <div class="receipt-row" style="font-size:16px; font-weight:700; color:#2b1508;">
+        <span>TOTAL</span><span id="rcp-total">₣ 135</span>
+      </div>
+      <div class="font-ticket" id="rcp-quote" style="font-size:11px; font-style:italic; color:#543d25; text-align:center; margin:10px 0 12px;">
+        "Magnifique! Zero basalt grit."
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-deco" style="flex:1;" onclick="openShop('upgrades')">⚙️ Upgrades</button>
+        <button class="btn-deco" style="flex:1;" onclick="openShop('venue')">🏛️ Venue</button>
+        <button class="btn-deco btn-gold" style="flex:1.2;" onclick="nextOrder()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JPL BLACK MARKET & SPEAKEASY RENOVATION SHOP -->
+  <div id="modal-shop" class="modal-backdrop hidden">
+    <div class="deco-card modal-card pointer-auto">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(217,164,82,0.32); padding-bottom:8px;">
+        <h2 class="font-display" style="margin:0; font-size:21px; color:var(--brass-bright);">JPL Black Market</h2>
+        <span class="font-ticket" style="font-size:14px; font-weight:700; color:var(--brass-bright);">₣ <span id="shop-francs">0</span></span>
+      </div>
+      <div class="tab-row">
+        <button class="tab-btn active" id="tab-upgrades" onclick="switchShopTab('upgrades')">⚙️ Rover Upgrades</button>
+        <button class="tab-btn" id="tab-venue" onclick="switchShopTab('venue')">🏛️ Speakeasy Venue</button>
+      </div>
+      <div id="shop-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;"></div>
+      <button class="btn-deco btn-gold" style="width:100%;" onclick="closeShop()">Return to Kitchen</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXTENDED 16-BAR AABA WEB AUDIO NOIR JAZZ + KITCHEN SFX ENGINE
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.jazzInterval = null;
+        this.step = 0;
+        this.sizzleGain = null;
+        this.sizzleFilter = null;
+        this.rotorGain = null;
+
+        // 16-bar AABA noir jazz chord & bass progression
+        this.progression = [
+          { bass: [73.42, 87.31, 98.00, 103.83], chord: [293.66, 349.23, 440.00, 523.25], lead: 587.33 },
+          { bass: [110.00, 98.00, 87.31, 82.41], chord: [261.63, 329.63, 392.00, 466.16], lead: 523.25 },
+          { bass: [73.42, 65.41, 73.42, 87.31],  chord: [293.66, 349.23, 440.00, 523.25], lead: 659.25 },
+          { bass: [98.00, 92.50, 87.31, 82.41],  chord: [246.94, 311.13, 392.00, 440.00], lead: 587.33 },
+
+          { bass: [73.42, 87.31, 98.00, 110.00], chord: [293.66, 349.23, 440.00, 523.25], lead: 698.46 },
+          { bass: [98.00, 110.00, 116.54, 98.00],chord: [261.63, 311.13, 392.00, 466.16], lead: 622.25 },
+          { bass: [110.00, 98.00, 87.31, 73.42], chord: [277.18, 329.63, 392.00, 466.16], lead: 554.37 },
+          { bass: [73.42, 82.41, 87.31, 98.00],  chord: [293.66, 349.23, 440.00, 523.25], lead: 587.33 },
+
+          { bass: [116.54, 130.81, 146.83, 130.81], chord: [293.66, 349.23, 440.00, 466.16], lead: 698.46 },
+          { bass: [130.81, 116.54, 110.00, 98.00],  chord: [261.63, 329.63, 392.00, 466.16], lead: 659.25 },
+          { bass: [87.31, 98.00, 110.00, 116.54],   chord: [261.63, 329.63, 392.00, 440.00], lead: 523.25 },
+          { bass: [110.00, 103.83, 98.00, 92.50],   chord: [277.18, 329.63, 392.00, 493.88], lead: 554.37 },
+
+          { bass: [73.42, 87.31, 98.00, 103.83], chord: [293.66, 349.23, 440.00, 523.25], lead: 659.25 },
+          { bass: [110.00, 98.00, 87.31, 73.42], chord: [246.94, 311.13, 392.00, 440.00], lead: 587.33 },
+          { bass: [82.41, 87.31, 98.00, 110.00], chord: [261.63, 329.63, 392.00, 466.16], lead: 523.25 },
+          { bass: [110.00, 98.00, 82.41, 73.42], chord: [277.18, 349.23, 415.30, 493.88], lead: 440.00 }
+        ];
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AC();
+            this._setupSizzle();
+            this._setupRotor();
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          if (!this.jazzInterval) {
+            this.jazzInterval = setInterval(() => this._tickJazz(), 430);
+          }
+        } catch (err) {
+          console.warn('Web Audio unavailable:', err);
+        }
+      }
+
+      _setupSizzle() {
+        const len = this.ctx.sampleRate * 2;
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        this.sizzleFilter = this.ctx.createBiquadFilter();
+        this.sizzleFilter.type = 'bandpass';
+        this.sizzleFilter.frequency.value = 2600;
+        this.sizzleGain = this.ctx.createGain();
+        this.sizzleGain.gain.value = 0;
+        src.connect(this.sizzleFilter);
+        this.sizzleFilter.connect(this.sizzleGain);
+        this.sizzleGain.connect(this.ctx.destination);
+        src.start();
+      }
+
+      _setupRotor() {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.value = 148;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 420;
+        this.rotorGain = this.ctx.createGain();
+        this.rotorGain.gain.value = 0;
+        osc.connect(lp); lp.connect(this.rotorGain); this.rotorGain.connect(this.ctx.destination);
+        osc.start();
+      }
+
+      updateSizzle(intensity) {
+        if (!this.ctx || !this.sizzleGain) return;
+        const target = this.enabled ? Math.max(0, Math.min(0.055, intensity * 0.055)) : 0;
+        this.sizzleGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.08);
+        this.sizzleFilter.frequency.setTargetAtTime(1900 + intensity * 2400, this.ctx.currentTime, 0.08);
+      }
+
+      updateRotor(intensity) {
+        if (!this.ctx || !this.rotorGain) return;
+        const target = this.enabled ? Math.max(0, Math.min(0.045, intensity * 0.045)) : 0;
+        this.rotorGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.09);
+      }
+
+      _tickJazz() {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        if (state.mode === 'TITLE') return;
+
+        const now = this.ctx.currentTime;
+        const barIdx = Math.floor(this.step / 4) % this.progression.length;
+        const beat = this.step % 4;
+        const bar = this.progression[barIdx];
+
+        const bass = this.ctx.createOscillator();
+        const bGain = this.ctx.createGain();
+        bass.type = 'triangle';
+        bass.frequency.setValueAtTime(bar.bass[beat], now);
+        bGain.gain.setValueAtTime(0.068, now);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.39);
+        bass.connect(bGain); bGain.connect(this.ctx.destination);
+        bass.start(now); bass.stop(now + 0.41);
+
+        const rideLen = Math.floor(this.ctx.sampleRate * (beat % 2 === 1 ? 0.085 : 0.045));
+        const buf = this.ctx.createBuffer(1, rideLen, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < rideLen; i++) d[i] = Math.random() * 2 - 1;
+        const sn = this.ctx.createBufferSource();
+        sn.buffer = buf;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = beat % 2 === 1 ? 3600 : 5200;
+        const sGain = this.ctx.createGain();
+        sGain.gain.setValueAtTime(beat % 2 === 1 ? 0.015 : 0.008, now);
+        sGain.gain.exponentialRampToValueAtTime(0.0005, now + (beat % 2 === 1 ? 0.085 : 0.045));
+        sn.connect(hp); hp.connect(sGain); sGain.connect(this.ctx.destination);
+        sn.start(now);
+
+        if (beat === 0 || (beat === 2 && barIdx % 2 === 1)) {
+          bar.chord.forEach(cf => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(cf, now);
+            g.gain.setValueAtTime(0.013, now);
+            g.gain.exponentialRampToValueAtTime(0.0004, now + 0.92);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(now); o.stop(now + 0.95);
+          });
+        }
+
+        const stageBonus = state.venue.jazz ? 1.65 : 0.8;
+        if ((beat === 1 && barIdx % 2 === 0) || (beat === 3 && barIdx % 3 === 1)) {
+          const lOsc = this.ctx.createOscillator();
+          const lGain = this.ctx.createGain();
+          const lFilt = this.ctx.createBiquadFilter();
+          lOsc.type = 'triangle';
+          lOsc.frequency.setValueAtTime(bar.lead, now);
+          lFilt.type = 'lowpass'; lFilt.frequency.value = 1150;
+          lGain.gain.setValueAtTime(0.017 * stageBonus, now);
+          lGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.52);
+          lOsc.connect(lFilt); lFilt.connect(lGain); lGain.connect(this.ctx.destination);
+          lOsc.start(now); lOsc.stop(now + 0.55);
+        }
+
+        this.step++;
+      }
+
+      playSlice() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(920, now);
+        o.frequency.exponentialRampToValueAtTime(220, now + 0.11);
+        g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.13);
+      }
+      playLaserZip() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(1480, now);
+        o.frequency.exponentialRampToValueAtTime(340, now + 0.09);
+        g.gain.setValueAtTime(0.075, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.11);
+      }
+      playClang() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [240, 390, 610].forEach((f, i) => {
+          const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+          o.type = 'square'; o.frequency.setValueAtTime(f, now);
+          o.frequency.exponentialRampToValueAtTime(f * 0.72, now + 0.22);
+          g.gain.setValueAtTime(0.05 / (i + 1), now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.25);
+        });
+      }
+      playThruster() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const len = Math.floor(this.ctx.sampleRate * 0.42);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240;
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        src.connect(lp); lp.connect(g); g.connect(this.ctx.destination); src.start(now);
+      }
+      playWhoosh() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const len = Math.floor(this.ctx.sampleRate * 0.4);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(420, now); bp.frequency.exponentialRampToValueAtTime(1800, now + 0.35);
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.085, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        src.connect(bp); bp.connect(g); g.connect(this.ctx.destination); src.start(now);
+      }
+      playToss() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(180, now);
+        o.frequency.exponentialRampToValueAtTime(440, now + 0.16);
+        g.gain.setValueAtTime(0.075, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 0.2);
+      }
+      playBell() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [1396.9, 2793.8].forEach((f, i) => {
+          const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(i === 0 ? 0.14 : 0.045, now);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + 1.0);
+          o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + 1.05);
+        });
+      }
+      playChime() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.06);
+          g.gain.setValueAtTime(0.055, now + i * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + i * 0.06 + 0.35);
+          o.connect(g); g.connect(this.ctx.destination); o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.38);
+        });
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    function toggleAudio() {
+      sfx.init();
+      sfx.enabled = !sfx.enabled;
+      const icon = sfx.enabled ? '🔊' : '🔇';
+      document.getElementById('btn-audio-top').textContent = icon;
+      document.getElementById('btn-audio-title').textContent = `${icon} Jazz: ${sfx.enabled ? 'On' : 'Off'}`;
+      if (!sfx.enabled) { sfx.updateSizzle(0); sfx.updateRotor(0); }
+    }
+
+    // =========================================================================
+    // 2. DATA: INGREDIENTS, RECIPES, VIPs, UPGRADES & VENUE RENOVATIONS
+    // =========================================================================
+    const INGREDIENTS = [
+      { id: 'tomato', name: 'Martian Tomato', icon: '🍅', color: '#d93829' },
+      { id: 'carrot', name: 'Red-Soil Carrot', icon: '🥕', color: '#e67e22' },
+      { id: 'truffle', name: 'Crater Truffle', icon: '🍄', color: '#8d6e63' },
+      { id: 'berry', name: 'Nebula Berry', icon: '🫐', color: '#5c6bc0' },
+      { id: 'filet', name: 'Space-Aged Filet', icon: '🥩', color: '#a93226' },
+      { id: 'herb', name: 'Hydroponic Herb', icon: '🌿', color: '#458b51' }
+    ];
+
+    const RECIPES = [
+      { name: 'Gale Crater Tartare', items: ['filet', 'truffle', 'tomato'], pay: 68 },
+      { name: 'Red Dust Caprese', items: ['tomato', 'herb', 'berry'], pay: 60 },
+      { name: 'Noir Truffle Core', items: ['truffle', 'filet', 'carrot'], pay: 75 },
+      { name: 'Olympus Mons Filet', items: ['filet', 'carrot', 'herb'], pay: 72 },
+      { name: 'Phobos Berry Reduction', items: ['berry', 'filet', 'truffle'], pay: 78 }
+    ];
+
+    const VIP_DINERS = [
+      { id: 'boss', name: 'Syndicate Boss', badge: '🎩 Syndicate Boss', decayMult: 1.0, tipMult: 1.35, quote: '"Keep the truffles coming, rover, and nobody gets hurt."' },
+      { id: 'critic', name: 'Michelin Critic', badge: '🧐 Michelin Critic', decayMult: 1.25, tipMult: 1.5, quote: '"Exquisite sear! Three Red Stars for Gale Crater."' },
+      { id: 'inspector', name: 'JPL Inspector', badge: '🕵️ JPL Inspector', decayMult: 0.9, tipMult: 1.2, quote: '"Telemetry verified. Zero basalt grit detected."' }
+    ];
+
+    const UPGRADES = [
+      { id: 'cleaver', name: 'Laser Cleaver', desc: 'Wider slice hitbox & +₣8 per slice.', cost: 65, lvl: 0, max: 3 },
+      { id: 'winch', name: 'Skycrane Winch Speed', desc: 'Faster airdrops & smoother hoisting.', cost: 70, lvl: 0, max: 3 },
+      { id: 'ingenuity', name: 'Ingenuity Rotor Overclock', desc: 'Longer hover (+2.5s) & +1 charge.', cost: 75, lvl: 0, max: 3 },
+      { id: 'percy', name: 'Perseverance AI', desc: 'Extends auto-sear duration (+2s).', cost: 80, lvl: 0, max: 3 },
+      { id: 'moxie', name: 'MOXIE Tank', desc: 'Stronger oxygen-injected sear burst.', cost: 85, lvl: 0, max: 3 }
+    ];
+
+    const VENUE_ITEMS = [
+      { id: 'brass', name: 'Gilded Art Deco Brass', desc: 'Polished brass arch trim & geometric fan sunbursts.', cost: 90 },
+      { id: 'skylight', name: 'Expanded Phobos Skylight', desc: 'Wider Martian dome window, bigger moons & nebula.', cost: 110 },
+      { id: 'booths', name: 'Velvet Booths', desc: 'Curved tufted crimson booths behind the patrons.', cost: 130 },
+      { id: 'jazz', name: 'Jazz Quartet Stage', desc: 'Spotlighted musicians in the alcove & richer jazz.', cost: 150 }
+    ];
+
+    // =========================================================================
+    // 3. STATE & RESPONSIVE SETUP
+    // =========================================================================
+    const state = {
+      mode: 'TITLE',
+      prevMode: 'CHOP',
+      shopTab: 'upgrades',
+      sol: 1,
+      dishNum: 1,
+      francs: 0,
+      order: null,
+      vip: VIP_DINERS[0],
+      patience: 100,
+      rockHitsThisDish: 0,
+      venue: { brass: false, skylight: false, booths: false, jazz: false },
+
+      pointer: { x: 0, y: 0, down: false, lastX: 0, lastY: 0 },
+      armTarget: { x: 0, y: 0 },
+      toqueBob: 0,
+      roverMood: 'happy',
+      screenShake: 0,
+
+      prepped: [],
+      chopBonus: 0,
+      items: [],
+      halves: [],
+      slashes: [],
+      dropCooldown: 0,
+
+      heat: 28,
+      heatInput: false,
+      searProgress: 0,
+      cookQuality: 100,
+      skilletItems: [],
+      steam: [],
+      percyActive: 0,
+
+      garnish: null,
+      garnishIcon: '',
+      garnishParticles: [],
+
+      sc: { x: 0.5, y: 0.13, tx: 0.5, cable: 0, tcable: 0, payload: null, icon: '', timer: 0, plumes: [] },
+
+      charges: { ingenuity: 1, vacuum: 1, percy: 1, moxie: 1 },
+      heli: {
+        active: false, exiting: false, timeLeft: 0, duration: 8,
+        x: 0, y: -60, vx: 0, vy: 0, tilt: 0, rotorPhase: 0, snipCooldown: 0, zipBeam: null
+      },
+
+      dustBands: [],
+      stars: [],
+      motes: [],
+      particles: [],
+      popups: [],
+      dinerCheer: 0
+    };
+
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = 1, H = 1, DPR = 1;
+
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Seed Martian stars, dust bands & floating amber motes
+    for (let i = 0; i < 65; i++) {
+      state.stars.push({ x: Math.random(), y: Math.random() * 0.52, r: 0.7 + Math.random() * 1.4, phase: Math.random() * Math.PI * 2 });
+    }
+    for (let i = 0; i < 4; i++) {
+      state.dustBands.push({ x: Math.random(), y: 0.34 + i * 0.055, w: 0.45 + Math.random() * 0.35, h: 14 + Math.random() * 18, speed: 0.008 + Math.random() * 0.01 });
+    }
+    for (let i = 0; i < 28; i++) {
+      state.motes.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.8, vx: (Math.random() - 0.5) * 0.007, vy: -0.004 - Math.random() * 0.006, a: 0.14 + Math.random() * 0.28 });
+    }
+
+    function upgradeLvl(id) { return UPGRADES.find(u => u.id === id)?.lvl || 0; }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function spawnPopup(x, y, text, color = '#f8d284') {
+      state.popups.push({ x, y, text, color, life: 1.0, vy: -48 });
+    }
+
+    function spawnParticles(x, y, color, count = 10, speed = 160) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const sp = speed * (0.4 + Math.random() * 0.8);
+        state.particles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 35, r: 2.5 + Math.random() * 3, color, life: 1.0 });
+      }
+    }
+
+    function syncPowerupUI() {
+      document.getElementById('chg-ingenuity').textContent = state.charges.ingenuity;
+      document.getElementById('chg-vacuum').textContent = state.charges.vacuum;
+      document.getElementById('chg-percy').textContent = state.charges.percy;
+      document.getElementById('chg-moxie').textContent = state.charges.moxie;
+      document.getElementById('btn-ingenuity').disabled = !state.heli.active && state.charges.ingenuity <= 0;
+      document.getElementById('btn-ingenuity').classList.toggle('active', state.heli.active);
+      document.getElementById('btn-vacuum').disabled = state.charges.vacuum <= 0;
+      document.getElementById('btn-percy').disabled = state.percyActive <= 0 && state.charges.percy <= 0;
+      document.getElementById('btn-percy').classList.toggle('active', state.percyActive > 0);
+      document.getElementById('btn-moxie').disabled = state.charges.moxie <= 0;
+    }
+
+    // =========================================================================
+    // 4. ROVER POWERUPS
+    // =========================================================================
+    function deployIngenuity() {
+      if (state.mode !== 'CHOP' || state.heli.active || state.charges.ingenuity <= 0) return;
+      sfx.init();
+      state.charges.ingenuity--;
+      state.heli.active = true; state.heli.exiting = false;
+      state.heli.duration = 8 + upgradeLvl('ingenuity') * 2.5;
+      state.heli.timeLeft = state.heli.duration;
+      state.heli.x = W * 0.24; state.heli.y = -48;
+      state.heli.vx = 0; state.heli.vy = 140;
+      state.heli.snipCooldown = 0.25;
+      showToast('🚁 Ingenuity airborne! Slicing ticket items.');
+      syncPowerupUI();
+    }
+
+    function triggerVacuum() {
+      if (state.mode !== 'CHOP' || state.charges.vacuum <= 0) return;
+      sfx.init(); sfx.playWhoosh();
+      state.charges.vacuum--;
+      let cleared = 0;
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        if (state.items[i].isRock) {
+          spawnParticles(state.items[i].x, state.items[i].y, '#c7b8a1', 12, 220);
+          state.items.splice(i, 1); cleared++;
+        }
+      }
+      state.screenShake = 5;
+      spawnPopup(W * 0.5, H * 0.54, cleared > 0 ? `🌪️ VACUUMED ${cleared} ROCKS!` : '🌪️ BLOCK CLEAR!', '#9bf2f4');
+      syncPowerupUI();
+    }
+
+    function triggerPerseverance() {
+      if (state.mode !== 'COOK' || state.charges.percy <= 0) return;
+      sfx.init(); sfx.playChime();
+      state.charges.percy--;
+      state.percyActive = 6.5 + upgradeLvl('percy') * 2;
+      showToast('🤖 Perseverance regulating RTG skillet heat!');
+      spawnPopup(W * 0.5, H * 0.52, 'PERCY AUTO-SEAR ON!', '#9bf2f4');
+      syncPowerupUI();
+    }
+
+    function triggerMoxie() {
+      if (state.mode !== 'COOK' || state.charges.moxie <= 0) return;
+      sfx.init(); sfx.playThruster();
+      state.charges.moxie--;
+      const boost = 36 + upgradeLvl('moxie') * 12;
+      state.searProgress = Math.min(100, state.searProgress + boost);
+      state.cookQuality = Math.min(100, state.cookQuality + 12);
+      state.toqueBob = 1.1; state.screenShake = 7;
+      spawnParticles(W * 0.5, H * 0.68, '#ffae42', 20, 220);
+      spawnPopup(W * 0.5, H * 0.54, `⚡ MOXIE O₂ SEAR +${boost}%!`, '#ffe28a');
+      if (state.searProgress >= 100) document.getElementById('btn-next-plate').disabled = false;
+      syncPowerupUI();
+    }
+
+    // =========================================================================
+    // 5. CORE LOOP & STAGES
+    // =========================================================================
+    function startGame() {
+      sfx.init();
+      document.getElementById('modal-title').classList.add('hidden');
+      document.getElementById('top-hud').classList.remove('hidden');
+      document.getElementById('bottom-hud').classList.remove('hidden');
+      nextOrder();
+    }
+
+    function nextOrder() {
+      document.getElementById('modal-receipt').classList.add('hidden');
+      state.order = RECIPES[Math.floor(Math.random() * RECIPES.length)];
+      state.vip = VIP_DINERS[(state.dishNum - 1) % VIP_DINERS.length];
+      state.patience = 100;
+      state.rockHitsThisDish = 0;
+      state.prepped = [];
+      state.chopBonus = 0;
+      state.items = []; state.halves = [];
+      state.heat = 28; state.searProgress = 0; state.cookQuality = 100;
+      state.percyActive = 0; state.skilletItems = [];
+      state.garnish = null; state.garnishIcon = ''; state.garnishParticles = [];
+      setStage('CHOP');
+      renderTicket();
+      syncPowerupUI();
+      requestSkycraneDrop();
+    }
+
+    function setStage(mode) {
+      state.mode = mode;
+      ['chop', 'cook', 'plate'].forEach(id => {
+        document.getElementById(`dock-${id}`).classList.toggle('hidden', mode !== id.toUpperCase());
+      });
+      const labels = { CHOP: 'Stage 1 • Chop Block', COOK: 'Stage 2 • RTG Skillet', PLATE: 'Stage 3 • Haute Plate' };
+      if (labels[mode]) document.getElementById('stage-indicator').textContent = labels[mode];
+      if (mode !== 'COOK') sfx.updateSizzle(0);
+      if (mode !== 'CHOP' && state.heli.active) state.heli.exiting = true;
+    }
+
+    function renderTicket() {
+      if (!state.order) return;
+      document.getElementById('hud-francs').textContent = state.francs;
+      document.getElementById('ticket-dish').textContent = state.order.name;
+      document.getElementById('ticket-vip').textContent = state.vip.badge;
+
+      const have = {};
+      state.prepped.forEach(id => have[id] = (have[id] || 0) + 1);
+      document.getElementById('ticket-ings').innerHTML = state.order.items.map((id, i) => {
+        const ing = INGREDIENTS.find(x => x.id === id);
+        const prior = state.order.items.slice(0, i).filter(x => x === id).length;
+        const done = (have[id] || 0) > prior;
+        return `<span class="ing-pill ${done ? 'done' : ''}">${ing.icon}</span>`;
+      }).join('');
+      document.getElementById('btn-next-cook').disabled = state.prepped.length < 3;
+    }
+
+    function triggerSkycrane(payload, tx, cable, icon = '', duration = 1.3) {
+      const mult = 1 - upgradeLvl('winch') * 0.16;
+      state.sc.tx = tx; state.sc.tcable = cable; state.sc.payload = payload;
+      state.sc.icon = icon; state.sc.timer = duration * mult;
+      sfx.playThruster();
+    }
+
+    function requestSkycraneDrop() {
+      if (state.mode !== 'CHOP' || !state.order) return;
+      const have = {}; state.prepped.forEach(id => have[id] = (have[id] || 0) + 1);
+      let chosen = null;
+      for (const id of state.order.items) {
+        if ((have[id] || 0) < state.order.items.filter(x => x === id).length) {
+          chosen = INGREDIENTS.find(x => x.id === id); break;
+        }
+      }
+      if (!chosen) chosen = INGREDIENTS[Math.floor(Math.random() * INGREDIENTS.length)];
+
+      const nx = 0.28 + Math.random() * 0.44;
+      triggerSkycrane('crate', nx, 0.34, chosen.icon, 1.2);
+
+      const boardY = H * 0.72;
+      state.items.push({
+        x: nx * W, y: H * 0.24, vx: (Math.random() - 0.5) * 80, vy: 140,
+        r: Math.max(24, Math.min(34, W * 0.028)), rot: 0, vrot: (Math.random() - 0.5) * 2.2,
+        isRock: false, ing: chosen, needed: true, bounced: false, boardY
+      });
+
+      if (Math.random() < 0.48) {
+        const isRock = Math.random() < 0.62;
+        const other = INGREDIENTS[Math.floor(Math.random() * INGREDIENTS.length)];
+        const ox = Math.max(0.22, Math.min(0.78, nx + (nx > 0.5 ? -0.2 : 0.2)));
+        state.items.push({
+          x: ox * W, y: H * 0.18, vx: (Math.random() - 0.5) * 70, vy: 165,
+          r: Math.max(22, Math.min(30, W * 0.025)), rot: 0, vrot: (Math.random() - 0.5) * 3,
+          isRock, ing: isRock ? null : other, needed: !isRock && state.order.items.includes(other.id),
+          bounced: false, boardY
+        });
+      }
+    }
+
+    function enterCookStage() {
+      if (state.prepped.length < 3) return;
+      state.skilletItems = state.prepped.map((id, i) => ({
+        ing: INGREDIENTS.find(x => x.id === id), ox: (i - 1) * 32, oy: 0, vy: 0, tossH: 0
+      }));
+      state.heat = 28; state.searProgress = 0; state.cookQuality = 100;
+      document.getElementById('btn-next-plate').disabled = true;
+      triggerSkycrane('skillet', 0.5, 0.4, '🍳', 1.2);
+      setStage('COOK');
+    }
+
+    function setHeatInput(v) { state.heatInput = v; }
+
+    function tossPan() {
+      if (state.mode !== 'COOK') return;
+      state.searProgress = Math.min(100, state.searProgress + 12);
+      state.cookQuality = Math.min(100, state.cookQuality + 5);
+      state.toqueBob = 1.0; sfx.playToss();
+      state.skilletItems.forEach(it => { it.vy = -255 - Math.random() * 55; it.tossH = 1; });
+      spawnPopup(W * 0.5, H * 0.54, 'FLIP! +SEAR', '#ffe299');
+      if (state.searProgress >= 100) document.getElementById('btn-next-plate').disabled = false;
+    }
+
+    function enterPlateStage() {
+      if (state.searProgress < 100) return;
+      triggerSkycrane('cloche', 0.5, 0.44, '🍽️', 1.2);
+      setStage('PLATE');
+    }
+
+    function applyGarnish(name, icon) {
+      if (state.mode !== 'PLATE') return;
+      state.garnish = name; state.garnishIcon = icon; state.toqueBob = 1.0;
+      triggerSkycrane('garnish', 0.5, 0.42, icon, 0.9);
+      sfx.playSlice();
+      for (let i = 0; i < 14; i++) {
+        state.garnishParticles.push({
+          x: W * 0.5 + (Math.random() - 0.5) * 90, y: H * 0.42,
+          tx: W * 0.5 + (Math.random() - 0.5) * 56, ty: H * 0.70 + (Math.random() - 0.5) * 16,
+          icon, t: 0
+        });
+      }
+      spawnPopup(W * 0.5, H * 0.58, `${icon} ${name}!`, '#f8d284');
+    }
+
+    function serveDish() {
+      if (state.mode !== 'PLATE' || !state.order) return;
+      sfx.playBell(); sfx.playChime();
+      triggerSkycrane('cloche', 0.5, 0.5, '🛎️', 1.4);
+      state.dinerCheer = 3.0; state.toqueBob = 1.2;
+
+      const base = state.order.pay;
+      const chop = state.chopBonus;
+      const sear = Math.round(state.cookQuality * 0.28);
+      let garnishBonus = state.garnish ? 20 : 0;
+      if (state.vip.id === 'critic' && state.garnish === 'Micro-Greens') garnishBonus += 25;
+      let vipBonus = (state.vip.id === 'inspector' && state.rockHitsThisDish === 0) ? 45 : 0;
+      const tip = Math.round(state.patience * 0.24 * state.vip.tipMult) + vipBonus;
+      const total = base + chop + sear + garnishBonus + tip;
+
+      state.francs += total;
+      state.dishNum++;
+      if ((state.dishNum - 1) % 3 === 0) state.sol++;
+
+      const keys = ['ingenuity', 'vacuum', 'percy', 'moxie'];
+      const rk = keys[Math.floor(Math.random() * keys.length)];
+      if (state.charges[rk] < 3) state.charges[rk]++;
+      syncPowerupUI();
+
+      document.getElementById('rcp-sol').textContent = state.sol;
+      document.getElementById('rcp-vip').textContent = state.vip.name.toUpperCase();
+      document.getElementById('rcp-dish').textContent = state.order.name;
+      document.getElementById('rcp-base').textContent = `₣ ${base}`;
+      document.getElementById('rcp-chop').textContent = `+₣ ${chop}`;
+      document.getElementById('rcp-sear').textContent = `+₣ ${sear}`;
+      document.getElementById('rcp-garnish').textContent = `+₣ ${garnishBonus}`;
+      document.getElementById('rcp-tip').textContent = `+₣ ${tip}`;
+      document.getElementById('rcp-total').textContent = `₣ ${total}`;
+      document.getElementById('rcp-quote').textContent = state.vip.quote;
+
+      renderTicket();
+      state.mode = 'RECEIPT';
+      document.getElementById('modal-receipt').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 6. SHOP MODAL
+    // =========================================================================
+    function openShop(tab = 'upgrades') {
+      if (state.mode !== 'SHOP') state.prevMode = state.mode;
+      state.mode = 'SHOP'; state.shopTab = tab;
+      document.getElementById('modal-shop').classList.remove('hidden');
+      renderShop();
+    }
+
+    function switchShopTab(tab) { state.shopTab = tab; renderShop(); }
+
+    function renderShop() {
+      document.getElementById('shop-francs').textContent = state.francs;
+      document.getElementById('tab-upgrades').classList.toggle('active', state.shopTab === 'upgrades');
+      document.getElementById('tab-venue').classList.toggle('active', state.shopTab === 'venue');
+      const list = document.getElementById('shop-list');
+
+      if (state.shopTab === 'upgrades') {
+        list.innerHTML = UPGRADES.map(u => {
+          const maxed = u.lvl >= u.max;
+          const canBuy = !maxed && state.francs >= u.cost;
+          return `
+            <div class="upgrade-row">
+              <div>
+                <div style="font-size:12.5px; font-weight:700; color:var(--brass-bright);">${u.name} <span style="color:#c7ae87; font-size:10.5px;">Lv ${u.lvl}/${u.max}</span></div>
+                <div style="font-size:10.5px; color:#d8c4a4; margin-top:2px;">${u.desc}</div>
+              </div>
+              <button class="btn-deco btn-gold" ${canBuy ? '' : 'disabled'} onclick="buyUpgrade('${u.id}')">${maxed ? 'MAXED' : `₣ ${u.cost}`}</button>
+            </div>`;
+        }).join('');
+      } else {
+        list.innerHTML = VENUE_ITEMS.map(v => {
+          const owned = state.venue[v.id];
+          const canBuy = !owned && state.francs >= v.cost;
+          return `
+            <div class="upgrade-row">
+              <div>
+                <div style="font-size:12.5px; font-weight:700; color:var(--brass-bright);">${v.name}</div>
+                <div style="font-size:10.5px; color:#d8c4a4; margin-top:2px;">${v.desc}</div>
+              </div>
+              <button class="btn-deco btn-gold" ${canBuy ? '' : 'disabled'} onclick="buyVenue('${v.id}')">${owned ? 'BUILT' : `₣ ${v.cost}`}</button>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function buyUpgrade(id) {
+      const u = UPGRADES.find(x => x.id === id);
+      if (!u || u.lvl >= u.max || state.francs < u.cost) return;
+      state.francs -= u.cost; u.lvl++; u.cost = Math.round(u.cost * 1.45);
+      if (id === 'ingenuity') state.charges.ingenuity = Math.min(3, state.charges.ingenuity + 1);
+      sfx.playChime(); syncPowerupUI(); renderTicket(); renderShop();
+      showToast(`Installed ${u.name}!`);
+    }
+
+    function buyVenue(id) {
+      const v = VENUE_ITEMS.find(x => x.id === id);
+      if (!v || state.venue[id] || state.francs < v.cost) return;
+      state.francs -= v.cost; state.venue[id] = true;
+      sfx.playChime(); renderTicket(); renderShop();
+      showToast(`Renovated: ${v.name}!`);
+    }
+
+    function closeShop() {
+      document.getElementById('modal-shop').classList.add('hidden');
+      state.mode = state.prevMode || 'CHOP';
+    }
+
+    // =========================================================================
+    // 7. INPUT HANDLING
+    // =========================================================================
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      sfx.init();
+      const p = getPos(e);
+      state.pointer.x = p.x; state.pointer.y = p.y;
+      state.pointer.lastX = p.x; state.pointer.lastY = p.y;
+      state.pointer.down = true;
+      if (state.mode === 'CHOP') checkSlice(p.x - 8, p.y - 8, p.x + 8, p.y + 8);
+      else if (state.mode === 'COOK') state.heatInput = true;
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const p = getPos(e);
+      state.armTarget.x = p.x; state.armTarget.y = p.y;
+      if (state.mode === 'CHOP' && state.pointer.down) checkSlice(state.pointer.lastX, state.pointer.lastY, p.x, p.y);
+      state.pointer.lastX = p.x; state.pointer.lastY = p.y;
+      state.pointer.x = p.x; state.pointer.y = p.y;
+    });
+
+    window.addEventListener('pointerup', () => { state.pointer.down = false; state.heatInput = false; });
+
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space' && state.mode === 'COOK') { e.preventDefault(); state.heatInput = true; }
+      if ((e.key === 'd' || e.key === 'D') && state.mode === 'CHOP') requestSkycraneDrop();
+      if ((e.key === 'i' || e.key === 'I') && state.mode === 'CHOP') deployIngenuity();
+      if ((e.key === 'v' || e.key === 'V') && state.mode === 'CHOP') triggerVacuum();
+      if ((e.key === 't' || e.key === 'T') && state.mode === 'COOK') tossPan();
+      if ((e.key === 'p' || e.key === 'P') && state.mode === 'COOK') triggerPerseverance();
+      if ((e.key === 'm' || e.key === 'M') && state.mode === 'COOK') triggerMoxie();
+      if (e.key === 'Enter' && state.mode === 'PLATE') serveDish();
+    });
+    window.addEventListener('keyup', e => { if (e.code === 'Space') state.heatInput = false; });
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+      if (l2 === 0) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2));
+      return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+    }
+
+    function checkSlice(x1, y1, x2, y2) {
+      state.slashes.push({ x1, y1, x2, y2, life: 1.0 });
+      const bonusHit = upgradeLvl('cleaver') * 12;
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const it = state.items[i];
+        if (distToSegment(it.x, it.y, x1, y1, x2, y2) <= it.r + 14 + bonusHit) {
+          state.items.splice(i, 1);
+          if (it.isRock) {
+            sfx.playClang(); state.screenShake = 9;
+            state.rockHitsThisDish++;
+            state.patience = Math.max(8, state.patience - 12);
+            spawnParticles(it.x, it.y, '#9c9288', 14, 200);
+            spawnPopup(it.x, it.y - 16, 'CLANG! -PATIENCE', '#ff7b6b');
+          } else {
+            collectSlicedIngredient(it, false);
+          }
+        }
+      }
+    }
+
+    function collectSlicedIngredient(it, byHeli) {
+      if (byHeli) sfx.playLaserZip(); else sfx.playSlice();
+      state.toqueBob = 0.85;
+      state.chopBonus += 6 + upgradeLvl('cleaver') * 8;
+      [-1, 1].forEach(dir => {
+        state.halves.push({ x: it.x, y: it.y, vx: dir * (95 + Math.random() * 50), vy: -140, r: it.r, dir, color: it.ing.color, life: 1.0 });
+      });
+      spawnParticles(it.x, it.y, byHeli ? '#9bf2f4' : it.ing.color, 10, 165);
+      if (state.order && state.prepped.length < 3) {
+        const need = state.order.items.filter(id => id === it.ing.id).length;
+        const have = state.prepped.filter(id => id === it.ing.id).length;
+        if (have < need) {
+          state.prepped.push(it.ing.id);
+          spawnPopup(it.x, it.y - 20, `${byHeli ? 'ROTOR-SNIP!' : 'PERFECT!'} ${it.ing.icon}`, byHeli ? '#9bf2f4' : '#ffe28a');
+          renderTicket();
+          if (state.prepped.length === 3) showToast('Order prepped! Click "Skillet →" to sear.');
+          return;
+        }
+      }
+      state.francs += 6;
+      spawnPopup(it.x, it.y - 20, '+₣6', '#9ef0a5');
+      renderTicket();
+    }
+
+    // =========================================================================
+    // 8. UPDATE LOOP
+    // =========================================================================
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      update(dt, ts);
+      render(ts);
+      requestAnimationFrame(loop);
+    }
+
+    function update(dt, ts) {
+      state.screenShake = Math.max(0, state.screenShake - dt * 28);
+      state.toqueBob = Math.max(0, state.toqueBob - dt * 2.8);
+      state.dinerCheer = Math.max(0, state.dinerCheer - dt);
+
+      state.dustBands.forEach(d => { d.x += d.speed * dt; if (d.x > 1.3) d.x = -d.w; });
+      state.motes.forEach(m => { m.x += m.vx * dt; m.y += m.vy * dt; if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); } });
+
+      // Skycrane
+      const sc = state.sc;
+      if (sc.timer > 0) { sc.timer -= dt; if (sc.timer <= 0) { sc.tcable = 0; sc.payload = null; } }
+      else sc.tx = 0.5 + Math.sin(ts * 0.00055) * 0.22;
+      sc.x += (sc.tx - sc.x) * Math.min(1, dt * 3.8);
+      sc.cable += (sc.tcable - sc.cable) * Math.min(1, dt * 5.2);
+      if (Math.random() < 0.6) sc.plumes.push({ x: sc.x * W + (Math.random() - 0.5) * 50, y: sc.y * H + 12, vy: 42, r: 4, life: 1.0 });
+      for (let i = sc.plumes.length - 1; i >= 0; i--) {
+        sc.plumes[i].y += sc.plumes[i].vy * dt; sc.plumes[i].r += 14 * dt; sc.plumes[i].life -= dt * 2.0;
+        if (sc.plumes[i].life <= 0) sc.plumes.splice(i, 1);
+      }
+
+      // Ingenuity AI
+      const h = state.heli;
+      if (h.active) {
+        h.rotorPhase += dt * 42;
+        sfx.updateRotor(h.exiting ? 0.35 : 0.85);
+        if (!h.exiting) { h.timeLeft -= dt; if (h.timeLeft <= 0) h.exiting = true; }
+        if (h.exiting) {
+          h.y -= 310 * dt;
+          if (h.y < -70) { h.active = false; h.exiting = false; sfx.updateRotor(0); syncPowerupUI(); }
+        } else {
+          let tIdx = state.items.findIndex(it => !it.isRock && it.needed);
+          if (tIdx === -1) tIdx = state.items.findIndex(it => !it.isRock);
+          let tx = W * 0.5 + Math.cos(ts * 0.002) * (W * 0.18), ty = H * 0.36;
+          if (tIdx !== -1) { tx = state.items[tIdx].x; ty = Math.max(H * 0.24, state.items[tIdx].y - 48); }
+          h.vx += ((tx - h.x) * 5.6 - h.vx) * Math.min(1, dt * 6);
+          h.vy += ((ty - h.y) * 5.6 - h.vy) * Math.min(1, dt * 6);
+          h.x += h.vx * dt; h.y += h.vy * dt;
+          h.tilt = Math.max(-0.4, Math.min(0.4, h.vx * 0.0014));
+          h.snipCooldown -= dt;
+          if (tIdx !== -1 && h.snipCooldown <= 0 && Math.hypot(state.items[tIdx].x - h.x, state.items[tIdx].y - h.y) < 118) {
+            const it = state.items.splice(tIdx, 1)[0];
+            h.zipBeam = { x1: h.x, y1: h.y + 18, x2: it.x, y2: it.y, life: 1.0 };
+            collectSlicedIngredient(it, true);
+            h.snipCooldown = 0.42;
+          }
+        }
+      }
+      if (h.zipBeam) { h.zipBeam.life -= dt * 5; if (h.zipBeam.life <= 0) h.zipBeam = null; }
+
+      // Diner patience
+      if (state.mode === 'CHOP' || state.mode === 'COOK' || state.mode === 'PLATE') {
+        state.patience = Math.max(10, state.patience - dt * 1.0 * state.vip.decayMult);
+        const bar = document.getElementById('patience-bar');
+        bar.style.width = `${state.patience}%`;
+        bar.style.background = state.patience > 50 ? '#4fa85a' : state.patience > 25 ? '#e29832' : '#c84232';
+      }
+
+      if (state.mode === 'CHOP') {
+        state.dropCooldown -= dt;
+        if (state.dropCooldown <= 0 && state.prepped.length < 3 && state.items.length < 2) {
+          requestSkycraneDrop(); state.dropCooldown = 2.5 - upgradeLvl('winch') * 0.35;
+        }
+        for (let i = state.items.length - 1; i >= 0; i--) {
+          const it = state.items[i];
+          it.vy += 320 * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.vrot * dt;
+          if (!it.bounced && it.y >= it.boardY) { it.y = it.boardY; it.vy = -210; it.bounced = true; }
+          if (it.y > H + 60) state.items.splice(i, 1);
+        }
+      }
+
+      if (state.mode === 'COOK') {
+        const zMin = 48, zMax = 78;
+        if (state.percyActive > 0) {
+          state.percyActive = Math.max(0, state.percyActive - dt);
+          state.heat += ((zMin + zMax) * 0.5 - state.heat) * Math.min(1, dt * 6);
+          if (state.percyActive === 0) syncPowerupUI();
+        } else {
+          if (state.heatInput) state.heat = Math.min(100, state.heat + dt * 50);
+          else state.heat = Math.max(12, state.heat - dt * 28);
+        }
+        sfx.updateSizzle(state.heat / 100);
+        if (state.heat >= zMin && state.heat <= zMax) { state.searProgress = Math.min(100, state.searProgress + dt * 28); state.roverMood = 'happy'; }
+        else if (state.heat > zMax) { state.searProgress = Math.min(100, state.searProgress + dt * 10); state.cookQuality = Math.max(45, state.cookQuality - dt * 10); state.roverMood = 'tense'; }
+        if (state.searProgress >= 100) document.getElementById('btn-next-plate').disabled = false;
+
+        if (Math.random() < (state.heat / 100) * 0.65) {
+          state.steam.push({ x: W * 0.5 + (Math.random() - 0.5) * 110, y: H * 0.68, vy: -42, r: 8, life: 1.0 });
+        }
+        for (let i = state.steam.length - 1; i >= 0; i--) {
+          state.steam[i].y += state.steam[i].vy * dt; state.steam[i].r += 14 * dt; state.steam[i].life -= dt * 1.1;
+          if (state.steam[i].life <= 0) state.steam.splice(i, 1);
+        }
+        state.skilletItems.forEach(it => {
+          if (it.tossH > 0 || it.oy < 0) {
+            it.vy += 680 * dt; it.oy += it.vy * dt;
+            if (it.oy >= 0) { it.oy = 0; it.vy = 0; it.tossH = 0; }
+          }
+        });
+      }
+
+      state.garnishParticles.forEach(g => g.t = Math.min(1, g.t + dt * 2.2));
+      for (let i = state.halves.length - 1; i >= 0; i--) {
+        const hf = state.halves[i]; hf.vy += 520 * dt; hf.x += hf.vx * dt; hf.y += hf.vy * dt; hf.life -= dt * 1.6;
+        if (hf.life <= 0) state.halves.splice(i, 1);
+      }
+      for (let i = state.slashes.length - 1; i >= 0; i--) {
+        state.slashes[i].life -= dt * 4.2; if (state.slashes[i].life <= 0) state.slashes.splice(i, 1);
+      }
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i]; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 2;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const pop = state.popups[i]; pop.y += pop.vy * dt; pop.life -= dt * 1.35;
+        if (pop.life <= 0) state.popups.splice(i, 1);
+      }
+    }
+
+    // =========================================================================
+    // 9. PANORAMIC MARTIAN SPEAKEASY RENDERING (NO ODD SIDE RECTANGLES!)
+    // =========================================================================
+    function render(ts) {
+      ctx.save();
+      if (state.screenShake > 0) ctx.translate((Math.random() - 0.5) * state.screenShake * 1.4, (Math.random() - 0.5) * state.screenShake * 1.4);
+
+      // 1. FULL-BLEED MARTIAN TWILIGHT SKY (Indigo -> Dusty Plum -> Butterscotch -> Rust)
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.68);
+      sky.addColorStop(0, '#0c1026');
+      sky.addColorStop(0.32, '#2a1c36');
+      sky.addColorStop(0.58, '#8a482c');
+      sky.addColorStop(0.82, '#c8723d');
+      sky.addColorStop(1, '#5e2715');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Optional Expanded Phobos Skylight Nebula Shimmer
+      if (state.venue.skylight) {
+        const neb = ctx.createRadialGradient(W * 0.5, H * 0.22, 20, W * 0.5, H * 0.22, W * 0.45);
+        neb.addColorStop(0, 'rgba(130, 185, 255, 0.16)');
+        neb.addColorStop(0.5, 'rgba(210, 120, 180, 0.08)');
+        neb.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = neb;
+        ctx.fillRect(0, 0, W, H * 0.55);
+      }
+
+      // Twinkling Martian Stars
+      state.stars.forEach(s => {
+        const a = 0.35 + 0.65 * Math.abs(Math.sin(ts * 0.0018 + s.phase));
+        ctx.fillStyle = `rgba(255, 240, 212, ${a})`;
+        ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Orbiting Phobos & Deimos Moons
+      const pR = state.venue.skylight ? 32 : 20;
+      const dR = state.venue.skylight ? 13 : 8;
+      ctx.save();
+      ctx.fillStyle = '#e7d0af';
+      ctx.shadowColor = 'rgba(245, 210, 160, 0.4)';
+      ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(W * 0.68, H * 0.20, pR, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(110, 75, 50, 0.35)';
+      ctx.beginPath(); ctx.arc(W * 0.68 - pR * 0.3, H * 0.20 - pR * 0.15, pR * 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d4b898';
+      ctx.beginPath(); ctx.arc(W * 0.34, H * 0.24, dR, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Layered Gale Crater Ridges & Mount Sharp Silhouette
+      drawMartianRidges(ts);
+
+      // Drifting Translucent Martian Dust Bands
+      state.dustBands.forEach(d => {
+        const grd = ctx.createLinearGradient(d.x * W, d.y * H, (d.x + d.w) * W, d.y * H);
+        grd.addColorStop(0, 'rgba(218, 128, 72, 0)');
+        grd.addColorStop(0.5, 'rgba(218, 128, 72, 0.14)');
+        grd.addColorStop(1, 'rgba(218, 128, 72, 0)');
+        ctx.fillStyle = grd;
+        ctx.fillRect(d.x * W, d.y * H, d.w * W, d.h);
+      });
+
+      // Organic Curved Terracotta Speakeasy Dome Arch framing the edges
+      drawSpeakeasyDomeArch(ts);
+
+      // Optional Velvet Booths (curved, tucked organically along lower edges)
+      if (state.venue.booths) {
+        ctx.save();
+        ctx.fillStyle = '#5a1314';
+        ctx.strokeStyle = '#d9a452';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.56);
+        ctx.quadraticCurveTo(W * 0.14, H * 0.54, W * 0.16, H * 0.80);
+        ctx.lineTo(0, H * 0.82); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(W, H * 0.56);
+        ctx.quadraticCurveTo(W * 0.86, H * 0.54, W * 0.84, H * 0.80);
+        ctx.lineTo(W, H * 0.82); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Optional Jazz Quartet Stage in lower-right alcove
+      if (state.venue.jazz) {
+        const jx = W * 0.87, jy = H * 0.52;
+        const spot = ctx.createRadialGradient(jx, jy - 30, 8, jx, jy, 115);
+        spot.addColorStop(0, 'rgba(255, 206, 120, 0.32)'); spot.addColorStop(1, 'rgba(255, 206, 120, 0)');
+        ctx.fillStyle = spot; ctx.beginPath(); ctx.arc(jx, jy, 115, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#140906';
+        ctx.beginPath(); ctx.arc(jx, jy - 14, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(jx - 8, jy - 4, 16, 44);
+        ctx.strokeStyle = '#f8d284'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(jx - 10, jy + 8); ctx.lineTo(jx - 32, jy - 2); ctx.stroke();
+      }
+
+      // Curved Foreground Kitchen Counter (Edge-to-edge marble & rust wood)
+      drawKitchenCounter();
+
+      // Chef Curiosity Rover (2 prominent front tires)
+      drawCuriosityRover(ts);
+
+      // Overhead NASA Mars Skycrane
+      drawSkycrane(ts);
+
+      // Active Stage Surface
+      if (state.mode === 'CHOP') drawChopBoard();
+      else if (state.mode === 'COOK') drawSkilletStage();
+      else if (state.mode === 'PLATE' || state.mode === 'RECEIPT') drawPlateStage();
+      else drawIdlePlate();
+
+      drawIngenuity();
+      drawDiners(ts);
+      drawFX();
+      ctx.restore();
+    }
+
+    function drawMartianRidges(ts) {
+      // Far Mount Sharp Peak
+      ctx.fillStyle = '#6c2e19';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.62);
+      ctx.lineTo(W * 0.16, H * 0.46);
+      ctx.lineTo(W * 0.28, H * 0.50);
+      ctx.lineTo(W * 0.48, H * 0.34); // Mount Sharp central peak
+      ctx.lineTo(W * 0.62, H * 0.45);
+      ctx.lineTo(W * 0.78, H * 0.41);
+      ctx.lineTo(W, H * 0.54);
+      ctx.lineTo(W, H * 0.75);
+      ctx.lineTo(0, H * 0.75);
+      ctx.closePath(); ctx.fill();
+
+      // Mid Gale Crater Rim
+      ctx.fillStyle = '#4c1e10';
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.56);
+      ctx.quadraticCurveTo(W * 0.22, H * 0.48, W * 0.42, H * 0.58);
+      ctx.quadraticCurveTo(W * 0.68, H * 0.46, W, H * 0.58);
+      ctx.lineTo(W, H * 0.78); ctx.lineTo(0, H * 0.78);
+      ctx.closePath(); ctx.fill();
+    }
+
+    function drawSpeakeasyDomeArch(ts) {
+      // Organic curved dome framing (leaves panoramic center completely open!)
+      const archRx = state.venue.skylight ? W * 0.48 : W * 0.42;
+      const archRy = H * 0.44;
+      ctx.save();
+      ctx.fillStyle = '#2d140c';
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H * 0.68);
+      ctx.ellipse(W * 0.5, H * 0.46, archRx, archRy, 0, Math.PI, 0, false);
+      ctx.lineTo(W * 0.5 + archRx, H * 0.68);
+      ctx.lineTo(W * 0.5 - archRx, H * 0.68);
+      ctx.closePath();
+      ctx.fill('evenodd');
+
+      // Curved Brass / Terracotta Rim
+      ctx.strokeStyle = state.venue.brass ? '#f8d284' : '#9c6b32';
+      ctx.lineWidth = state.venue.brass ? 6 : 3.5;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.5, H * 0.46, archRx, archRy, 0, Math.PI, 0, false);
+      ctx.stroke();
+
+      // Art Deco Brass Sunburst Ribs (when renovated)
+      if (state.venue.brass) {
+        ctx.strokeStyle = 'rgba(248, 210, 132, 0.36)';
+        ctx.lineWidth = 1.6;
+        for (let i = 1; i <= 7; i++) {
+          const ang = Math.PI + (Math.PI / 8) * i;
+          ctx.beginPath();
+          ctx.moveTo(W * 0.5 + Math.cos(ang) * archRx, H * 0.46 + Math.sin(ang) * archRy);
+          ctx.lineTo(W * 0.5 + Math.cos(ang) * (archRx + 75), H * 0.46 + Math.sin(ang) * (archRy + 55));
+          ctx.stroke();
+        }
+      }
+
+      // Warm Amber Edison Sconce Lanterns tucked on the curved arch
+      [0.11, 0.89].forEach((lx, i) => {
+        const gx = W * lx, gy = H * 0.28 + Math.sin(ts * 0.0018 + i) * 2;
+        const pool = ctx.createRadialGradient(gx, gy, 4, gx, gy, 145);
+        pool.addColorStop(0, 'rgba(255, 200, 108, 0.42)');
+        pool.addColorStop(1, 'rgba(255, 145, 50, 0)');
+        ctx.fillStyle = pool; ctx.beginPath(); ctx.arc(gx, gy, 145, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffe5a3'; ctx.beginPath(); ctx.arc(gx, gy, 5.5, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawKitchenCounter() {
+      const topY = H * 0.63;
+      const grd = ctx.createLinearGradient(0, topY, 0, H);
+      grd.addColorStop(0, '#3a1f12');
+      grd.addColorStop(0.18, '#231109');
+      grd.addColorStop(1, '#120804');
+      ctx.fillStyle = grd;
+      ctx.beginPath();
+      ctx.moveTo(0, topY + 26);
+      ctx.quadraticCurveTo(W * 0.5, topY - 18, W, topY + 26);
+      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+      // Subtle brass trim curve
+      ctx.strokeStyle = 'rgba(217, 164, 82, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, topY + 26);
+      ctx.quadraticCurveTo(W * 0.5, topY - 18, W, topY + 26);
+      ctx.stroke();
+    }
+
+    function drawCuriosityRover(ts) {
+      const rx = W * 0.5, ry = H * 0.50;
+      const s = Math.max(0.75, Math.min(1.22, Math.min(W, H) / 640));
+
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.scale(s, s);
+
+      // Subtle rear rocker-bogie struts peeking behind
+      ctx.strokeStyle = '#6f5c47'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-48, 14); ctx.lineTo(-68, 34); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(48, 14); ctx.lineTo(68, 34); ctx.stroke();
+
+      // EXACTLY 2 PROMINENT FRONT TIRES facing the player
+      [-64, 64].forEach(wx => {
+        ctx.fillStyle = '#1b1512'; ctx.strokeStyle = '#b4874c'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(wx - 17, 16, 34, 46, 7); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#403229'; ctx.lineWidth = 2;
+        for (let ty = 24; ty <= 54; ty += 8) {
+          ctx.beginPath(); ctx.moveTo(wx - 13, ty); ctx.lineTo(wx + 13, ty); ctx.stroke();
+        }
+      });
+
+      // Lower chassis
+      ctx.fillStyle = '#d3c5ae'; ctx.strokeStyle = '#4a3723'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-58, -18, 116, 42, 7); ctx.fill(); ctx.stroke();
+
+      // RTG Plutonium Glow
+      const glow = state.mode === 'COOK' ? 0.4 + (state.heat / 100) * 0.6 : 0.5 + Math.sin(ts * 0.005) * 0.25;
+      ctx.fillStyle = `rgba(255, 118, 38, ${glow})`;
+      ctx.fillRect(-24, -6, 48, 18);
+
+      // Mast & Head + Chef's Toque
+      const bob = Math.sin(ts * 0.003) * 3 - state.toqueBob * 10;
+      const jitter = state.roverMood === 'tense' ? Math.sin(ts * 0.05) * 2.5 : 0;
+      ctx.fillStyle = '#cfc1a9';
+      ctx.fillRect(-9, -66 + bob * 0.4, 18, 48); ctx.strokeRect(-9, -66 + bob * 0.4, 18, 48);
+
+      ctx.save();
+      ctx.translate(jitter, -76 + bob);
+      ctx.fillStyle = '#eee3ce';
+      ctx.beginPath(); ctx.roundRect(-34, -16, 68, 30, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#182436'; ctx.beginPath(); ctx.arc(14, -1, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6ce5e8'; ctx.beginPath(); ctx.arc(16, -3, 3, 0, Math.PI * 2); ctx.fill();
+
+      // Pleated white chef's toque
+      ctx.fillStyle = '#fcf8f0'; ctx.strokeStyle = '#c8b699'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-18, -36, 20, 0, Math.PI * 2); ctx.arc(0, -44, 25, 0, Math.PI * 2); ctx.arc(18, -36, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-26, -28, 52, 15, 3); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Articulated robotic arm tracking pointer
+      ctx.save();
+      ctx.translate(54, -4);
+      const ang = (state.mode === 'CHOP' && state.armTarget.x)
+        ? Math.atan2(state.armTarget.y - ry, state.armTarget.x - (rx + 54 * s))
+        : 0.25 + Math.sin(ts * 0.002) * 0.1;
+      ctx.rotate(ang);
+      ctx.fillStyle = '#d9cbb3'; ctx.fillRect(0, -6, 56, 12); ctx.strokeRect(0, -6, 56, 12);
+      ctx.fillStyle = state.mode === 'CHOP' ? '#ff7733' : '#b88e48';
+      ctx.fillRect(54, -8, 12, 16);
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawSkycrane(ts) {
+      const sc = state.sc, sx = sc.x * W, sy = sc.y * H;
+      sc.plumes.forEach(p => {
+        ctx.fillStyle = `rgba(225, 200, 168, ${p.life * 0.16})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+      if (sc.cable > 0.02) {
+        const endY = sy + sc.cable * H * 0.54;
+        ctx.strokeStyle = 'rgba(248, 224, 184, 0.85)'; ctx.lineWidth = 1.8;
+        [-20, 20].forEach(ox => { ctx.beginPath(); ctx.moveTo(sx + ox, sy + 8); ctx.lineTo(sx + ox * 0.45, endY); ctx.stroke(); });
+        ctx.save(); ctx.translate(sx, endY);
+        if (sc.payload === 'cloche') {
+          ctx.fillStyle = '#d9a452'; ctx.beginPath(); ctx.arc(0, 0, 22, Math.PI, 0); ctx.fill(); ctx.fillRect(-26, 0, 52, 5);
+        } else if (sc.payload) {
+          ctx.fillStyle = '#382214'; ctx.strokeStyle = '#f8d284'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-18, -13, 36, 26, 5); ctx.fill(); ctx.stroke();
+          ctx.font = '16px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sc.icon, 0, 1);
+        }
+        ctx.restore();
+      }
+      ctx.save(); ctx.translate(sx, sy);
+      ctx.strokeStyle = '#a37e49'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-44, 4); ctx.lineTo(-20, -8); ctx.lineTo(20, -8); ctx.lineTo(44, 4); ctx.stroke();
+      [-44, -26, 26, 44].forEach((nx, i) => {
+        ctx.save(); ctx.translate(nx, 4); ctx.rotate(nx < 0 ? 0.25 : -0.25);
+        ctx.fillStyle = '#2d2219'; ctx.fillRect(-5, -3, 10, 10);
+        const fl = 12 + Math.sin(ts * 0.045 + i) * 5;
+        ctx.fillStyle = 'rgba(255, 190, 82, 0.85)';
+        ctx.beginPath(); ctx.moveTo(-5, 7); ctx.lineTo(5, 7); ctx.lineTo(0, 7 + fl); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+      ctx.fillStyle = '#241911'; ctx.strokeStyle = '#d9a452'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-24, -14, 48, 20, 6); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawIngenuity() {
+      const h = state.heli;
+      if (h.zipBeam) {
+        ctx.save(); ctx.strokeStyle = `rgba(255,214,110,${h.zipBeam.life})`; ctx.lineWidth = 5 * h.zipBeam.life;
+        ctx.beginPath(); ctx.moveTo(h.zipBeam.x1, h.zipBeam.y1); ctx.lineTo(h.zipBeam.x2, h.zipBeam.y2); ctx.stroke(); ctx.restore();
+      }
+      if (!h.active) return;
+      ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.tilt);
+      const cone = ctx.createLinearGradient(0, 12, 0, 150);
+      cone.addColorStop(0, 'rgba(255, 218, 122, 0.34)'); cone.addColorStop(1, 'rgba(255, 218, 122, 0)');
+      ctx.fillStyle = cone; ctx.beginPath(); ctx.moveTo(-10, 12); ctx.lineTo(10, 12); ctx.lineTo(48, 150); ctx.lineTo(-48, 150); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#3b322b'; ctx.lineWidth = 2;
+      [[-8, 10, -20, 24], [8, 10, 20, 24]].forEach(([x1, y1, x2, y2]) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
+      ctx.fillStyle = '#d9bf8e'; ctx.strokeStyle = '#241810'; ctx.beginPath(); ctx.roundRect(-12, -7, 24, 18, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#182538'; ctx.fillRect(-15, -30, 30, 6);
+      const sp = 20 + Math.abs(Math.sin(h.rotorPhase)) * 24;
+      ctx.strokeStyle = '#201812'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-sp, -20); ctx.lineTo(sp, -20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-sp * 0.9, -14); ctx.lineTo(sp * 0.9, -14); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawIdlePlate() {
+      ctx.fillStyle = '#fbf5ea'; ctx.strokeStyle = '#d9a452'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.ellipse(W * 0.5, H * 0.74, Math.min(185, W * 0.28), 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    function drawChopBoard() {
+      const bw = Math.min(540, W * 0.76), bh = 80, bx = W * 0.5 - bw / 2, by = H * 0.70;
+      ctx.fillStyle = '#5c3921'; ctx.strokeStyle = '#d9a452'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 16); ctx.fill(); ctx.stroke();
+      state.items.forEach(it => {
+        ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot);
+        if (it.needed) { ctx.shadowColor = '#ffe28a'; ctx.shadowBlur = 16; }
+        ctx.fillStyle = it.isRock ? '#59504a' : it.ing.color;
+        ctx.strokeStyle = it.needed ? '#ffe99d' : '#d9a452'; ctx.lineWidth = it.needed ? 3.5 : 2;
+        ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.font = `${Math.round(it.r * 1.15)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(it.isRock ? '🪨' : it.ing.icon, 0, 2);
+        ctx.restore();
+      });
+    }
+
+    function drawSkilletStage() {
+      const cx = W * 0.5, cy = H * 0.69, panR = Math.min(115, W * 0.22);
+      const glow = ctx.createRadialGradient(cx, cy + 12, 12, cx, cy + 12, panR * 1.45);
+      glow.addColorStop(0, `rgba(255, 118, 35, ${0.2 + (state.heat / 100) * 0.65})`); glow.addColorStop(1, 'rgba(255, 118, 35, 0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy + 12, panR * 1.45, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#29221e'; ctx.fillRect(cx + panR * 0.85, cy - 10, panR * 0.65, 20);
+      ctx.beginPath(); ctx.ellipse(cx, cy, panR, panR * 0.44, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#221c18'; ctx.fill(); ctx.strokeStyle = '#d9a452'; ctx.lineWidth = 3.5; ctx.stroke();
+      state.skilletItems.forEach(it => { ctx.font = '32px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.ing.icon, cx + it.ox, cy - 10 + it.oy); });
+      state.steam.forEach(st => { ctx.fillStyle = `rgba(255,244,224,${st.life * 0.22})`; ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill(); });
+      const gw = Math.min(340, W * 0.74), gx = cx - gw / 2, gy = cy + panR * 0.62;
+      ctx.fillStyle = 'rgba(18,11,7,0.9)'; ctx.strokeStyle = '#d9a452'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(gx, gy, gw, 16, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(248,210,132,0.45)'; ctx.fillRect(gx + 0.48 * gw, gy + 2, 0.30 * gw, 12);
+      ctx.fillStyle = '#ff6b35'; ctx.fillRect(gx + (state.heat / 100) * gw - 3, gy - 4, 6, 24);
+      ctx.font = 'bold 11.5px "Courier Prime", monospace'; ctx.fillStyle = '#f8d284'; ctx.textAlign = 'center';
+      ctx.fillText(`SEAR: ${Math.round(state.searProgress)}% ${state.percyActive > 0 ? '• PERCY AUTO' : ''}`, cx, gy - 10);
+    }
+
+    function drawPlateStage() {
+      const cx = W * 0.5, cy = H * 0.71, rx = Math.min(185, W * 0.30), ry = rx * 0.34;
+      ctx.fillStyle = '#faf5ea'; ctx.strokeStyle = '#d9a452'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#a85d2c'; ctx.strokeStyle = '#4a240e'; ctx.lineWidth = 2;
+      ctx.fillRect(cx - 18, cy - 28, 36, 30); ctx.strokeRect(cx - 18, cy - 28, 36, 30);
+      state.garnishParticles.forEach(g => {
+        ctx.font = '18px serif'; ctx.textAlign = 'center';
+        ctx.fillText(g.icon, g.x + (g.tx - g.x) * g.t, g.y + (g.ty - g.y) * g.t);
+      });
+    }
+
+    function drawDiners(ts) {
+      // Soft rounded silhouettes peeking organically at bottom corners (NO clunky boxes)
+      ctx.fillStyle = 'rgba(18, 9, 5, 0.92)';
+      const cheer = state.dinerCheer > 0 ? Math.abs(Math.sin(ts * 0.012)) * 8 : 0;
+      ctx.beginPath(); ctx.arc(W * 0.09, H * 0.75 - cheer, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(W * 0.09, H * 0.88 - cheer, 42, 48, 0, Math.PI, 0); ctx.fill();
+
+      ctx.beginPath(); ctx.arc(W * 0.91, H * 0.75 - cheer, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(W * 0.91, H * 0.88 - cheer, 42, 48, 0, Math.PI, 0); ctx.fill();
+
+      if (state.dinerCheer > 0) {
+        ctx.font = '20px serif'; ctx.textAlign = 'center';
+        ctx.fillText('👏', W * 0.09, H * 0.65 - cheer);
+        ctx.fillText('✨', W * 0.91, H * 0.65 - cheer);
+      }
+    }
+
+    function drawFX() {
+      state.motes.forEach(m => { ctx.fillStyle = `rgba(255,226,173,${m.a})`; ctx.beginPath(); ctx.arc(m.x * W, m.y * H, m.r, 0, Math.PI * 2); ctx.fill(); });
+      state.slashes.forEach(s => { ctx.strokeStyle = `rgba(255,130,50,${s.life})`; ctx.lineWidth = 6 * s.life; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke(); });
+      state.halves.forEach(hf => { ctx.save(); ctx.globalAlpha = Math.max(0, hf.life); ctx.translate(hf.x, hf.y); ctx.beginPath(); ctx.arc(0, 0, hf.r * 0.75, hf.dir > 0 ? -Math.PI / 2 : Math.PI / 2, hf.dir > 0 ? Math.PI / 2 : Math.PI * 1.5); ctx.closePath(); ctx.fillStyle = hf.color; ctx.fill(); ctx.restore(); });
+      state.particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      state.popups.forEach(pop => { ctx.save(); ctx.globalAlpha = Math.max(0, pop.life); ctx.font = 'bold 13.5px "Courier Prime", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y); ctx.restore(); });
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

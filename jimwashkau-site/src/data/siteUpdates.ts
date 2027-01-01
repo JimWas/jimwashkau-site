@@ -9,6 +9,18 @@ export type SiteUpdate = {
 
 export const siteUpdates: SiteUpdate[] = [
   {
+    date: '2027-01-01',
+    title: 'Chez Curiosity: Sol Noir',
+    category: 'Site',
+    summary:
+      'A 1920s noir Mars kitchen game is playable in the browser at /ChezCuriosity.',
+    href: '/ChezCuriosity',
+    items: [
+      'Open /ChezCuriosity, or the lowercase path /chezcuriosity. Trailing-slash URLs serve the same game.',
+      'The canvas, controls, jazz audio toggle, and original fonts load as supplied.',
+    ],
+  },
+  {
     date: '2026-12-31',
     title: 'New Year countdown',
     category: 'Site',

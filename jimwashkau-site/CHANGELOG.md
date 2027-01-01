@@ -2,6 +2,12 @@
 
 All notable website changes should be documented here. Keep the newest entry at the top.
 
+## 2027-01-01
+
+### Added
+
+- Added `/ChezCuriosity` (also `/chezcuriosity` and trailing-slash variants), the Chez Curiosity: Sol Noir browser game. The page serves Jim’s self-contained canvas kitchen with its original controls, audio toggle, and fonts.
+
 ## 2026-12-31
 
 ### Added
